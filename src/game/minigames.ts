@@ -1,9 +1,7 @@
-// Mini-games: short active games that feed the idle loop.
-// Plays cost a torch; torches regenerate in real time. Rewards are computed
-// here so the UI only reports a score.
+// Mini-games: shared plumbing (torches, boosts, fragments, game list).
+// The games' own rules live in arcade.ts. Every play costs a torch.
 
 import type { HeroEffects } from './heroes';
-import { monsterScale } from './balance';
 import type { BoostId, GameState } from './types';
 
 export const TORCH_MAX = 3;
@@ -11,37 +9,33 @@ export const TORCH_REGEN_MS = 15 * 60 * 1000;
 export const FRAGMENTS_PER_SUMMON = 10;
 export const BOOST_MS = 10 * 60 * 1000;
 
-export type GameId = 'lockpick' | 'memory' | 'rush';
+export type GameId = 'wheel' | 'descent' | 'vault';
 
 export interface MinigameDef {
   id: GameId;
   name: string;
   blurb: string;
-  rewardHint: string;
-  boost: BoostId;
+  stakes: string;
 }
 
 export const MINIGAMES: MinigameDef[] = [
   {
-    id: 'lockpick',
-    name: 'Lockpick',
-    blurb: 'Tap as the needle crosses the gold zone. Five pins, each faster.',
-    rewardHint: 'Fragments. Pick all 5 for Lucky Streak.',
-    boost: 'luck',
+    id: 'wheel',
+    name: 'Delver’s Wheel',
+    blurb: 'Stake a share of your gold and spin. Multipliers, jackpots, eggs and fragments.',
+    stakes: 'Risk: lose the stake on a bust.',
   },
   {
-    id: 'memory',
-    name: 'Rune Memory',
-    blurb: 'Flip cards and match all six rune pairs before time runs out.',
-    rewardHint: 'Fragments and gold. Few misses for Golden Touch.',
-    boost: 'gold',
+    id: 'descent',
+    name: 'The Descent',
+    blurb: 'Climb down a collapsing shaft. Every level fattens the pot; climb out to keep it.',
+    stakes: 'Risk: a cave-in loses the whole pot.',
   },
   {
-    id: 'rush',
-    name: 'Gem Rush',
-    blurb: 'Fifteen seconds: tap gems and coins, never skulls.',
-    rewardHint: 'Fragments and a few gems. Score 20 for Hunter’s Eye.',
-    boost: 'drops',
+    id: 'vault',
+    name: 'Vault Cracking',
+    blurb: 'Each pin you crack upgrades the chest, Common to Mythic. Open it or push on.',
+    stakes: 'Risk: a slip jams the chest.',
   },
 ];
 
@@ -70,12 +64,18 @@ export const refreshTorches = (state: GameState, now = Date.now()) => {
 export const nextTorchIn = (state: GameState, now = Date.now()) =>
   state.torches >= TORCH_MAX ? 0 : Math.max(0, state.torchTime + TORCH_REGEN_MS - now);
 
-export const startGame = (state: GameState): boolean => {
+export const spendTorch = (state: GameState): boolean => {
   refreshTorches(state);
   if (state.torches <= 0) return false;
   if (state.torches >= TORCH_MAX) state.torchTime = Date.now(); // regen clock starts when you dip below max
   state.torches--;
   return true;
+};
+
+/** Give back a torch for a game that was left before anything was risked. */
+export const refundTorch = (state: GameState) => {
+  state.torches = Math.min(TORCH_MAX, state.torches + 1);
+  if (state.torches >= TORCH_MAX) state.torchTime = Date.now();
 };
 
 // ---------- boosts ----------
@@ -93,57 +93,8 @@ export const boostEffects = (state: GameState, now = Date.now()): HeroEffects =>
   return out;
 };
 
-// ---------- rewards ----------
-
-export interface Reward {
-  fragments: number;
-  gold: number;
-  gems: number;
-  boost: BoostId | null;
-}
-
-/**
- * Score meaning per game:
- * - lockpick: pins picked (0..5)
- * - memory: pairs found (0..6), plus misses
- * - rush: points (gems and coins +1, skulls -2)
- */
-export const rewardFor = (state: GameState, game: GameId, score: number, misses = 0): Reward => {
-  const floorGold = monsterScale(Math.max(1, state.maxFloor)).gold;
-  switch (game) {
-    case 'lockpick':
-      return {
-        fragments: score + (score === 5 ? 3 : 0),
-        gold: 0,
-        gems: 0,
-        boost: score === 5 ? 'luck' : null,
-      };
-    case 'memory':
-      return {
-        fragments: score,
-        gold: Math.round(score * floorGold * 6),
-        gems: 0,
-        boost: score === 6 && misses <= 3 ? 'gold' : null,
-      };
-    case 'rush': {
-      const s = Math.max(0, score);
-      return {
-        fragments: Math.min(7, Math.floor(s / 3)),
-        gold: 0,
-        gems: Math.floor(s / 4),
-        boost: s >= 20 ? 'drops' : null,
-      };
-    }
-  }
-};
-
-export const claimReward = (state: GameState, reward: Reward) => {
-  state.fragments += reward.fragments;
-  state.hero.gold += reward.gold;
-  state.hero.gems += reward.gems;
-  if (reward.boost) {
-    const now = Date.now();
-    // stacking the same boost extends it
-    state.boosts[reward.boost] = Math.max(now, state.boosts[reward.boost] ?? 0) + BOOST_MS;
-  }
+/** Grant or extend a boost. */
+export const grantBoost = (state: GameState, id: BoostId) => {
+  const now = Date.now();
+  state.boosts[id] = Math.max(now, state.boosts[id] ?? 0) + BOOST_MS;
 };

@@ -1,4 +1,5 @@
-/* Games tab: torches, game list, the three mini-games, rewards. */
+/* Games tab: torches, game list, Wheel, Descent, Vault, rewards and flings.
+   Also floating damage numbers, the speed button and the dev console. */
 
 .t-fragment {
   color: var(--fragment);
@@ -10,6 +11,7 @@
 }
 .torch-lit {
   color: var(--torch);
+  filter: drop-shadow(0 0 4px rgb(224 168 74 / 0.55));
 }
 .torch-out {
   color: var(--line);
@@ -31,20 +33,7 @@
   align-items: center;
 }
 
-.reward-card {
-  flex-direction: column;
-  align-items: stretch;
-  gap: var(--s-md);
-  animation: sheet-up var(--t-sheet) var(--ease-out);
-}
-.reward-list {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  font-size: 15px;
-}
-
-/* shared mini-game frame */
+/* shared frame */
 .mg {
   display: flex;
   flex-direction: column;
@@ -58,22 +47,263 @@
   min-height: 2.8em;
   text-align: center;
 }
-.mg-timer {
-  height: 4px;
-  border-radius: var(--r-pill);
-  background: var(--track);
-  overflow: hidden;
+.mg-back {
+  align-self: flex-start;
+  margin-top: -4px;
 }
-.mg-timer > div {
-  height: 100%;
-  background: var(--torch);
+.mg-note {
+  text-align: center;
+}
+.descent-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s-sm);
 }
 
-/* lockpick */
+/* ---------- wheel ---------- */
+
+.wheel-wrap {
+  position: relative;
+  width: min(100%, 320px);
+  margin: 0 auto;
+  aspect-ratio: 1;
+}
+.wheel-pointer {
+  position: absolute;
+  z-index: 1;
+  top: -4px;
+  left: 50%;
+  width: 0;
+  height: 0;
+  margin-left: -12px;
+  border-left: 12px solid transparent;
+  border-right: 12px solid transparent;
+  border-top: 22px solid var(--text);
+  filter: drop-shadow(0 2px 2px rgb(0 0 0 / 0.6));
+}
+.wheel-disc {
+  width: 100%;
+  height: 100%;
+  transition: transform 3.6s cubic-bezier(0.12, 0.85, 0.2, 1);
+}
+.wheel-disc svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.wheel-rim {
+  fill: var(--track);
+  stroke: var(--line-strong);
+  stroke-width: 2;
+}
+.wheel-wedge {
+  stroke: var(--track);
+  stroke-width: 2;
+}
+.w-mult-a { fill: var(--stone-raised); }
+.w-mult-b { fill: #302a39; }
+.w-bust { fill: #4a1d22; }
+.w-jackpot { fill: var(--gold); }
+.w-frag { fill: #4d5a22; }
+.w-egg { fill: #1f4a35; }
+.w-gems { fill: #184750; }
+.wheel-label {
+  fill: var(--text);
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  pointer-events: none;
+}
+.wheel-label.small {
+  font-size: 10px;
+  font-weight: 700;
+}
+.wheel-label.on-gold {
+  fill: var(--torch-ink);
+}
+.wheel-hub {
+  fill: var(--stone);
+  stroke: var(--line-strong);
+  stroke-width: 3;
+}
+
+.stake-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--s-sm);
+}
+.stake {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-height: 54px;
+  padding: 6px;
+  border-radius: var(--r-control);
+  border: 1px solid var(--line);
+  background: var(--stone-raised);
+  transition: border-color var(--t-fast) var(--ease-out), transform var(--t-fast) var(--ease-out);
+}
+.stake.on {
+  border-color: var(--gold);
+  box-shadow: inset 0 0 0 1px var(--gold);
+}
+.stake:not(:disabled):active {
+  transform: scale(0.97);
+}
+.stake-pct {
+  font-weight: 700;
+}
+
+/* ---------- descent ---------- */
+
+.pot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: var(--s-md);
+  border-radius: var(--r-control);
+  background: var(--track);
+  border: 1px solid var(--line);
+}
+.pot-main {
+  gap: 8px;
+}
+.pot-num {
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+.pot-side {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.pot-item {
+  display: inline-flex;
+}
+
+.shaft {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  animation: shaft-drop 0.32s var(--ease-out);
+}
+.shaft-level {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  padding: 0 12px;
+  border-radius: var(--r-bar);
+  border: 1px solid var(--line);
+  background: var(--stone-raised);
+  color: var(--muted);
+  font-size: 13px;
+}
+.shaft-level.passed {
+  opacity: 0.45;
+}
+.shaft-level.here {
+  border-color: var(--text);
+  color: var(--text);
+  font-weight: 650;
+}
+.shaft-level.next {
+  border-style: dashed;
+}
+.shaft-depth {
+  flex: 1;
+}
+.shaft-cache {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.shaft-you {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--text);
+}
+@keyframes shaft-drop {
+  from {
+    transform: translateY(-14px);
+    opacity: 0.6;
+  }
+}
+
+/* ---------- vault ---------- */
+
+.chest {
+  --chest: var(--r-common);
+  position: relative;
+  width: 132px;
+  height: 104px;
+  margin: 4px auto 0;
+  animation: chest-bump 0.42s var(--ease-out);
+}
+.chest.r-rare { --chest: var(--r-rare); }
+.chest.r-epic { --chest: var(--r-epic); }
+.chest.r-legendary { --chest: var(--r-legendary); }
+.chest.r-mythic { --chest: var(--r-mythic); }
+.chest-lid,
+.chest-body {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  border: 3px solid var(--chest);
+  background: var(--stone-raised);
+}
+.chest-lid {
+  top: 6px;
+  height: 30px;
+  border-radius: 40px 40px 6px 6px;
+}
+.chest-body {
+  top: 34px;
+  height: 46px;
+  border-radius: 6px;
+}
+.chest-body::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: -10px;
+  width: 16px;
+  height: 20px;
+  margin-left: -8px;
+  border-radius: 4px;
+  background: var(--chest);
+}
+.chest.r-legendary .chest-body,
+.chest.r-mythic .chest-body,
+.chest.r-legendary .chest-lid,
+.chest.r-mythic .chest-lid {
+  box-shadow: 0 0 14px var(--chest); /* The Light Means Loot Rule */
+}
+.chest-label {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--chest);
+}
+@keyframes chest-bump {
+  40% {
+    transform: scale(1.08);
+  }
+}
+
 .pins {
   display: flex;
   justify-content: center;
-  gap: 10px;
+  gap: 12px;
 }
 .pin {
   width: 14px;
@@ -86,10 +316,11 @@
 .pin.current {
   border-color: var(--text);
 }
-.pin.set {
-  background: var(--gold);
-  border-color: var(--gold);
-}
+.pin.set.r-rare { background: var(--r-rare); border-color: var(--r-rare); }
+.pin.set.r-epic { background: var(--r-epic); border-color: var(--r-epic); }
+.pin.set.r-legendary { background: var(--r-legendary); border-color: var(--r-legendary); }
+.pin.set.r-mythic { background: var(--r-mythic); border-color: var(--r-mythic); }
+
 .lock-track {
   position: relative;
   height: 72px;
@@ -117,63 +348,77 @@
   background: var(--text);
 }
 
-/* rune memory */
-.rune-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: var(--s-sm);
+/* ---------- rewards ---------- */
+
+.reward-card {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--s-md);
+  animation: sheet-up var(--t-sheet) var(--ease-out);
 }
-.rune-card {
-  aspect-ratio: 3 / 4;
-  border-radius: var(--r-control);
-  border: 1px solid var(--line);
-  background: var(--stone-raised);
-  color: var(--text);
-  font-size: 28px;
-  transition: transform var(--t-fast) var(--ease-out), background var(--t-fast) var(--ease-out);
-  touch-action: manipulation;
+.reward-card.won {
+  border-color: var(--gold);
 }
-.rune-card:not(:disabled):active {
-  transform: scale(0.95);
+.reward-card.lost {
+  border-color: var(--warn);
 }
-.rune-card.shown {
-  background: var(--track);
-  border-color: var(--line-strong);
+.reward-headline {
+  font-size: 18px;
+  font-weight: 800;
+  text-align: center;
 }
-.rune-card.matched {
-  border-color: var(--mend);
-  color: var(--mend);
-  opacity: 0.75;
+.reward-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.reward-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.reward-num {
+  font-size: 22px;
+  font-weight: 800;
+}
+.reward-unit {
+  font-weight: 500;
 }
 
-/* gem rush */
-.rush-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--s-sm);
+.fling-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+  overflow: hidden;
 }
-.rush-cell {
-  aspect-ratio: 1;
-  border-radius: var(--r-control);
-  background: var(--track);
-  border: 1px solid var(--line);
-  display: grid;
-  place-items: stretch;
+.fling {
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  opacity: 0;
+  animation: fling-up 0.95s cubic-bezier(0.55, 0, 0.75, 0.2) var(--delay, 0ms) forwards;
 }
-.rush-pop {
-  display: grid;
-  place-items: center;
-  border: 0;
-  border-radius: var(--r-control);
-  background: none;
-  animation: pop-in 0.16s var(--ease-out);
-  touch-action: manipulation;
+.fling-gold { color: var(--gold); }
+.fling-gem { color: var(--gem); }
+.fling-fragment { color: var(--fragment); }
+@keyframes fling-up {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 0) translateX(0) scale(0.6);
+  }
+  12% {
+    opacity: 1;
+    transform: translate(-50%, -24px) translateX(var(--dx, 0px)) scale(1.15);
+  }
+  100% {
+    opacity: 0.2;
+    transform: translate(min(42vw, 210px), -48vh) scale(0.6);
+  }
 }
-.rush-gem { color: var(--gem); }
-.rush-coin { color: var(--gold); }
-.rush-skull { color: var(--warn); }
 
-/* floating damage numbers */
+/* ---------- floating damage numbers ---------- */
+
 .combatant {
   position: relative;
 }
@@ -219,7 +464,8 @@
   }
 }
 
-/* speed button */
+/* ---------- speed button ---------- */
+
 .speed-btn {
   min-width: var(--touch);
   height: var(--touch);
@@ -239,7 +485,8 @@
   color: var(--text);
 }
 
-/* dev console */
+/* ---------- dev console ---------- */
+
 .dev-btn {
   display: grid;
   place-items: center;
@@ -254,8 +501,6 @@
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: var(--s-sm);
-  max-height: 55vh;
-  overflow-y: auto;
 }
 .dev-grid .wide {
   grid-column: span 2;

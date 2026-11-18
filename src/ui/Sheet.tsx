@@ -84,7 +84,8 @@ export const Sheet = ({ title, subtitle, media, accent, titleColor, onClose, chi
             {subtitle && <p className="sheet-sub">{subtitle}</p>}
           </div>
         </header>
-        {children}
+        {/* the body scrolls; header and actions stay put */}
+        <div className="sheet-body">{children}</div>
         {actions && <div className="sheet-actions">{actions}</div>}
       </div>
     </div>

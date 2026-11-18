@@ -5,20 +5,18 @@ import {
   MINIGAMES,
   TORCH_MAX,
   activeBoosts,
-  claimReward,
   nextTorchIn,
   refreshTorches,
-  rewardFor,
-  startGame,
+  refundTorch,
+  spendTorch,
   type GameId,
-  type Reward,
 } from '../game/minigames';
 import type { GameState } from '../game/types';
 import { Icon } from '../ui/Icon';
 import { Button } from '../ui/primitives';
-import { GemRush } from './games/GemRush';
-import { Lockpick } from './games/Lockpick';
-import { RuneMemory } from './games/RuneMemory';
+import { Descent } from './games/Descent';
+import { Vault } from './games/Vault';
+import { Wheel } from './games/Wheel';
 
 interface Props {
   state: GameState;
@@ -32,7 +30,6 @@ const mmss = (ms: number) => {
 
 export const GamesView = ({ state, act }: Props) => {
   const [playing, setPlaying] = useState<GameId | null>(null);
-  const [reward, setReward] = useState<Reward | null>(null);
 
   // torches regenerate in real time
   useEffect(() => {
@@ -41,48 +38,31 @@ export const GamesView = ({ state, act }: Props) => {
 
   const now = Date.now();
   const boosts = activeBoosts(state, now);
+
   const play = (id: GameId) => {
     let ok = false;
     act((s) => {
-      ok = startGame(s);
+      ok = spendTorch(s);
     });
-    if (ok) {
-      setReward(null);
-      setPlaying(id);
-    }
-  };
-
-  const finish = (score: number, misses = 0) => {
-    if (!playing) return;
-    const game = playing;
-    let r: Reward | null = null;
-    act((s) => {
-      r = rewardFor(s, game, score, misses);
-      claimReward(s, r);
-    });
-    setReward(r);
+    if (ok) setPlaying(id);
   };
 
   if (playing) {
     const def = MINIGAMES.find((g) => g.id === playing)!;
+    const exit = () => setPlaying(null);
+    const cancel = () => {
+      act(refundTorch);
+      setPlaying(null);
+    };
     return (
       <div className="view games-play">
-        <div className="row-between">
-          <h1 className="floor-title">{def.name}</h1>
-          {!reward && (
-            <button type="button" className="link-btn" onClick={() => finish(0)}>
-              Give up
-            </button>
-          )}
-        </div>
-        {reward ? (
-          <RewardCard reward={reward} onDone={() => setPlaying(null)} />
-        ) : playing === 'lockpick' ? (
-          <Lockpick onFinish={(pins) => finish(pins)} />
-        ) : playing === 'memory' ? (
-          <RuneMemory onFinish={(pairs, misses) => finish(pairs, misses)} />
+        <h1 className="floor-title">{def.name}</h1>
+        {playing === 'wheel' ? (
+          <Wheel state={state} act={act} onExit={exit} onCancel={cancel} />
+        ) : playing === 'descent' ? (
+          <Descent state={state} act={act} onExit={exit} onCancel={cancel} />
         ) : (
-          <GemRush onFinish={(score) => finish(score)} />
+          <Vault act={act} onExit={exit} onCancel={cancel} />
         )}
       </div>
     );
@@ -95,12 +75,12 @@ export const GamesView = ({ state, act }: Props) => {
           <div className="row-between">
             <span className="torches" aria-label={`${state.torches} of ${TORCH_MAX} torches`}>
               {Array.from({ length: TORCH_MAX }, (_, i) => (
-                <Icon key={i} name="flame" size={22} className={i < state.torches ? 'torch-lit' : 'torch-out'} />
+                <Icon key={i} name="flame" size={24} className={i < state.torches ? 'torch-lit' : 'torch-out'} />
               ))}
             </span>
             <span className="currency t-fragment">
               <Icon name="shard" size={14} />
-              {state.fragments}
+              {state.fragments}/{FRAGMENTS_PER_SUMMON}
               <span className="visually-hidden"> fragments</span>
             </span>
           </div>
@@ -116,7 +96,8 @@ export const GamesView = ({ state, act }: Props) => {
                 <li key={id}>
                   <span className="t-title">{BOOSTS[id].name}</span>
                   <span className="t-caption t-muted">
-                    {BOOSTS[id].desc} · {mmss((state.boosts[id] ?? now) - now)}
+                    {' '}
+                    · {BOOSTS[id].desc} · {mmss((state.boosts[id] ?? now) - now)}
                   </span>
                 </li>
               ))}
@@ -127,11 +108,11 @@ export const GamesView = ({ state, act }: Props) => {
 
       <ul className="game-list">
         {MINIGAMES.map((g) => (
-          <li key={g.id} className="card game-card">
+          <li key={g.id} className={`card game-card game-${g.id}`}>
             <div className="grow">
               <h2 className="t-title">{g.name}</h2>
               <p className="skill-desc">{g.blurb}</p>
-              <p className="t-caption t-muted">{g.rewardHint}</p>
+              <p className="t-caption t-muted">{g.stakes}</p>
             </div>
             <Button variant={state.torches > 0 ? 'primary' : 'default'} disabled={state.torches <= 0} onClick={() => play(g.id)}>
               <Icon name="flame" size={16} />
@@ -141,42 +122,5 @@ export const GamesView = ({ state, act }: Props) => {
         ))}
       </ul>
     </div>
-  );
-};
-
-const RewardCard = ({ reward, onDone }: { reward: Reward; onDone: () => void }) => {
-  const nothing = !reward.fragments && !reward.gold && !reward.gems && !reward.boost;
-  return (
-    <section className="card reward-card" aria-live="polite">
-      <h2 className="t-title">{nothing ? 'No rewards this time' : 'Rewards'}</h2>
-      {!nothing && (
-        <ul className="reward-list">
-          {reward.fragments > 0 && (
-            <li className="currency t-fragment">
-              <Icon name="shard" size={16} /> {reward.fragments} fragments
-            </li>
-          )}
-          {reward.gold > 0 && (
-            <li className="currency t-gold">
-              <Icon name="coin" size={16} /> {reward.gold.toLocaleString()} gold
-            </li>
-          )}
-          {reward.gems > 0 && (
-            <li className="currency t-gem">
-              <Icon name="gem" size={16} /> {reward.gems} gems
-            </li>
-          )}
-          {reward.boost && (
-            <li>
-              <span className="t-title">{BOOSTS[reward.boost].name}</span>
-              <span className="t-caption t-muted"> · {BOOSTS[reward.boost].desc} for 10 minutes</span>
-            </li>
-          )}
-        </ul>
-      )}
-      <Button variant="primary" onClick={onDone}>
-        Collect
-      </Button>
-    </section>
   );
 };

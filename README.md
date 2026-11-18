@@ -44,7 +44,7 @@ Monsters: one theme per 5 floors (Troll Warrens, Crypts, Serpent Depths, Inferna
 
 Room choice: after each boss (with auto-advance on), pick one of 3 rooms for the next floor: Treasure Vault, Elite Den, Shrine of Might, Shrine of Warding, Training Grounds, Gem Cache, Wyrm Nest, Cursed Altar. Risky rooms make monsters tougher for bigger rewards. Effects last until you leave the floor. If you don't choose within 12s, the first safe room is picked. Defined in `src/game/rooms.ts`.
 
-Mini-games (Games tab): Lockpick, Rune Memory and Gem Rush. Each play costs a torch (3 max, one back every 15 minutes). They pay summon fragments (10 buy a hero summon), gold or gems, and great runs grant a 10-minute boost. Defined in `src/game/minigames.ts`.
+Mini-games (Games tab), all wager or push-your-luck: Delver's Wheel (stake 10/25/50% of your gold; bust, multipliers up to a 10x jackpot, fragments, eggs, gems), The Descent (each level fattens the pot; climb out or lose it to a cave-in; item caches at levels 5/10/15/20) and Vault Cracking (each pin you set lifts the chest a rarity; open it or risk the next). Each play costs a torch (3 max, one back every 15 minutes); Back before committing refunds it. Fragments: 10 buy a hero summon. Rules in `src/game/arcade.ts`.
 
 Also: floating damage numbers, a 1x/2x/4x speed button on the Fight tab, and a developer console (tap the title 5 times, then the wrench).
 

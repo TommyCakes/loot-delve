@@ -21,7 +21,7 @@ On Tommy's Windows PC, Node lives in WSL2 via nvm: run npm through `wsl -e bash 
 
 - `src/game/`: all rules as plain TypeScript, no React. Simulate balance headless with `npx tsx` scripts.
   - `balance.ts` every tunable number; `engine.ts` tick, combat, kills, actions, save/load
-  - `items.ts`, `monsters.ts`, `skills.ts`, `heroes.ts` + `gacha.ts`, `pets.ts`, `tree.ts` (8-class passive wheel), `rooms.ts` (room choice after bosses), `minigames.ts` (torches, rewards, boosts), `dev.ts` (developer console actions)
+  - `items.ts`, `monsters.ts`, `skills.ts`, `heroes.ts` + `gacha.ts`, `pets.ts`, `tree.ts` (8-class passive wheel), `rooms.ts` (room choice after bosses), `minigames.ts` (torches, boosts, game list), `arcade.ts` (wheel, descent and vault rules and payouts), `dev.ts` (developer console actions)
 - `src/screens/`: one component per screen; `games/` holds the three mini-games
 - `src/ui/`: shared primitives (Button, Sheet dialog, Gold/Gems, Stars, Tag, Delta, Icon set, Sprite, Bar, Segmented)
 - `src/styles/`: `tokens.css` (all colours/sizes; names match DESIGN.md), `base.css`, `ui.css`, per-screen files
@@ -38,7 +38,7 @@ On Tommy's Windows PC, Node lives in WSL2 via nvm: run npm through `wsl -e bash 
 
 ## Status (update this)
 
-Done: auto-battle and floors, loot and affixes, 4 active skills, passive tree (8 classes), hero gacha (gems, pity, stars, summon animation), pets, room choice, v0.1 UI on the design system, mini-games (Lockpick, Rune Memory, Gem Rush; torches; fragments buy summons; 10-min boosts), floating damage numbers, speed button (1x/2x/4x), developer console.
+Done: auto-battle and floors, loot and affixes, 4 active skills, passive tree (8 classes), hero gacha (gems, pity, stars, summon animation), pets, room choice, v0.1 UI on the design system, mini-games in the Fortune Mill vein (Delver’s Wheel: stake gold for multipliers/prizes; The Descent: push-your-luck shaft; Vault Cracking: pins lift chest rarity Common→Mythic; each costs a torch, Back before committing refunds it; fragments buy summons; 10-min boosts), floating damage numbers, speed button (1x/2x/4x), developer console.
 
 Next, in Tommy's order:
 1. More active skills (likely tied to the 8 classes)

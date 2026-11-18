@@ -527,6 +527,7 @@
   flex-direction: column;
   gap: var(--s-md);
   position: relative;
+  max-height: calc(100dvh - var(--s-xl));
   padding: calc(var(--s-lg) + 6px) var(--s-lg) calc(var(--s-lg) + env(safe-area-inset-bottom));
   background: var(--stone);
   border-top: 1px solid var(--line);
@@ -567,6 +568,20 @@
 .sheet-sub {
   font-size: 13px;
   color: var(--muted);
+}
+.sheet-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-md);
+}
+.sheet-head,
+.sheet-actions {
+  flex: none;
 }
 .sheet-actions {
   display: grid;
