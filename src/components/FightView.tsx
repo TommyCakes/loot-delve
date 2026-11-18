@@ -4,6 +4,8 @@ import { heroStats, setAutoAdvance, setFloor } from '../game/engine';
 import { getHero } from '../game/heroes';
 import { floorTheme } from '../game/monsters';
 import { PET_ATTACK_INTERVAL, getPet } from '../game/pets';
+import { ROOMS } from '../game/rooms';
+import { RoomChoice } from './RoomChoice';
 import { SKILLS } from '../game/skills';
 import type { GameState } from '../game/types';
 import { Bar } from './Bar';
@@ -20,6 +22,7 @@ export const FightView = ({ state, act }: Props) => {
   const heroDef = getHero(hero.activeHeroId);
   const stars = state.roster[hero.activeHeroId]?.stars ?? 1;
   const pet = state.activePetId ? getPet(state.activePetId) : undefined;
+  const room = state.currentRoom ? ROOMS[state.currentRoom] : undefined;
   const logRef = useRef<HTMLOListElement>(null);
   const lastId = state.log[state.log.length - 1]?.id;
 
@@ -45,7 +48,11 @@ export const FightView = ({ state, act }: Props) => {
             Floor {state.floor} <span className="muted theme">· {floorTheme(state.floor)}</span>
           </strong>
           <small>
-            {monster.isBoss ? 'Boss fight' : `Fight ${state.killsOnFloor + 1} / ${KILLS_PER_FLOOR}`}
+            {state.pendingRooms
+              ? 'Choosing a room'
+              : monster.isBoss
+                ? 'Boss fight'
+                : `Fight ${state.killsOnFloor + 1} / ${KILLS_PER_FLOOR}`}
             {' · '}best {state.maxFloor}
           </small>
         </div>
@@ -67,19 +74,32 @@ export const FightView = ({ state, act }: Props) => {
         </label>
       </section>
 
-      <section className={`card monster ${monster.isBoss ? 'boss' : ''} ${fighting ? '' : 'dim'}`}>
-        <Sprite src={monster.sprite} label={monster.name} size={64} rarity={monster.isBoss ? 'legendary' : undefined} />
-        <div className="grow">
-          <div className="row-between">
-            <strong>{monster.name}</strong>
-            <small>Lv {monster.level}</small>
-          </div>
-          <Bar value={monster.hp} max={monster.maxHp} kind="enemy" />
-          <small className="muted">
-            ATK {monster.attack} · DEF {monster.defense}
+      {room && (
+        <div className={`room-badge ${room.risky ? 'risky' : ''}`}>
+          <Sprite src={room.sprite} label={room.name} size={22} />
+          <small>
+            <strong>{room.name}</strong> · {room.activeText ?? room.desc}
           </small>
         </div>
-      </section>
+      )}
+
+      {state.pendingRooms ? (
+        <RoomChoice state={state} act={act} />
+      ) : (
+        <section className={`card monster ${monster.isBoss ? 'boss' : ''} ${fighting ? '' : 'dim'}`}>
+          <Sprite src={monster.sprite} label={monster.name} size={64} rarity={monster.isBoss ? 'legendary' : undefined} />
+          <div className="grow">
+            <div className="row-between">
+              <strong>{monster.name}</strong>
+              <small>Lv {monster.level}</small>
+            </div>
+            <Bar value={monster.hp} max={monster.maxHp} kind="enemy" />
+            <small className="muted">
+              ATK {monster.attack} · DEF {monster.defense}
+            </small>
+          </div>
+        </section>
+      )}
 
       <section className="card hero">
         <Sprite src={heroDef.sprite} label={heroDef.name} size={56} rarity={heroDef.rarity} smooth />

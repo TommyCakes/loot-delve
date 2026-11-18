@@ -1,3 +1,5 @@
+import type { RoomId } from './rooms';
+
 // Core data types. Anything that can be drawn has an optional `sprite`:
 // a path under /public (e.g. "sprites/items/sword.png"). When it is missing
 // or fails to load, the UI falls back to a text label in a rarity frame.
@@ -110,6 +112,9 @@ export interface GameState {
   petSwing: number;
   tree: string[]; // allocated passive node ids (root is implicit)
   highestCleared: number; // deepest floor whose boss has been beaten
+  pendingRooms: RoomId[] | null; // room choice waiting for the player
+  currentRoom: RoomId | null; // active room for this floor
+  roomTimer: number; // seconds left before a room is auto-picked
   log: LogEntry[];
   nextLogId: number;
   heroSwing: number; // seconds until next hero attack

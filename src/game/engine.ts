@@ -40,6 +40,16 @@ import {
   petUpgradeCost,
 } from './pets';
 import { weighted } from './rng';
+import {
+  ROOMS,
+  ROOM_CHOICE_SECONDS,
+  TREASURE_GOLD_BOSSES,
+  TREASURE_LUCK,
+  defaultRoom,
+  rollRooms,
+  type RoomId,
+  type RoomMods,
+} from './rooms';
 import { canAllocate, pruneTree, respecCost, treeEffects } from './tree';
 import {
   BATTLE_CRY_DURATION,
@@ -53,7 +63,7 @@ import {
 import type { GameState, Hero, LogKind, Rarity, SkillId, Stats } from './types';
 
 const SAVE_KEY = 'loot-delve-save';
-const SAVE_VERSION = 3;
+const SAVE_VERSION = 4;
 const LOG_LIMIT = 60;
 
 // ---------- setup ----------
@@ -93,6 +103,9 @@ export const newGame = (): GameState => {
     petSwing: PET_ATTACK_INTERVAL,
     tree: [],
     highestCleared: 0,
+    pendingRooms: null,
+    currentRoom: null,
+    roomTimer: 0,
     log: [],
     nextLogId: 1,
     heroSwing: 1,
@@ -118,9 +131,16 @@ export const petEffects = (state: GameState): HeroEffects => {
   return def && owned ? petEffectsAt(def, owned.level) : {};
 };
 
-/** Everything that modifies the hero: active hero + pet + passive tree. */
+/** Hero bonuses from the current room, if any. */
+export const roomEffects = (state: GameState): HeroEffects =>
+  (state.currentRoom && ROOMS[state.currentRoom].hero) || {};
+
+const roomMods = (state: GameState): RoomMods =>
+  (state.currentRoom && ROOMS[state.currentRoom].mods) || {};
+
+/** Everything that modifies the hero: active hero + pet + passive tree + room. */
 export const totalEffects = (state: GameState): HeroEffects =>
-  mergeEffects(heroEffects(state), petEffects(state), treeEffects(state));
+  mergeEffects(heroEffects(state), petEffects(state), treeEffects(state), roomEffects(state));
 
 export const heroStats = (state: GameState): Stats => {
   const hero = state.hero;
@@ -164,7 +184,11 @@ export const log = (state: GameState, kind: LogKind, text: string, rarity?: Rari
 const isBossFight = (state: GameState) => state.killsOnFloor === KILLS_PER_FLOOR - 1;
 
 const nextFight = (state: GameState) => {
-  state.monster = spawnMonster(state.floor, isBossFight(state));
+  const m = spawnMonster(state.floor, isBossFight(state));
+  const mods = roomMods(state);
+  m.maxHp = m.hp = Math.round(m.maxHp * (mods.monsterHp ?? 1));
+  m.attack = Math.round(m.attack * (mods.monsterAttack ?? 1));
+  state.monster = m;
   state.heroSwing = 0.5;
   state.monsterSwing = 1 / state.monster.attackSpeed;
   if (state.monster.isBoss) log(state, 'info', `A boss appears: ${state.monster.name}!`);
@@ -231,15 +255,19 @@ const onKill = (state: GameState) => {
   const m = state.monster;
   const hero = state.hero;
   const s = monsterScale(state.floor);
-  const xp = Math.round(s.xp * (m.isBoss ? BOSS.xp : 1));
+  const mods = roomMods(state);
+  const xp = Math.round(s.xp * (m.isBoss ? BOSS.xp : 1) * (mods.xpMult ?? 1));
   const fx = totalEffects(state);
-  const gold = Math.round(s.gold * (m.isBoss ? BOSS.gold : 1) * (1 + (fx.goldFind ?? 0)));
+  const gold = Math.round(
+    s.gold * (m.isBoss ? BOSS.gold : 1) * (1 + (fx.goldFind ?? 0)) * (mods.goldMult ?? 1),
+  );
   hero.xp += xp;
   hero.gold += gold;
   log(state, 'info', `${m.name} defeated. +${xp} XP, +${gold} gold.`);
 
-  if (m.isBoss || Math.random() < DROP_CHANCE + (fx.dropChance ?? 0)) {
-    const item = generateItem(state.floor, m.isBoss, fx.luck ?? 0);
+  if (m.isBoss || Math.random() < DROP_CHANCE + (fx.dropChance ?? 0) + (mods.dropBonus ?? 0)) {
+    const minRarity = m.isBoss && mods.bossEpicPlus ? 'epic' : 'common';
+    const item = generateItem(state.floor, m.isBoss, (fx.luck ?? 0) + (mods.luck ?? 0), minRarity);
     if (state.inventory.length >= INVENTORY_CAP) {
       const value = sellValue(item.rarity, item.itemLevel);
       hero.gold += value;
@@ -269,22 +297,25 @@ const onKill = (state: GameState) => {
   state.killsOnFloor++;
   if (m.isBoss) {
     state.killsOnFloor = 0;
-    let gems = gemsPerBoss(state.floor);
+    let gems = Math.round(gemsPerBoss(state.floor) * (mods.gemMult ?? 1));
     if (state.floor > state.highestCleared) {
       state.highestCleared = state.floor;
       gems += FIRST_CLEAR_GEMS;
     }
     hero.gems += gems;
     log(state, 'gem', `+${gems} gems.`);
-    if (Math.random() < BOSS_EGG_CHANCE) {
+    if (Math.random() < (mods.eggChance ?? BOSS_EGG_CHANCE)) {
       const r = hatchEgg(state);
       log(state, 'pet', `The boss dropped an egg: ${getPet(r.petId)!.name} hatched!`, r.rarity);
     }
     if (state.autoAdvance) {
       state.floor++;
       state.maxFloor = Math.max(state.maxFloor, state.floor);
+      state.currentRoom = null; // the old floor's room ends here
       hero.hp = heroStats(state).maxHp;
-      log(state, 'info', `You descend to floor ${state.floor}.`);
+      log(state, 'info', `You descend to floor ${state.floor}. Choose a room.`);
+      state.pendingRooms = rollRooms();
+      state.roomTimer = ROOM_CHOICE_SECONDS;
     }
   }
   // small regen between fights
@@ -299,6 +330,8 @@ const onDeath = (state: GameState) => {
   state.floor = Math.max(1, state.floor - 1);
   state.killsOnFloor = 0;
   state.autoAdvance = false;
+  state.currentRoom = null;
+  state.pendingRooms = null;
   hero.hp = heroStats(state).maxHp;
   hero.buff = null;
   log(state, 'info', `Retreating to floor ${state.floor}. Auto-advance paused.`);
@@ -312,6 +345,13 @@ export const tick = (state: GameState, dt: number) => {
   if (hero.buff) {
     hero.buff.timeLeft -= dt;
     if (hero.buff.timeLeft <= 0) hero.buff = null;
+  }
+
+  // fighting pauses while a room choice is waiting
+  if (state.pendingRooms) {
+    state.roomTimer -= dt;
+    if (state.roomTimer <= 0) chooseRoom(state, defaultRoom(state.pendingRooms), true);
+    return;
   }
 
   if (state.respawnTimer > 0) {
@@ -431,6 +471,10 @@ export const setFloor = (state: GameState, floor: number) => {
   if (f === state.floor) return;
   state.floor = f;
   state.killsOnFloor = 0;
+  keepHpRatio(state, () => {
+    state.currentRoom = null; // rooms only last for the floor they were chosen on
+    state.pendingRooms = null;
+  });
   state.respawnTimer = RESPAWN_DELAY;
   log(state, 'info', `Moved to floor ${f}.`);
 };
@@ -445,6 +489,25 @@ const keepHpRatio = (state: GameState, change: () => void) => {
   change();
   const newMax = heroStats(state).maxHp;
   state.hero.hp = Math.min(newMax, (state.hero.hp / oldMax) * newMax);
+};
+
+// ---------- rooms ----------
+
+export const chooseRoom = (state: GameState, id: RoomId, auto = false) => {
+  if (!state.pendingRooms?.includes(id)) return;
+  const room = ROOMS[id];
+  state.pendingRooms = null;
+  keepHpRatio(state, () => (state.currentRoom = id));
+  log(state, 'info', `${auto ? 'Auto-picked' : 'Entered'}: ${room.name}.`);
+  if (id === 'treasure') {
+    const gold = Math.round(monsterScale(state.floor).gold * BOSS.gold * TREASURE_GOLD_BOSSES);
+    state.hero.gold += gold;
+    const item = generateItem(state.floor, false, (totalEffects(state).luck ?? 0) + TREASURE_LUCK, 'rare');
+    if (state.inventory.length < INVENTORY_CAP) state.inventory.unshift(item);
+    else state.hero.gold += sellValue(item.rarity, item.itemLevel);
+    log(state, 'loot', `The chest holds ${item.name} and ${gold} gold!`, item.rarity);
+  }
+  state.respawnTimer = RESPAWN_DELAY;
 };
 
 // ---------- pets ----------
@@ -547,6 +610,13 @@ export const loadGame = (): GameState => {
         parsed.tree = [];
         parsed.highestCleared = Math.max(0, parsed.maxFloor - 1);
         parsed.version = 3;
+      }
+      // v3 -> v4: room choice
+      if (parsed.version === 3) {
+        parsed.pendingRooms = null;
+        parsed.currentRoom = null;
+        parsed.roomTimer = 0;
+        parsed.version = 4;
       }
       if (parsed.version === SAVE_VERSION && parsed.hero.skillSlots.length === SKILL_SLOTS) {
         pruneTree(parsed); // nodes removed by a tree redesign refund their points

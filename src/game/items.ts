@@ -84,10 +84,16 @@ const baseStatsFor = (slot: Slot, ilvl: number, mult: number): Affix[] => {
   }
 };
 
-/** `luck` boosts the weight of every rarity above common, e.g. 0.4 = +40%. */
-export const generateItem = (ilvl: number, boss = false, luck = 0): Item => {
+const ORDER: Rarity[] = ['common', 'rare', 'epic', 'legendary', 'mythic'];
+
+/**
+ * `luck` boosts the weight of every rarity above common, e.g. 0.4 = +40%.
+ * `minRarity` rules out anything below it.
+ */
+export const generateItem = (ilvl: number, boss = false, luck = 0, minRarity: Rarity = 'common'): Item => {
   const weights = { ...(boss ? BOSS_RARITY_WEIGHT : RARITY_WEIGHT) };
   for (const r of ['rare', 'epic', 'legendary', 'mythic'] as const) weights[r] *= 1 + luck;
+  for (const r of ORDER) if (ORDER.indexOf(r) < ORDER.indexOf(minRarity)) weights[r] = 0;
   const rarity = weighted(weights);
   const slot = pick<Slot>(['weapon', 'helm', 'chest', 'ring']);
   const base = pick(BASE_TYPES[slot]);
