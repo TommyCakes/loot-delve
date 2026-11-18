@@ -9,7 +9,7 @@ export const TORCH_REGEN_MS = 15 * 60 * 1000;
 export const FRAGMENTS_PER_SUMMON = 10;
 export const BOOST_MS = 10 * 60 * 1000;
 
-export type GameId = 'wheel' | 'descent' | 'vault';
+export type GameId = 'wheel' | 'descent' | 'vault' | 'fish';
 
 export interface MinigameDef {
   id: GameId;
@@ -36,6 +36,12 @@ export const MINIGAMES: MinigameDef[] = [
     name: 'Vault Cracking',
     blurb: 'Each pin you crack upgrades the chest, Common to Mythic. Open it or push on.',
     stakes: 'Risk: a slip jams the chest.',
+  },
+  {
+    id: 'fish',
+    name: 'Underlake Angling',
+    blurb: 'Hold to raise the catch bar and keep the fish inside it. Rarer fish fight harder and carry gear.',
+    stakes: 'Risk: let it slip and it swims off.',
   },
 ];
 

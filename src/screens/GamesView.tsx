@@ -15,6 +15,7 @@ import type { GameState } from '../game/types';
 import { Icon } from '../ui/Icon';
 import { Button } from '../ui/primitives';
 import { Descent } from './games/Descent';
+import { Fishing } from './games/Fishing';
 import { Vault } from './games/Vault';
 import { Wheel } from './games/Wheel';
 
@@ -61,8 +62,10 @@ export const GamesView = ({ state, act }: Props) => {
           <Wheel state={state} act={act} onExit={exit} onCancel={cancel} />
         ) : playing === 'descent' ? (
           <Descent state={state} act={act} onExit={exit} onCancel={cancel} />
-        ) : (
+        ) : playing === 'vault' ? (
           <Vault act={act} onExit={exit} onCancel={cancel} />
+        ) : (
+          <Fishing act={act} onExit={exit} onCancel={cancel} />
         )}
       </div>
     );

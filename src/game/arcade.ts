@@ -199,3 +199,154 @@ export const jamVault = (state: GameState, pins: number): Payout => {
   applyPayout(state, p);
   return p;
 };
+
+// ======================================================================
+// Fishing: hold to lift the catch bar and keep the fish inside it.
+// Progress fills while the fish is in the bar and drains while it is out.
+// The fish's rarity sets how hard it fights and what it carries.
+// ======================================================================
+
+export interface FishDef {
+  id: string;
+  name: string;
+  rarity: Rarity;
+}
+
+export const FISH: FishDef[] = [
+  { id: 'minnow', name: 'Cave Minnow', rarity: 'common' },
+  { id: 'mudskulker', name: 'Mudskulker', rarity: 'common' },
+  { id: 'glowgill', name: 'Glowgill', rarity: 'rare' },
+  { id: 'slatebream', name: 'Slate Bream', rarity: 'rare' },
+  { id: 'lanterneel', name: 'Lantern Eel', rarity: 'epic' },
+  { id: 'bonepike', name: 'Bonepike', rarity: 'legendary' },
+  { id: 'deepking', name: 'Deepking Carp', rarity: 'mythic' },
+];
+
+export const FISH_ODDS: Record<Rarity, number> = { common: 50, rare: 28, epic: 14, legendary: 6, mythic: 2 };
+
+export interface FishTuning {
+  /** catch bar height, as a share of the water column */
+  bar: number;
+  /** fastest the fish swims, columns per second */
+  speed: number;
+  /** average seconds between darts to a new depth */
+  dart: number;
+  /** progress gained per second with the fish in the bar */
+  fill: number;
+  /** progress lost per second with the fish outside the bar */
+  drain: number;
+}
+
+export const FISH_TUNING: Record<Rarity, FishTuning> = {
+  common: { bar: 0.32, speed: 0.25, dart: 1.5, fill: 0.28, drain: 0.12 },
+  rare: { bar: 0.28, speed: 0.36, dart: 1.2, fill: 0.24, drain: 0.15 },
+  epic: { bar: 0.25, speed: 0.43, dart: 1.0, fill: 0.22, drain: 0.17 },
+  legendary: { bar: 0.23, speed: 0.47, dart: 0.9, fill: 0.21, drain: 0.18 },
+  mythic: { bar: 0.22, speed: 0.51, dart: 0.8, fill: 0.2, drain: 0.19 },
+};
+
+/** Catch-bar physics, shared by every fish. Columns per second (squared). */
+export const REEL_LIFT = 2.4;
+export const REEL_SINK = 1.9;
+export const REEL_MAX_V = 1.3;
+export const REEL_BOUNCE = 0.35;
+export const REEL_START = 0.3;
+
+export interface Reel {
+  fish: FishDef;
+  /** bottom of the catch bar, 0 (floor) .. 1 - bar */
+  barY: number;
+  barV: number;
+  /** fish centre, 0..1 */
+  fishY: number;
+  fishTarget: number;
+  /** seconds until the fish darts again */
+  fishTimer: number;
+  /** 0 = escaped, 1 = caught */
+  progress: number;
+  inside: boolean;
+  state: 'reeling' | 'caught' | 'escaped';
+}
+
+/** Something bites: pick the fish. */
+export const hookFish = (): FishDef => {
+  const rarity = weighted(FISH_ODDS);
+  const pool = FISH.filter((f) => f.rarity === rarity);
+  return pool[Math.floor(Math.random() * pool.length)];
+};
+
+export const newReel = (fish: FishDef): Reel => ({
+  fish,
+  barY: 0,
+  barV: 0,
+  fishY: 0.5,
+  fishTarget: 0.5,
+  fishTimer: 0.8,
+  progress: REEL_START,
+  inside: false,
+  state: 'reeling',
+});
+
+/** Advance the reel by dt seconds. Pure: returns a new reel. */
+export const stepReel = (reel: Reel, dt: number, holding: boolean, rand: () => number = Math.random): Reel => {
+  if (reel.state !== 'reeling') return reel;
+  const t = FISH_TUNING[reel.fish.rarity];
+  dt = Math.min(dt, 0.05); // a dropped frame should not decide the catch
+
+  // catch bar
+  let barV = reel.barV + (holding ? REEL_LIFT : -REEL_SINK) * dt;
+  barV = Math.max(-REEL_MAX_V, Math.min(REEL_MAX_V, barV));
+  let barY = reel.barY + barV * dt;
+  const top = 1 - t.bar;
+  if (barY <= 0) {
+    barY = 0;
+    barV = barV < -0.2 ? -barV * REEL_BOUNCE : 0;
+  } else if (barY >= top) {
+    barY = top;
+    barV = 0;
+  }
+
+  // fish: darts to a new depth now and then, swims there at up to its speed
+  let { fishTarget, fishTimer } = reel;
+  fishTimer -= dt;
+  if (fishTimer <= 0) {
+    fishTarget = 0.05 + rand() * 0.9;
+    fishTimer = t.dart * (0.5 + rand());
+  }
+  const gap = fishTarget - reel.fishY;
+  const move = Math.sign(gap) * Math.min(Math.abs(gap), t.speed * dt * (0.6 + 0.4 * Math.min(1, Math.abs(gap) * 4)));
+  const fishY = Math.max(0.03, Math.min(0.97, reel.fishY + move));
+
+  const inside = fishY >= barY && fishY <= barY + t.bar;
+  const progress = Math.max(0, Math.min(1, reel.progress + (inside ? t.fill : -t.drain) * dt));
+  const state = progress >= 1 ? 'caught' : progress <= 0 ? 'escaped' : 'reeling';
+  return { ...reel, barY, barV, fishY, fishTarget, fishTimer, progress, inside, state };
+};
+
+const FISH_FRAGMENTS: Record<Rarity, number> = { common: 1, rare: 2, epic: 4, legendary: 6, mythic: 10 };
+const FISH_TIER: Record<Rarity, number> = { common: 0, rare: 1, epic: 2, legendary: 3, mythic: 4 };
+
+/** Landed: gold and fragments always; from Rare up the fish carries gear of its rarity. */
+export const landFish = (state: GameState, fish: FishDef): Payout => {
+  const tier = FISH_TIER[fish.rarity];
+  const p = emptyPayout(`Landed a ${fish.name}!`);
+  p.gold = Math.round(floorGold(state) * 4 * (tier + 1));
+  p.fragments = FISH_FRAGMENTS[fish.rarity];
+  if (tier >= 1) {
+    const item = exactItem(state, fish.rarity);
+    p.items = [item];
+    p.headline = `Landed a ${fish.name}, with ${item.name} in its belly!`;
+  }
+  if (fish.rarity === 'mythic') p.boost = 'gold';
+  applyPayout(state, p);
+  log(state, 'loot', `Fishing: landed a ${fish.name}.`, tier >= 1 ? fish.rarity : undefined);
+  return p;
+};
+
+/** Got away: a scale for your trouble, so a torch is never spent for nothing. */
+export const loseFish = (state: GameState, fish: FishDef): Payout => {
+  const p = emptyPayout(`The ${fish.name} slipped the hook.`);
+  p.fragments = 1;
+  applyPayout(state, p);
+  return p;
+};

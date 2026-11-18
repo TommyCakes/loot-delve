@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "dev",
+      "runtimeExecutable": "wsl",
+      "runtimeArgs": ["-e", "bash", "-ic", "cd '/mnt/c/Users/Tommy/Claude Projects/loot-delve' && npm run dev"],
+      "port": 5180
+    }
+  ]
+}

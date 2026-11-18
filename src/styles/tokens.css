@@ -46,6 +46,8 @@
   --summon-glow: #1f1530;
   --summon-dark: #07050b;
   --flash: #ffffff;
+  --water-top: #142430; /* underlake: fishing water */
+  --water-deep: #0a1118;
 
   /* rarity ladder (sacred: never reused for anything else) */
   --r-common: #b8b4bf;

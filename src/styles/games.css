@@ -518,3 +518,113 @@
   border-color: var(--mend);
   color: var(--mend);
 }
+
+/* ---------- fishing ---------- */
+
+.fish-head {
+  min-height: 28px;
+  display: flex;
+  justify-content: center;
+}
+.fish-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 750;
+  animation: chest-bump 0.42s var(--ease-out);
+}
+.fish-rarity {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  opacity: 0.85;
+}
+
+.pond {
+  display: grid;
+  grid-template-columns: 1fr 18px;
+  gap: var(--s-sm);
+  height: min(52vh, 340px);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.pond.live {
+  cursor: pointer;
+}
+.water {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--r-control);
+  border: 1px solid var(--line);
+  background: linear-gradient(var(--water-top), var(--water-deep));
+}
+.catch-bar {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  border-radius: var(--r-bar);
+  border: 2px solid var(--line-strong);
+  background: rgb(236 232 241 / 0.08);
+  transition: border-color var(--t-fast) var(--ease-out), background var(--t-fast) var(--ease-out);
+}
+.catch-bar.on {
+  border-color: var(--mend);
+  background: rgb(92 201 138 / 0.2);
+}
+.pond-fish {
+  position: absolute;
+  left: 50%;
+  transform: translate(-50%, 50%);
+  display: grid;
+  filter: drop-shadow(0 0 5px currentColor);
+}
+.bobber {
+  position: absolute;
+  left: 50%;
+  top: 22%;
+  width: 16px;
+  height: 22px;
+  margin-left: -8px;
+  border-radius: 8px 8px 10px 10px;
+  background: linear-gradient(var(--warn) 50%, var(--text) 50%);
+  box-shadow: 0 6px 0 -3px rgb(255 255 255 / 0.12);
+}
+.bobber.bob {
+  animation: bobber-bob 1.6s ease-in-out infinite;
+}
+.bobber.bite {
+  animation: bobber-bite 0.18s ease-in-out 5;
+  top: 26%;
+}
+@keyframes bobber-bob {
+  50% {
+    transform: translateY(5px);
+  }
+}
+@keyframes bobber-bite {
+  50% {
+    transform: translateY(12px);
+  }
+}
+
+.line-meter {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--line);
+  background: var(--track);
+}
+.line-fill {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: var(--mend);
+  transition: background var(--t-fast) var(--ease-out);
+}
+.line-fill.slipping {
+  background: var(--warn);
+}
