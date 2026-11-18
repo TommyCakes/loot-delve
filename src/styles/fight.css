@@ -16,14 +16,13 @@
 .floor-title {
   font-size: 16px;
   font-weight: 700;
-  display: flex;
-  align-items: baseline;
-  gap: 6px;
+  line-height: 1.2;
 }
-.floor-theme {
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--muted);
+.floor-sub {
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .combatant h2 {

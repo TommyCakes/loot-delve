@@ -8,8 +8,10 @@ import {
   setActiveHero,
   summon,
   summonCost,
+  summonWithFragments,
   type SummonResult,
 } from '../game/gacha';
+import { FRAGMENTS_PER_SUMMON } from '../game/minigames';
 import { HEROES, MAX_STARS, STAR_BONUS, describeEffects, getHero, scaledEffects, type HeroDef } from '../game/heroes';
 import type { GameState, Rarity } from '../game/types';
 import { Icon } from '../ui/Icon';
@@ -39,10 +41,10 @@ export const HeroesView = ({ state, act }: Props) => {
   const gems = state.hero.gems;
   const owned = Object.keys(state.roster).length;
 
-  const doSummon = (count: 1 | 10) => {
+  const doSummon = (count: 1 | 10 | 'fragments') => {
     let out: SummonResult[] = [];
     act((s) => {
-      out = summon(s, count);
+      out = count === 'fragments' ? summonWithFragments(s) : summon(s, count);
     });
     if (out.length) {
       pendingRef.current = out;
@@ -85,6 +87,17 @@ export const HeroesView = ({ state, act }: Props) => {
               {summonCost(10)}
             </Button>
           </div>
+          <Button
+            className="fragment-summon"
+            disabled={state.fragments < FRAGMENTS_PER_SUMMON}
+            onClick={() => doSummon('fragments')}
+          >
+            Summon with fragments ·{' '}
+            <span className="currency t-fragment">
+              <Icon name="shard" size={14} />
+              {state.fragments}/{FRAGMENTS_PER_SUMMON}
+            </span>
+          </Button>
           <button type="button" className="link-btn" aria-expanded={showRates} onClick={() => setShowRates((v) => !v)}>
             {showRates ? 'Hide rates' : 'Show rates'}
           </button>

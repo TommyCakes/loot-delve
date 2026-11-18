@@ -1,0 +1,275 @@
+/* Games tab: torches, game list, the three mini-games, rewards. */
+
+.t-fragment {
+  color: var(--fragment);
+}
+
+.torches {
+  display: inline-flex;
+  gap: 2px;
+}
+.torch-lit {
+  color: var(--torch);
+}
+.torch-out {
+  color: var(--line);
+}
+
+.boost-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: var(--s-xs);
+}
+
+.game-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-sm);
+}
+.game-card {
+  align-items: center;
+}
+
+.reward-card {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--s-md);
+  animation: sheet-up var(--t-sheet) var(--ease-out);
+}
+.reward-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 15px;
+}
+
+/* shared mini-game frame */
+.mg {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-md);
+  padding: var(--s-md);
+  border-radius: var(--r-card);
+  border: 1px solid var(--line);
+  background: var(--stone);
+}
+.mg-status {
+  min-height: 2.8em;
+  text-align: center;
+}
+.mg-timer {
+  height: 4px;
+  border-radius: var(--r-pill);
+  background: var(--track);
+  overflow: hidden;
+}
+.mg-timer > div {
+  height: 100%;
+  background: var(--torch);
+}
+
+/* lockpick */
+.pins {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+.pin {
+  width: 14px;
+  height: 34px;
+  border-radius: var(--r-tag);
+  border: 2px solid var(--line);
+  background: var(--track);
+  transition: background var(--t-fast) var(--ease-out), border-color var(--t-fast) var(--ease-out);
+}
+.pin.current {
+  border-color: var(--text);
+}
+.pin.set {
+  background: var(--gold);
+  border-color: var(--gold);
+}
+.lock-track {
+  position: relative;
+  height: 72px;
+  border-radius: var(--r-control);
+  border: 1px solid var(--line);
+  background: var(--track);
+  overflow: hidden;
+  touch-action: manipulation;
+}
+.lock-zone {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: rgb(242 201 76 / 0.28);
+  border-left: 2px solid var(--gold);
+  border-right: 2px solid var(--gold);
+}
+.lock-needle {
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  width: 4px;
+  margin-left: -2px;
+  border-radius: var(--r-pill);
+  background: var(--text);
+}
+
+/* rune memory */
+.rune-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--s-sm);
+}
+.rune-card {
+  aspect-ratio: 3 / 4;
+  border-radius: var(--r-control);
+  border: 1px solid var(--line);
+  background: var(--stone-raised);
+  color: var(--text);
+  font-size: 28px;
+  transition: transform var(--t-fast) var(--ease-out), background var(--t-fast) var(--ease-out);
+  touch-action: manipulation;
+}
+.rune-card:not(:disabled):active {
+  transform: scale(0.95);
+}
+.rune-card.shown {
+  background: var(--track);
+  border-color: var(--line-strong);
+}
+.rune-card.matched {
+  border-color: var(--mend);
+  color: var(--mend);
+  opacity: 0.75;
+}
+
+/* gem rush */
+.rush-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--s-sm);
+}
+.rush-cell {
+  aspect-ratio: 1;
+  border-radius: var(--r-control);
+  background: var(--track);
+  border: 1px solid var(--line);
+  display: grid;
+  place-items: stretch;
+}
+.rush-pop {
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: var(--r-control);
+  background: none;
+  animation: pop-in 0.16s var(--ease-out);
+  touch-action: manipulation;
+}
+.rush-gem { color: var(--gem); }
+.rush-coin { color: var(--gold); }
+.rush-skull { color: var(--warn); }
+
+/* floating damage numbers */
+.combatant {
+  position: relative;
+}
+.floaters {
+  position: absolute;
+  top: 6px;
+  left: 14px;
+  width: 64px;
+  height: 0;
+  pointer-events: none;
+}
+.floater {
+  position: absolute;
+  left: 50%;
+  top: 18px;
+  transform: translateX(-50%);
+  font-weight: 800;
+  font-size: 15px;
+  white-space: nowrap;
+  text-shadow: 0 1px 0 rgb(0 0 0 / 0.9), 0 0 6px rgb(0 0 0 / 0.6);
+  animation: float-up 0.9s var(--ease-out) forwards;
+}
+.floater-hit { color: var(--text); }
+.floater-skill { color: var(--log-skill); }
+.floater-crit { color: var(--log-crit); font-size: 19px; }
+.floater-pet { color: var(--mend); font-size: 13px; }
+.floater-heal { color: var(--mend); }
+.floater-hurt { color: var(--warn); }
+@keyframes float-up {
+  0% {
+    opacity: 0;
+    translate: var(--fx, 0px) 6px;
+    scale: 0.8;
+  }
+  15% {
+    opacity: 1;
+    scale: 1.1;
+  }
+  100% {
+    opacity: 0;
+    translate: var(--fx, 0px) -34px;
+    scale: 1;
+  }
+}
+
+/* speed button */
+.speed-btn {
+  min-width: var(--touch);
+  height: var(--touch);
+  padding: 0 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  border-radius: var(--r-control);
+  border: 1px solid var(--line);
+  background: var(--stone-raised);
+  font-size: 13px;
+  font-weight: 700;
+}
+.speed-btn.fast {
+  border-color: var(--line-strong);
+  color: var(--text);
+}
+
+/* dev console */
+.dev-btn {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--r-control);
+  border: 1px dashed var(--line-strong);
+  background: none;
+  color: var(--muted);
+}
+.dev-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--s-sm);
+  max-height: 55vh;
+  overflow-y: auto;
+}
+.dev-grid .wide {
+  grid-column: span 2;
+}
+.dev-label {
+  grid-column: span 2;
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-top: var(--s-xs);
+}
+.dev-on {
+  border-color: var(--mend);
+  color: var(--mend);
+}

@@ -96,8 +96,26 @@ export interface Pity {
   totalPulls: number;
 }
 
+/** A short-lived combat event for floating damage numbers. Never saved. */
+export interface CombatEvent {
+  id: number;
+  target: 'monster' | 'hero';
+  amount: number;
+  kind: 'hit' | 'crit' | 'skill' | 'pet' | 'heal' | 'hurt';
+}
+
+export type BoostId = 'luck' | 'gold' | 'drops';
+
 export interface GameState {
   version: number;
+  fragments: number; // summon fragments from mini-games
+  torches: number; // mini-game plays available
+  torchTime: number; // epoch ms the next torch regen is counted from
+  boosts: Partial<Record<BoostId, number>>; // boost id -> expiry epoch ms
+  speed: number; // game speed multiplier (1, 2, 4)
+  devGod?: boolean; // developer console: hero takes no damage
+  events: CombatEvent[]; // transient, stripped from saves
+  nextEventId: number;
   hero: Hero;
   floor: number;
   maxFloor: number;

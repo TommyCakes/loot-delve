@@ -17,7 +17,13 @@ export type IconName =
   | 'caret-up'
   | 'caret-down'
   | 'egg'
-  | 'reset';
+  | 'reset'
+  | 'flame'
+  | 'dice'
+  | 'shard'
+  | 'fast'
+  | 'wrench'
+  | 'skull';
 
 const PATHS: Record<IconName, ReactElement> = {
   sword: (
@@ -77,6 +83,44 @@ const PATHS: Record<IconName, ReactElement> = {
     <>
       <path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3L4.5 9" />
       <path d="M4.5 4.5V9H9" />
+    </>
+  ),
+  flame: (
+    <path
+      d="M12 20.5c3.3 0 6-2.4 6-5.8 0-3.7-3-5.6-3.6-9.2-1.8 1.1-2.9 3-2.9 4.9-1-.6-1.6-1.6-1.8-2.9C7.8 9.2 6 11.6 6 14.7c0 3.4 2.7 5.8 6 5.8Z"
+      fill="currentColor"
+      stroke="none"
+    />
+  ),
+  dice: (
+    <>
+      <rect x="4.5" y="4.5" width="15" height="15" rx="3" />
+      <circle cx="9" cy="9" r="1.2" fill="currentColor" stroke="none" />
+      <circle cx="15" cy="15" r="1.2" fill="currentColor" stroke="none" />
+      <circle cx="15" cy="9" r="1.2" fill="currentColor" stroke="none" />
+      <circle cx="9" cy="15" r="1.2" fill="currentColor" stroke="none" />
+    </>
+  ),
+  shard: (
+    <>
+      <path d="m12 3 5 6.5-5 11.5-5-11.5L12 3Z" fill="currentColor" stroke="none" />
+      <path d="m7 9.5 5 1.5 5-1.5M12 11v10" stroke="rgb(0 0 0 / 0.35)" strokeWidth="1.25" fill="none" />
+    </>
+  ),
+  fast: (
+    <>
+      <path d="m4.5 6.5 6.5 5.5-6.5 5.5v-11Z" fill="currentColor" stroke="none" />
+      <path d="m12.5 6.5 6.5 5.5-6.5 5.5v-11Z" fill="currentColor" stroke="none" />
+    </>
+  ),
+  wrench: (
+    <path d="M14.8 4.6a4.5 4.5 0 0 0-5.6 5.6l-5 5a1.9 1.9 0 0 0 2.7 2.7l5-5a4.5 4.5 0 0 0 5.6-5.6l-2.7 2.7-2.4-.3-.3-2.4 2.7-2.7Z" />
+  ),
+  skull: (
+    <>
+      <path d="M12 3.5c-4.4 0-7.5 3-7.5 7 0 2.4 1.2 4.1 2.8 5.1V19a1.5 1.5 0 0 0 1.5 1.5h6.4a1.5 1.5 0 0 0 1.5-1.5v-3.4c1.6-1 2.8-2.7 2.8-5.1 0-4-3.1-7-7.5-7Z" fill="currentColor" stroke="none" />
+      <circle cx="9.3" cy="11" r="1.7" fill="rgb(0 0 0 / 0.6)" stroke="none" />
+      <circle cx="14.7" cy="11" r="1.7" fill="rgb(0 0 0 / 0.6)" stroke="none" />
     </>
   ),
 };

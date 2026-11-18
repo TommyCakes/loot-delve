@@ -1,6 +1,9 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { canRankUp } from './game/engine';
 import { summonCost } from './game/gacha';
+import { FRAGMENTS_PER_SUMMON, TORCH_MAX } from './game/minigames';
+import { DevConsole } from './screens/DevConsole';
+import { GamesView } from './screens/GamesView';
 import { EGG_COST } from './game/pets';
 import { SKILL_ORDER } from './game/skills';
 import { passivePoints } from './game/tree';
@@ -16,7 +19,7 @@ import { Gems, Gold } from './ui/primitives';
 import { Segmented } from './ui/Segmented';
 import { useGame } from './useGame';
 
-type Tab = 'fight' | 'gear' | 'skills' | 'heroes' | 'stats';
+type Tab = 'fight' | 'gear' | 'skills' | 'heroes' | 'games' | 'stats';
 type SkillsSub = 'active' | 'tree';
 type HeroesSub = 'heroes' | 'pets';
 
@@ -25,30 +28,67 @@ const TABS: { id: Tab; label: string; icon: IconName }[] = [
   { id: 'gear', label: 'Gear', icon: 'shield' },
   { id: 'skills', label: 'Skills', icon: 'sparkles' },
   { id: 'heroes', label: 'Heroes', icon: 'crown' },
+  { id: 'games', label: 'Games', icon: 'dice' },
   { id: 'stats', label: 'Stats', icon: 'scroll' },
 ];
+
+const DEV_KEY = 'loot-delve-dev';
+const readDevFlag = () => {
+  try {
+    return import.meta.env.DEV || localStorage.getItem(DEV_KEY) === '1';
+  } catch {
+    return import.meta.env.DEV;
+  }
+};
 
 export default function App() {
   const { state, act, reset } = useGame();
   const [tab, setTab] = useState<Tab>('fight');
   const [skillsSub, setSkillsSub] = useState<SkillsSub>('active');
   const [heroesSub, setHeroesSub] = useState<HeroesSub>('heroes');
+  const [devMode, setDevMode] = useState(readDevFlag);
+  const [devOpen, setDevOpen] = useState(false);
+  const titleTaps = useRef<number[]>([]);
+
+  // five quick taps on the title toggle dev mode (works in any build, e.g. TestFlight)
+  const tapTitle = () => {
+    const now = Date.now();
+    titleTaps.current = [...titleTaps.current.filter((t) => now - t < 2000), now];
+    if (titleTaps.current.length >= 5) {
+      titleTaps.current = [];
+      const next = !devMode;
+      setDevMode(next);
+      try {
+        localStorage.setItem(DEV_KEY, next ? '1' : '0');
+      } catch {
+        // storage unavailable: dev mode lasts for this session only
+      }
+    }
+  };
 
   const activeBadge = SKILL_ORDER.some((id) => canRankUp(state.hero, id));
   const treeBadge = passivePoints(state) > 0;
-  const summonBadge = state.hero.gems >= summonCost(1);
+  const summonBadge = state.hero.gems >= summonCost(1) || state.fragments >= FRAGMENTS_PER_SUMMON;
   const eggBadge = state.hero.gold >= EGG_COST;
 
   const badges: Partial<Record<Tab, boolean>> = {
     skills: activeBadge || treeBadge,
     heroes: summonBadge || eggBadge,
+    games: state.torches >= TORCH_MAX,
   };
 
   return (
     <div className="app">
       <header className="topbar">
-        <span className="topbar-title">Loot Delve</span>
+        <span className="topbar-title" onClick={tapTitle}>
+          Loot Delve
+        </span>
         <div className="topbar-purse" aria-label="Currencies">
+          {devMode && (
+            <button type="button" className="dev-btn" aria-label="Open developer console" onClick={() => setDevOpen(true)}>
+              <Icon name="wrench" size={16} />
+            </button>
+          )}
           <Gold value={state.hero.gold} />
           <Gems value={state.hero.gems} />
         </div>
@@ -57,6 +97,7 @@ export default function App() {
       <main className="content">
         {tab === 'fight' && <FightView state={state} act={act} />}
         {tab === 'gear' && <GearView state={state} act={act} />}
+        {tab === 'games' && <GamesView state={state} act={act} />}
         {tab === 'skills' && (
           <>
             <Segmented
@@ -85,6 +126,7 @@ export default function App() {
         )}
         {tab === 'stats' && <StatsView state={state} onReset={reset} />}
       </main>
+      {devOpen && <DevConsole state={state} act={act} onClose={() => setDevOpen(false)} />}
 
       <nav className="tabbar" aria-label="Main">
         {TABS.map((t) => (

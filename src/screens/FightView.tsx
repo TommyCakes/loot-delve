@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { KILLS_PER_FLOOR, xpToLevel } from '../game/balance';
 import { heroStats, setAutoAdvance, setFloor } from '../game/engine';
 import { getHero } from '../game/heroes';
@@ -6,7 +6,7 @@ import { floorTheme } from '../game/monsters';
 import { PET_ATTACK_INTERVAL, getPet } from '../game/pets';
 import { ROOMS } from '../game/rooms';
 import { SKILLS } from '../game/skills';
-import type { GameState } from '../game/types';
+import type { CombatEvent, GameState } from '../game/types';
 import { Bar } from '../ui/Bar';
 import { Icon } from '../ui/Icon';
 import { Stars } from '../ui/primitives';
@@ -17,6 +17,25 @@ interface Props {
   state: GameState;
   act: (fn: (s: GameState) => void) => void;
 }
+
+const SPEEDS = [1, 2, 4];
+const nextSpeed = (s: number) => SPEEDS[(SPEEDS.indexOf(s) + 1) % SPEEDS.length] ?? 1;
+
+const FLOAT_MS = 900;
+type Floater = CombatEvent & { born: number; dx: number };
+
+const Floaters = ({ events, target }: { events: Floater[]; target: CombatEvent['target'] }) => (
+  <div className="floaters" aria-hidden>
+    {events
+      .filter((f) => f.target === target)
+      .map((f) => (
+        <span key={f.id} className={`floater floater-${f.kind}`} style={{ '--fx': `${f.dx}px` } as CSSProperties}>
+          {f.kind === 'heal' ? '+' : f.kind === 'hurt' ? '-' : ''}
+          {f.amount.toLocaleString()}
+        </span>
+      ))}
+  </div>
+);
 
 export const FightView = ({ state, act }: Props) => {
   const { hero, monster } = state;
@@ -31,6 +50,21 @@ export const FightView = ({ state, act }: Props) => {
   useEffect(() => {
     logRef.current?.scrollTo({ top: logRef.current.scrollHeight });
   }, [lastId]);
+
+  // floating damage numbers: collect new combat events, drop them after their animation
+  const [floaters, setFloaters] = useState<Floater[]>([]);
+  const seenRef = useRef(0);
+  const lastEventId = state.events[state.events.length - 1]?.id ?? 0;
+  useEffect(() => {
+    const fresh = state.events.filter((e) => e.id > seenRef.current && e.amount > 0);
+    seenRef.current = Math.max(seenRef.current, lastEventId);
+    const now = performance.now();
+    setFloaters((fs) => {
+      const alive = fs.filter((f) => now - f.born < FLOAT_MS);
+      const added = fresh.slice(-6).map((e) => ({ ...e, born: now, dx: Math.round((Math.random() - 0.5) * 36) }));
+      return [...alive, ...added].slice(-14);
+    });
+  }, [lastEventId, state.events]);
 
   const fighting = state.respawnTimer <= 0;
   const status = state.pendingRooms
@@ -51,11 +85,9 @@ export const FightView = ({ state, act }: Props) => {
           <Icon name="chevron-left" />
         </button>
         <div className="floor-info">
-          <h1 className="floor-title">
-            Floor {state.floor}
-            <span className="floor-theme">{floorTheme(state.floor)}</span>
-          </h1>
-          <p className="t-caption t-muted">
+          <h1 className="floor-title">Floor {state.floor}</h1>
+          <p className="t-caption t-muted floor-sub">{floorTheme(state.floor)}</p>
+          <p className="t-caption t-muted floor-sub">
             {status} · best {state.maxFloor}
           </p>
         </div>
@@ -75,6 +107,15 @@ export const FightView = ({ state, act }: Props) => {
           />
           <span>Auto</span>
         </label>
+        <button
+          type="button"
+          className={`speed-btn ${state.speed > 1 ? 'fast' : ''}`}
+          aria-label={`Game speed ${state.speed}x. Tap to change.`}
+          onClick={() => act((s) => (s.speed = nextSpeed(s.speed)))}
+        >
+          <Icon name="fast" size={14} />
+          {state.speed}×
+        </button>
       </section>
 
       {room && (
@@ -90,6 +131,7 @@ export const FightView = ({ state, act }: Props) => {
         <RoomChoice state={state} act={act} />
       ) : (
         <section className={`card combatant monster ${monster.isBoss ? 'boss' : ''} ${fighting ? '' : 'resting'}`}>
+          <Floaters events={floaters} target="monster" />
           <Sprite
             src={monster.sprite}
             label={monster.name}
@@ -110,6 +152,7 @@ export const FightView = ({ state, act }: Props) => {
       )}
 
       <section className="card combatant">
+        <Floaters events={floaters} target="hero" />
         <Sprite src={heroDef.sprite} label={heroDef.name} size={56} rarity={heroDef.rarity} smooth />
         <div className="grow">
           <div className="hero-line">

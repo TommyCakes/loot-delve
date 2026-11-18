@@ -8,6 +8,7 @@ import './styles/fight.css';
 import './styles/gear.css';
 import './styles/skills.css';
 import './styles/collection.css';
+import './styles/games.css';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

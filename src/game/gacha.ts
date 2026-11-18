@@ -1,5 +1,6 @@
 import { heroStats, log } from './engine';
 import { HEROES, MAX_STARS } from './heroes';
+import { FRAGMENTS_PER_SUMMON } from './minigames';
 import { pick, weighted } from './rng';
 import type { GameState, Rarity } from './types';
 
@@ -73,6 +74,13 @@ const pullOnce = (state: GameState): SummonResult => {
 };
 
 export const summonCost = (count: 1 | 10) => (count === 10 ? TEN_PULL_COST : PULL_COST);
+
+/** One summon paid with mini-game fragments instead of gems. */
+export const summonWithFragments = (state: GameState): SummonResult[] => {
+  if (state.fragments < FRAGMENTS_PER_SUMMON) return [];
+  state.fragments -= FRAGMENTS_PER_SUMMON;
+  return [pullOnce(state)];
+};
 
 /** Spend gems and summon. Returns an empty list if the player can't afford it. */
 export const summon = (state: GameState, count: 1 | 10): SummonResult[] => {

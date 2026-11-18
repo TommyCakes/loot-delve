@@ -44,4 +44,8 @@ Monsters: one theme per 5 floors (Troll Warrens, Crypts, Serpent Depths, Inferna
 
 Room choice: after each boss (with auto-advance on), pick one of 3 rooms for the next floor: Treasure Vault, Elite Den, Shrine of Might, Shrine of Warding, Training Grounds, Gem Cache, Wyrm Nest, Cursed Altar. Risky rooms make monsters tougher for bigger rewards. Effects last until you leave the floor. If you don't choose within 12s, the first safe room is picked. Defined in `src/game/rooms.ts`.
 
-Next up: mini-games for summon fragments, more active skills, enchantments, salvage, gold sinks and a balance pass.
+Mini-games (Games tab): Lockpick, Rune Memory and Gem Rush. Each play costs a torch (3 max, one back every 15 minutes). They pay summon fragments (10 buy a hero summon), gold or gems, and great runs grant a 10-minute boost. Defined in `src/game/minigames.ts`.
+
+Also: floating damage numbers, a 1x/2x/4x speed button on the Fight tab, and a developer console (tap the title 5 times, then the wrench).
+
+Next up: more active skills, enchantments, salvage, a Mythic portrait, a balance pass, then a visual redesign. See `CLAUDE.md` for the full handoff.

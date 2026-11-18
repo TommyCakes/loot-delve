@@ -12,6 +12,12 @@
 .summon-actions .btn-primary {
   margin-top: 0;
 }
+.fragment-summon {
+  margin-top: var(--s-sm);
+}
+.fragment-summon .currency {
+  font-weight: 600;
+}
 
 /* reveal */
 .reveal-grid {

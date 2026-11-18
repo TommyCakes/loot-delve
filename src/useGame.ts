@@ -19,8 +19,9 @@ export const useGame = () => {
     let acc = 0;
     const loop = window.setInterval(() => {
       const now = performance.now();
-      // cap catch-up so a backgrounded tab doesn't run thousands of ticks at once
-      acc += Math.min((now - last) / 1000, 5);
+      // speed scales game time; cap catch-up so a backgrounded tab doesn't run thousands of ticks at once
+      const speed = stateRef.current.speed || 1;
+      acc += Math.min((now - last) / 1000, 5) * speed;
       last = now;
       while (acc >= TICK_SECONDS) {
         tick(stateRef.current, TICK_SECONDS);

@@ -24,6 +24,7 @@ import {
 } from './balance';
 import { STARTER_HERO, getHero, mergeEffects, scaledEffects, type HeroEffects } from './heroes';
 import { generateItem } from './items';
+import { TORCH_MAX, boostEffects } from './minigames';
 import { spawnMonster } from './monsters';
 import {
   BOSS_EGG_CHANCE,
@@ -60,11 +61,12 @@ import {
   powerStrikeMult,
   secondWindHeal,
 } from './skills';
-import type { GameState, Hero, LogKind, Rarity, SkillId, Stats } from './types';
+import type { CombatEvent, GameState, Hero, LogKind, Rarity, SkillId, Stats } from './types';
 
 const SAVE_KEY = 'loot-delve-save';
-const SAVE_VERSION = 4;
+const SAVE_VERSION = 5;
 const LOG_LIMIT = 60;
+const EVENT_LIMIT = 40;
 
 // ---------- setup ----------
 
@@ -89,6 +91,13 @@ export const newGame = (): GameState => {
   };
   const state: GameState = {
     version: SAVE_VERSION,
+    fragments: 0,
+    torches: TORCH_MAX,
+    torchTime: Date.now(),
+    boosts: {},
+    speed: 1,
+    events: [],
+    nextEventId: 1,
     hero,
     floor: 1,
     maxFloor: 1,
@@ -138,9 +147,15 @@ export const roomEffects = (state: GameState): HeroEffects =>
 const roomMods = (state: GameState): RoomMods =>
   (state.currentRoom && ROOMS[state.currentRoom].mods) || {};
 
-/** Everything that modifies the hero: active hero + pet + passive tree + room. */
+/** Everything that modifies the hero: active hero + pet + passive tree + room + mini-game boosts. */
 export const totalEffects = (state: GameState): HeroEffects =>
-  mergeEffects(heroEffects(state), petEffects(state), treeEffects(state), roomEffects(state));
+  mergeEffects(heroEffects(state), petEffects(state), treeEffects(state), roomEffects(state), boostEffects(state));
+
+/** Queue a floating number for the UI. */
+const pushEvent = (state: GameState, target: CombatEvent['target'], amount: number, kind: CombatEvent['kind']) => {
+  state.events.push({ id: state.nextEventId++, target, amount, kind });
+  if (state.events.length > EVENT_LIMIT) state.events.splice(0, state.events.length - EVENT_LIMIT);
+};
 
 export const heroStats = (state: GameState): Stats => {
   const hero = state.hero;
@@ -194,8 +209,8 @@ const nextFight = (state: GameState) => {
   if (state.monster.isBoss) log(state, 'info', `A boss appears: ${state.monster.name}!`);
 };
 
-/** Hero deals damage. Returns damage dealt. */
-const heroHit = (state: GameState, mult: number, ignoreDefense: boolean) => {
+/** Hero deals damage and queues a floating number. Returns damage dealt. */
+const heroHit = (state: GameState, mult: number, ignoreDefense: boolean, skill = false) => {
   const stats = heroStats(state);
   const buff = state.hero.buff ? state.hero.buff.attackMult : 1;
   let dmg = stats.attack * buff * mult;
@@ -204,6 +219,7 @@ const heroHit = (state: GameState, mult: number, ignoreDefense: boolean) => {
   if (!ignoreDefense) dmg = mitigate(dmg, state.monster.defense);
   dmg = Math.max(1, Math.round(dmg));
   state.monster.hp = Math.max(0, state.monster.hp - dmg);
+  pushEvent(state, 'monster', dmg, crit ? 'crit' : skill ? 'skill' : 'hit');
   if (stats.lifeSteal > 0) {
     state.hero.hp = Math.min(stats.maxHp, state.hero.hp + dmg * stats.lifeSteal);
   }
@@ -222,12 +238,12 @@ const tryCastSkill = (state: GameState): boolean => {
     const def = SKILLS[id];
     switch (id) {
       case 'powerStrike': {
-        const { dmg, crit } = heroHit(state, powerStrikeMult(skill.rank) * skillDmg, false);
+        const { dmg, crit } = heroHit(state, powerStrikeMult(skill.rank) * skillDmg, false, true);
         log(state, 'skill', `${def.name} hits for ${dmg}${crit ? ' (crit!)' : ''}.`);
         break;
       }
       case 'fireball': {
-        const { dmg, crit } = heroHit(state, fireballMult(skill.rank) * skillDmg, true);
+        const { dmg, crit } = heroHit(state, fireballMult(skill.rank) * skillDmg, true, true);
         log(state, 'skill', `${def.name} burns for ${dmg}${crit ? ' (crit!)' : ''}.`);
         break;
       }
@@ -235,6 +251,7 @@ const tryCastSkill = (state: GameState): boolean => {
         if (hero.hp / stats.maxHp >= SECOND_WIND_THRESHOLD) continue;
         const heal = Math.round(stats.maxHp * secondWindHeal(skill.rank) * (1 + (fx.healPower ?? 0)));
         hero.hp = Math.min(stats.maxHp, hero.hp + heal);
+        pushEvent(state, 'hero', heal, 'heal');
         log(state, 'heal', `${def.name} restores ${heal} HP.`);
         break;
       }
@@ -382,6 +399,7 @@ export const tick = (state: GameState, dt: number) => {
       const raw = stats.attack * petAttackPct(pet, state.pets[pet.id].level) * petMult;
       const dmg = Math.max(1, Math.round(mitigate(raw, state.monster.defense)));
       state.monster.hp = Math.max(0, state.monster.hp - dmg);
+      pushEvent(state, 'monster', dmg, 'pet');
       log(state, 'pet', `${pet.name} strikes for ${dmg}.`);
       if (state.monster.hp <= 0) return onKill(state);
     }
@@ -390,8 +408,9 @@ export const tick = (state: GameState, dt: number) => {
   state.monsterSwing -= dt;
   if (state.monsterSwing <= 0) {
     state.monsterSwing += 1 / state.monster.attackSpeed;
-    const dmg = Math.max(1, Math.round(mitigate(state.monster.attack, stats.defense)));
+    const dmg = state.devGod ? 0 : Math.max(1, Math.round(mitigate(state.monster.attack, stats.defense)));
     hero.hp = Math.max(0, hero.hp - dmg);
+    pushEvent(state, 'hero', dmg, 'hurt');
     if (hero.hp <= 0) onDeath(state);
   }
 };
@@ -583,10 +602,40 @@ export const respecTree = (state: GameState) => {
 
 export const saveGame = (state: GameState) => {
   try {
-    localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+    // combat events are transient: never persist them
+    localStorage.setItem(SAVE_KEY, JSON.stringify({ ...state, events: [] }));
   } catch {
     // storage unavailable (private mode etc.): play on without saving
   }
+};
+
+/**
+ * Fill in anything an older save is missing. Field-by-field defaults (not
+ * version gates) so a save can never be rejected just because the code and
+ * the version number are briefly out of step.
+ */
+const normalizeSave = (s: GameState) => {
+  s.hero.activeHeroId ??= STARTER_HERO;
+  s.roster ??= { [STARTER_HERO]: { stars: 1 } };
+  s.pity ??= { sinceEpic: 0, sinceLegendary: 0, totalPulls: 0 };
+  s.hero.gems ??= START_GEMS;
+  s.pets ??= {};
+  s.activePetId ??= null;
+  s.petSwing ??= PET_ATTACK_INTERVAL;
+  s.tree ??= [];
+  s.highestCleared ??= Math.max(0, s.maxFloor - 1);
+  s.pendingRooms ??= null;
+  s.currentRoom ??= null;
+  s.roomTimer ??= 0;
+  s.fragments ??= 0;
+  s.torches ??= TORCH_MAX;
+  s.torchTime ??= Date.now();
+  s.boosts ??= {};
+  s.speed ??= 1;
+  s.events = [];
+  s.nextEventId ??= 1;
+  pruneTree(s); // nodes removed by a tree redesign refund their points
+  s.version = Math.max(s.version ?? 1, SAVE_VERSION);
 };
 
 export const loadGame = (): GameState => {
@@ -594,32 +643,8 @@ export const loadGame = (): GameState => {
     const raw = localStorage.getItem(SAVE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as GameState;
-      // v1 -> v2: hero gacha added
-      if (parsed.version === 1) {
-        parsed.hero.activeHeroId = STARTER_HERO;
-        parsed.roster = { [STARTER_HERO]: { stars: 1 } };
-        parsed.pity = { sinceEpic: 0, sinceLegendary: 0, totalPulls: 0 };
-        parsed.version = 2;
-      }
-      // v2 -> v3: gems, pets, passive tree
-      if (parsed.version === 2) {
-        parsed.hero.gems = START_GEMS;
-        parsed.pets = {};
-        parsed.activePetId = null;
-        parsed.petSwing = PET_ATTACK_INTERVAL;
-        parsed.tree = [];
-        parsed.highestCleared = Math.max(0, parsed.maxFloor - 1);
-        parsed.version = 3;
-      }
-      // v3 -> v4: room choice
-      if (parsed.version === 3) {
-        parsed.pendingRooms = null;
-        parsed.currentRoom = null;
-        parsed.roomTimer = 0;
-        parsed.version = 4;
-      }
-      if (parsed.version === SAVE_VERSION && parsed.hero.skillSlots.length === SKILL_SLOTS) {
-        pruneTree(parsed); // nodes removed by a tree redesign refund their points
+      if (parsed?.hero?.skillSlots?.length === SKILL_SLOTS) {
+        normalizeSave(parsed);
         return parsed;
       }
       backupUnreadableSave(raw);
