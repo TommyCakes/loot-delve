@@ -1,0 +1,383 @@
+// Game rules. Plain TypeScript, no React: functions mutate a GameState and the
+// UI re-renders after each call. Keep it this way so balancing can be tested
+// without a browser.
+
+import {
+  BOSS,
+  DROP_CHANCE,
+  HERO_BASE,
+  INVENTORY_CAP,
+  KILLS_PER_FLOOR,
+  MAX_SKILL_RANK,
+  PER_LEVEL,
+  RARITIES,
+  RESPAWN_DELAY,
+  SELL_VALUE,
+  SKILL_SLOTS,
+  mitigate,
+  monsterScale,
+  xpToLevel,
+} from './balance';
+import { generateItem } from './items';
+import { spawnMonster } from './monsters';
+import {
+  BATTLE_CRY_DURATION,
+  SECOND_WIND_THRESHOLD,
+  SKILLS,
+  battleCryMult,
+  fireballMult,
+  powerStrikeMult,
+  secondWindHeal,
+} from './skills';
+import type { GameState, Hero, LogKind, Rarity, SkillId, Stats } from './types';
+
+const SAVE_KEY = 'loot-delve-save';
+const SAVE_VERSION = 1;
+const LOG_LIMIT = 60;
+
+// ---------- setup ----------
+
+export const newGame = (): GameState => {
+  const hero: Hero = {
+    level: 1,
+    xp: 0,
+    hp: HERO_BASE.maxHp,
+    gold: 0,
+    skillPoints: 0,
+    equipped: {},
+    skills: {
+      powerStrike: { rank: 1, cooldownLeft: 0 },
+      secondWind: { rank: 0, cooldownLeft: 0 },
+      fireball: { rank: 0, cooldownLeft: 0 },
+      battleCry: { rank: 0, cooldownLeft: 0 },
+    },
+    skillSlots: ['powerStrike', null, null],
+    buff: null,
+  };
+  const state: GameState = {
+    version: SAVE_VERSION,
+    hero,
+    floor: 1,
+    maxFloor: 1,
+    killsOnFloor: 0,
+    autoAdvance: true,
+    monster: spawnMonster(1, false),
+    inventory: [],
+    log: [],
+    nextLogId: 1,
+    heroSwing: 1,
+    monsterSwing: 1,
+    respawnTimer: 0,
+  };
+  log(state, 'info', 'You descend into the dungeon.');
+  return state;
+};
+
+// ---------- stats ----------
+
+export const heroStats = (hero: Hero): Stats => {
+  const s: Stats = { ...HERO_BASE };
+  const lv = hero.level - 1;
+  s.maxHp += PER_LEVEL.maxHp * lv;
+  s.attack += PER_LEVEL.attack * lv;
+  s.defense += PER_LEVEL.defense * lv;
+  let speedBonus = 0;
+  for (const item of Object.values(hero.equipped)) {
+    if (!item) continue;
+    for (const a of [...item.base, ...item.affixes]) {
+      if (a.stat === 'attackSpeed') speedBonus += a.value;
+      else s[a.stat] += a.value;
+    }
+  }
+  s.attackSpeed *= 1 + speedBonus; // gear attack speed is a % bonus
+  s.critChance = Math.min(s.critChance, 0.75);
+  s.lifeSteal = Math.min(s.lifeSteal, 0.3);
+  return s;
+};
+
+// ---------- log ----------
+
+export const log = (state: GameState, kind: LogKind, text: string, rarity?: Rarity) => {
+  state.log.push({ id: state.nextLogId++, kind, text, rarity });
+  if (state.log.length > LOG_LIMIT) state.log.splice(0, state.log.length - LOG_LIMIT);
+};
+
+// ---------- combat ----------
+
+const isBossFight = (state: GameState) => state.killsOnFloor === KILLS_PER_FLOOR - 1;
+
+const nextFight = (state: GameState) => {
+  state.monster = spawnMonster(state.floor, isBossFight(state));
+  state.heroSwing = 0.5;
+  state.monsterSwing = 1 / state.monster.attackSpeed;
+  if (state.monster.isBoss) log(state, 'info', `A boss appears: ${state.monster.name}!`);
+};
+
+/** Hero deals damage. Returns damage dealt. */
+const heroHit = (state: GameState, mult: number, ignoreDefense: boolean) => {
+  const stats = heroStats(state.hero);
+  const buff = state.hero.buff ? state.hero.buff.attackMult : 1;
+  let dmg = stats.attack * buff * mult;
+  const crit = Math.random() < stats.critChance;
+  if (crit) dmg *= 1 + stats.critDamage;
+  if (!ignoreDefense) dmg = mitigate(dmg, state.monster.defense);
+  dmg = Math.max(1, Math.round(dmg));
+  state.monster.hp = Math.max(0, state.monster.hp - dmg);
+  if (stats.lifeSteal > 0) {
+    state.hero.hp = Math.min(stats.maxHp, state.hero.hp + dmg * stats.lifeSteal);
+  }
+  return { dmg, crit };
+};
+
+const tryCastSkill = (state: GameState): boolean => {
+  const hero = state.hero;
+  const stats = heroStats(hero);
+  for (const id of hero.skillSlots) {
+    if (!id) continue;
+    const skill = hero.skills[id];
+    if (skill.rank <= 0 || skill.cooldownLeft > 0) continue;
+    const def = SKILLS[id];
+    switch (id) {
+      case 'powerStrike': {
+        const { dmg, crit } = heroHit(state, powerStrikeMult(skill.rank), false);
+        log(state, 'skill', `${def.name} hits for ${dmg}${crit ? ' (crit!)' : ''}.`);
+        break;
+      }
+      case 'fireball': {
+        const { dmg, crit } = heroHit(state, fireballMult(skill.rank), true);
+        log(state, 'skill', `${def.name} burns for ${dmg}${crit ? ' (crit!)' : ''}.`);
+        break;
+      }
+      case 'secondWind': {
+        if (hero.hp / stats.maxHp >= SECOND_WIND_THRESHOLD) continue;
+        const heal = Math.round(stats.maxHp * secondWindHeal(skill.rank));
+        hero.hp = Math.min(stats.maxHp, hero.hp + heal);
+        log(state, 'heal', `${def.name} restores ${heal} HP.`);
+        break;
+      }
+      case 'battleCry': {
+        if (hero.buff) continue;
+        hero.buff = { attackMult: battleCryMult(skill.rank), timeLeft: BATTLE_CRY_DURATION };
+        log(state, 'skill', `${def.name}! Attack boosted.`);
+        break;
+      }
+    }
+    skill.cooldownLeft = def.cooldown;
+    return true; // one skill per tick
+  }
+  return false;
+};
+
+const onKill = (state: GameState) => {
+  const m = state.monster;
+  const hero = state.hero;
+  const s = monsterScale(state.floor);
+  const xp = Math.round(s.xp * (m.isBoss ? BOSS.xp : 1));
+  const gold = Math.round(s.gold * (m.isBoss ? BOSS.gold : 1));
+  hero.xp += xp;
+  hero.gold += gold;
+  log(state, 'info', `${m.name} defeated. +${xp} XP, +${gold} gold.`);
+
+  if (m.isBoss || Math.random() < DROP_CHANCE) {
+    const item = generateItem(state.floor, m.isBoss);
+    if (state.inventory.length >= INVENTORY_CAP) {
+      const value = sellValue(item.rarity, item.itemLevel);
+      hero.gold += value;
+      log(state, 'loot', `Bag full: sold ${item.name} for ${value} gold.`, item.rarity);
+    } else {
+      state.inventory.unshift(item);
+      log(state, 'loot', `Found ${item.name}!`, item.rarity);
+    }
+  }
+
+  while (hero.xp >= xpToLevel(hero.level)) {
+    hero.xp -= xpToLevel(hero.level);
+    hero.level++;
+    hero.skillPoints++;
+    hero.hp = heroStats(hero).maxHp;
+    log(state, 'level', `Level up! You are now level ${hero.level}. +1 skill point.`);
+    for (const def of Object.values(SKILLS)) {
+      if (def.unlockLevel === hero.level) log(state, 'level', `New skill available: ${def.name}.`);
+    }
+  }
+
+  state.killsOnFloor++;
+  if (m.isBoss) {
+    state.killsOnFloor = 0;
+    if (state.autoAdvance) {
+      state.floor++;
+      state.maxFloor = Math.max(state.maxFloor, state.floor);
+      hero.hp = heroStats(hero).maxHp;
+      log(state, 'info', `You descend to floor ${state.floor}.`);
+    }
+  }
+  // small regen between fights
+  const stats = heroStats(hero);
+  hero.hp = Math.min(stats.maxHp, hero.hp + stats.maxHp * 0.1);
+  state.respawnTimer = RESPAWN_DELAY;
+};
+
+const onDeath = (state: GameState) => {
+  const hero = state.hero;
+  log(state, 'death', `You were slain by ${state.monster.name}.`);
+  state.floor = Math.max(1, state.floor - 1);
+  state.killsOnFloor = 0;
+  state.autoAdvance = false;
+  hero.hp = heroStats(hero).maxHp;
+  hero.buff = null;
+  log(state, 'info', `Retreating to floor ${state.floor}. Auto-advance paused.`);
+  state.respawnTimer = RESPAWN_DELAY * 2;
+};
+
+export const tick = (state: GameState, dt: number) => {
+  const hero = state.hero;
+
+  for (const s of Object.values(hero.skills)) s.cooldownLeft = Math.max(0, s.cooldownLeft - dt);
+  if (hero.buff) {
+    hero.buff.timeLeft -= dt;
+    if (hero.buff.timeLeft <= 0) hero.buff = null;
+  }
+
+  if (state.respawnTimer > 0) {
+    state.respawnTimer -= dt;
+    if (state.respawnTimer <= 0) nextFight(state);
+    return;
+  }
+
+  tryCastSkill(state);
+  if (state.monster.hp <= 0) return onKill(state);
+
+  const stats = heroStats(hero);
+  state.heroSwing -= dt;
+  if (state.heroSwing <= 0) {
+    state.heroSwing += 1 / stats.attackSpeed;
+    const { dmg, crit } = heroHit(state, 1, false);
+    log(state, crit ? 'crit' : 'hit', crit ? `Critical hit for ${dmg}!` : `You hit for ${dmg}.`);
+    if (state.monster.hp <= 0) return onKill(state);
+  }
+
+  state.monsterSwing -= dt;
+  if (state.monsterSwing <= 0) {
+    state.monsterSwing += 1 / state.monster.attackSpeed;
+    const dmg = Math.max(1, Math.round(mitigate(state.monster.attack, stats.defense)));
+    hero.hp = Math.max(0, hero.hp - dmg);
+    if (hero.hp <= 0) onDeath(state);
+  }
+};
+
+// ---------- player actions ----------
+
+export const sellValue = (rarity: Rarity, ilvl: number) =>
+  Math.round(SELL_VALUE[rarity] * (1 + ilvl * 0.5));
+
+export const equip = (state: GameState, itemId: string) => {
+  const idx = state.inventory.findIndex((i) => i.id === itemId);
+  if (idx < 0) return;
+  const item = state.inventory[idx];
+  const prev = state.hero.equipped[item.slot];
+  const oldMax = heroStats(state.hero).maxHp;
+  state.hero.equipped[item.slot] = item;
+  state.inventory.splice(idx, 1);
+  if (prev) state.inventory.unshift(prev);
+  // keep the same HP percentage when max HP changes
+  const newMax = heroStats(state.hero).maxHp;
+  state.hero.hp = Math.min(newMax, (state.hero.hp / oldMax) * newMax);
+};
+
+export const sell = (state: GameState, itemId: string) => {
+  const idx = state.inventory.findIndex((i) => i.id === itemId);
+  if (idx < 0) return;
+  const item = state.inventory[idx];
+  state.hero.gold += sellValue(item.rarity, item.itemLevel);
+  state.inventory.splice(idx, 1);
+};
+
+/** Sell every bag item at or below the given rarity. Returns gold earned. */
+export const sellUpTo = (state: GameState, maxRarity: Rarity) => {
+  const limit = RARITIES.indexOf(maxRarity);
+  let gold = 0;
+  state.inventory = state.inventory.filter((item) => {
+    if (RARITIES.indexOf(item.rarity) > limit) return true;
+    gold += sellValue(item.rarity, item.itemLevel);
+    return false;
+  });
+  state.hero.gold += gold;
+  return gold;
+};
+
+export const canRankUp = (hero: Hero, id: SkillId) =>
+  hero.skillPoints > 0 &&
+  hero.level >= SKILLS[id].unlockLevel &&
+  hero.skills[id].rank < MAX_SKILL_RANK;
+
+export const rankUpSkill = (state: GameState, id: SkillId) => {
+  const hero = state.hero;
+  if (!canRankUp(hero, id)) return;
+  const wasNew = hero.skills[id].rank === 0;
+  hero.skills[id].rank++;
+  hero.skillPoints--;
+  // drop newly learned skills into an empty slot automatically
+  if (wasNew && !hero.skillSlots.includes(id)) {
+    const empty = hero.skillSlots.indexOf(null);
+    if (empty >= 0) hero.skillSlots[empty] = id;
+  }
+};
+
+export const toggleSkillSlot = (state: GameState, id: SkillId) => {
+  const slots = state.hero.skillSlots;
+  const at = slots.indexOf(id);
+  if (at >= 0) {
+    slots[at] = null;
+    return;
+  }
+  if (state.hero.skills[id].rank <= 0) return;
+  const empty = slots.indexOf(null);
+  if (empty >= 0) slots[empty] = id;
+};
+
+export const setFloor = (state: GameState, floor: number) => {
+  const f = Math.max(1, Math.min(state.maxFloor, floor));
+  if (f === state.floor) return;
+  state.floor = f;
+  state.killsOnFloor = 0;
+  state.respawnTimer = RESPAWN_DELAY;
+  log(state, 'info', `Moved to floor ${f}.`);
+};
+
+export const setAutoAdvance = (state: GameState, on: boolean) => {
+  state.autoAdvance = on;
+};
+
+// ---------- save / load ----------
+
+export const saveGame = (state: GameState) => {
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+  } catch {
+    // storage unavailable (private mode etc.): play on without saving
+  }
+};
+
+export const loadGame = (): GameState => {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as GameState;
+      if (parsed.version === SAVE_VERSION && parsed.hero.skillSlots.length === SKILL_SLOTS) {
+        return parsed;
+      }
+    }
+  } catch {
+    // corrupt or unavailable save: start fresh
+  }
+  return newGame();
+};
+
+export const resetGame = (): GameState => {
+  try {
+    localStorage.removeItem(SAVE_KEY);
+  } catch {
+    // ignore
+  }
+  return newGame();
+};

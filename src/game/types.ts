@@ -1,0 +1,96 @@
+// Core data types. Anything that can be drawn has an optional `sprite`:
+// a path under /public (e.g. "sprites/items/sword.png"). When it is missing
+// or fails to load, the UI falls back to a text label in a rarity frame.
+
+export type Rarity = 'common' | 'rare' | 'epic' | 'legendary' | 'mythic';
+
+export type Slot = 'weapon' | 'helm' | 'chest' | 'ring';
+
+export type StatKey =
+  | 'maxHp'
+  | 'attack'
+  | 'defense'
+  | 'critChance' // 0..1
+  | 'critDamage' // multiplier bonus, e.g. 0.5 = +50%
+  | 'attackSpeed' // attacks per second
+  | 'lifeSteal'; // 0..1 of damage dealt
+
+export type Stats = Record<StatKey, number>;
+
+export interface Affix {
+  stat: StatKey;
+  value: number;
+}
+
+export interface Item {
+  id: string;
+  name: string;
+  slot: Slot;
+  rarity: Rarity;
+  itemLevel: number;
+  base: Affix[];
+  affixes: Affix[];
+  sprite?: string;
+}
+
+export type SkillId = 'powerStrike' | 'secondWind' | 'fireball' | 'battleCry';
+
+export interface SkillState {
+  rank: number; // 0 = not learned
+  cooldownLeft: number; // seconds
+}
+
+export interface Monster {
+  name: string;
+  isBoss: boolean;
+  level: number;
+  hp: number;
+  maxHp: number;
+  attack: number;
+  defense: number;
+  attackSpeed: number;
+  sprite?: string;
+}
+
+export type LogKind = 'hit' | 'crit' | 'skill' | 'heal' | 'loot' | 'level' | 'death' | 'info';
+
+export interface LogEntry {
+  id: number;
+  kind: LogKind;
+  text: string;
+  rarity?: Rarity;
+}
+
+export interface Buff {
+  attackMult: number;
+  timeLeft: number;
+}
+
+export interface Hero {
+  level: number;
+  xp: number;
+  hp: number;
+  gold: number;
+  skillPoints: number;
+  equipped: Partial<Record<Slot, Item>>;
+  skills: Record<SkillId, SkillState>;
+  skillSlots: (SkillId | null)[]; // skills auto-cast in battle
+  buff: Buff | null;
+  sprite?: string;
+}
+
+export interface GameState {
+  version: number;
+  hero: Hero;
+  floor: number;
+  maxFloor: number;
+  killsOnFloor: number;
+  autoAdvance: boolean;
+  monster: Monster;
+  inventory: Item[];
+  log: LogEntry[];
+  nextLogId: number;
+  heroSwing: number; // seconds until next hero attack
+  monsterSwing: number;
+  respawnTimer: number; // pause between fights
+}

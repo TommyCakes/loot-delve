@@ -18,8 +18,20 @@ A number-heavy dungeon grinder. Your hero auto-battles floor after floor, while 
 
 ## Presentation
 
-Text- and UI-driven: panels, bars, numbers, combat log. No sprite art for now.
+Mobile-first, text- and UI-driven: panels, bars, numbers, combat log. Static sprites are optional: anything without one shows a framed fallback. See [public/sprites/README.md](public/sprites/README.md).
+
+## Tech
+
+React + TypeScript + Vite. Game rules live in `src/game/` as plain TypeScript with no React, so balance can be simulated headless. All tunable numbers are in `src/game/balance.ts`.
+
+```bash
+npm install
+npm run dev     # http://localhost:5180, also reachable from a phone on the same Wi-Fi
+npm run build
+```
 
 ## Status
 
-Concept stage. Tech stack not chosen yet.
+v1 playable: auto-battle, floors with bosses every 10th fight, loot with 5 rarities and random affixes, equip/sell, 4 skills with ranks and 3 auto-cast slots, levelling, autosave.
+
+Next up: skill tree, enchantments, salvage, door choices, idle mini-games.
