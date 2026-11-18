@@ -34,4 +34,6 @@ npm run build
 
 v1 playable: auto-battle, floors with bosses every 10th fight, loot with 5 rarities and random affixes, equip/sell, 4 skills with ranks and 3 auto-cast slots, levelling, autosave.
 
+Hero gacha: spend gold to summon from 13 heroes across the same 5 rarities as gear. One active hero gives stat bonuses and a perk. Duplicates add stars (max ★5, +10% bonuses each). Pity: Epic+ every 10 pulls, Legendary+ within 60. Heroes are defined in `src/game/heroes.ts`, rates and costs in `src/game/gacha.ts`.
+
 Next up: skill tree, enchantments, salvage, door choices, idle mini-games.

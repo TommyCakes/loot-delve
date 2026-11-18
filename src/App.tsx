@@ -2,25 +2,31 @@ import { useState } from 'react';
 import { FightView } from './components/FightView';
 import { GearView } from './components/GearView';
 import { HeroView } from './components/HeroView';
+import { HeroesView } from './components/HeroesView';
+import { summonCost } from './game/gacha';
 import { SkillsView } from './components/SkillsView';
 import { canRankUp } from './game/engine';
 import { SKILL_ORDER } from './game/skills';
 import { useGame } from './useGame';
 
-type Tab = 'fight' | 'gear' | 'skills' | 'hero';
+type Tab = 'fight' | 'gear' | 'skills' | 'heroes' | 'stats';
 
 const TABS: { id: Tab; label: string; icon: string }[] = [
   { id: 'fight', label: 'Fight', icon: '⚔' },
   { id: 'gear', label: 'Gear', icon: '🛡' },
   { id: 'skills', label: 'Skills', icon: '✦' },
-  { id: 'hero', label: 'Hero', icon: '☺' },
+  { id: 'heroes', label: 'Heroes', icon: '♛' },
+  { id: 'stats', label: 'Stats', icon: '☰' },
 ];
 
 export default function App() {
   const { state, act, reset } = useGame();
   const [tab, setTab] = useState<Tab>('fight');
 
-  const skillBadge = SKILL_ORDER.some((id) => canRankUp(state.hero, id));
+  const badges: Partial<Record<Tab, boolean>> = {
+    skills: SKILL_ORDER.some((id) => canRankUp(state.hero, id)),
+    heroes: state.hero.gold >= summonCost(1),
+  };
 
   return (
     <div className="app">
@@ -28,7 +34,8 @@ export default function App() {
         {tab === 'fight' && <FightView state={state} act={act} />}
         {tab === 'gear' && <GearView state={state} act={act} />}
         {tab === 'skills' && <SkillsView state={state} act={act} />}
-        {tab === 'hero' && <HeroView state={state} onReset={reset} />}
+        {tab === 'heroes' && <HeroesView state={state} act={act} />}
+        {tab === 'stats' && <HeroView state={state} onReset={reset} />}
       </main>
       <nav className="tabbar">
         {TABS.map((t) => (
@@ -42,7 +49,7 @@ export default function App() {
               {t.icon}
             </span>
             {t.label}
-            {t.id === 'skills' && skillBadge && <span className="badge" aria-label="points to spend" />}
+            {badges[t.id] && <span className="badge" aria-label="something to spend" />}
           </button>
         ))}
       </nav>

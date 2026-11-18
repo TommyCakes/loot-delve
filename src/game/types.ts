@@ -76,7 +76,17 @@ export interface Hero {
   skills: Record<SkillId, SkillState>;
   skillSlots: (SkillId | null)[]; // skills auto-cast in battle
   buff: Buff | null;
-  sprite?: string;
+  activeHeroId: string;
+}
+
+export interface OwnedHero {
+  stars: number;
+}
+
+export interface Pity {
+  sinceEpic: number;
+  sinceLegendary: number;
+  totalPulls: number;
 }
 
 export interface GameState {
@@ -88,6 +98,8 @@ export interface GameState {
   autoAdvance: boolean;
   monster: Monster;
   inventory: Item[];
+  roster: Record<string, OwnedHero>;
+  pity: Pity;
   log: LogEntry[];
   nextLogId: number;
   heroSwing: number; // seconds until next hero attack

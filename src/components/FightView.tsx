@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { KILLS_PER_FLOOR, xpToLevel } from '../game/balance';
 import { heroStats, setAutoAdvance, setFloor } from '../game/engine';
+import { getHero } from '../game/heroes';
 import { SKILLS } from '../game/skills';
 import type { GameState } from '../game/types';
 import { Bar } from './Bar';
@@ -13,7 +14,9 @@ interface Props {
 
 export const FightView = ({ state, act }: Props) => {
   const { hero, monster } = state;
-  const stats = heroStats(hero);
+  const stats = heroStats(state);
+  const heroDef = getHero(hero.activeHeroId);
+  const stars = state.roster[hero.activeHeroId]?.stars ?? 1;
   const logRef = useRef<HTMLOListElement>(null);
   const lastId = state.log[state.log.length - 1]?.id;
 
@@ -74,10 +77,13 @@ export const FightView = ({ state, act }: Props) => {
       </section>
 
       <section className="card hero">
-        <Sprite src={hero.sprite} label="Hero" size={48} />
+        <Sprite src={heroDef.sprite} label={heroDef.name} size={48} rarity={heroDef.rarity} />
         <div className="grow">
           <div className="row-between">
-            <strong>Hero · Lv {hero.level}</strong>
+            <strong>
+              <span className={`t-${heroDef.rarity}`}>{heroDef.name}</span> · Lv {hero.level}{' '}
+              <span className="stars">{'★'.repeat(stars)}</span>
+            </strong>
             <small className="gold">{hero.gold.toLocaleString()} g</small>
           </div>
           <Bar value={hero.hp} max={stats.maxHp} kind="hp" />
