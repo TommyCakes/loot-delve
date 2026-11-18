@@ -15,7 +15,20 @@ export interface HeroEffects {
   cooldownReduction?: number; // 0..1
   skillDamage?: number; // +% damage from damage skills
   healPower?: number; // +% healing from skills
+  basicDamage?: number; // +% damage from basic attacks (negative allowed)
+  petDamage?: number; // +% damage dealt by your pet
 }
+
+/** Sum several effect sets into one. */
+export const mergeEffects = (...list: HeroEffects[]): HeroEffects => {
+  const out: HeroEffects = {};
+  for (const fx of list) {
+    for (const [k, v] of Object.entries(fx) as [keyof HeroEffects, number][]) {
+      out[k] = (out[k] ?? 0) + v;
+    }
+  }
+  return out;
+};
 
 export interface HeroDef {
   id: string;
@@ -101,6 +114,8 @@ export const EFFECT_LABEL: Record<keyof HeroEffects, (v: number) => string> = {
   cooldownReduction: (v) => `${pct(-v)} skill cooldowns`,
   skillDamage: (v) => `${pct(v)} skill damage`,
   healPower: (v) => `${pct(v)} skill healing`,
+  basicDamage: (v) => `${pct(v)} basic attack damage`,
+  petDamage: (v) => `${pct(v)} pet damage`,
 };
 
 export const describeEffects = (effects: HeroEffects): string[] =>

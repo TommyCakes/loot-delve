@@ -3,8 +3,9 @@ import { HEROES, MAX_STARS } from './heroes';
 import { pick, weighted } from './rng';
 import type { GameState, Rarity } from './types';
 
-export const PULL_COST = 1000;
-export const TEN_PULL_COST = 9000; // one free pull's worth of discount
+// Costs are in gems (premium currency).
+export const PULL_COST = 100;
+export const TEN_PULL_COST = 900; // one free pull's worth of discount
 
 export const SUMMON_RATES: Record<Rarity, number> = {
   common: 55,
@@ -73,11 +74,11 @@ const pullOnce = (state: GameState): SummonResult => {
 
 export const summonCost = (count: 1 | 10) => (count === 10 ? TEN_PULL_COST : PULL_COST);
 
-/** Spend gold and summon. Returns an empty list if the player can't afford it. */
+/** Spend gems and summon. Returns an empty list if the player can't afford it. */
 export const summon = (state: GameState, count: 1 | 10): SummonResult[] => {
   const cost = summonCost(count);
-  if (state.hero.gold < cost) return [];
-  state.hero.gold -= cost;
+  if (state.hero.gems < cost) return [];
+  state.hero.gems -= cost;
   const results: SummonResult[] = [];
   for (let i = 0; i < count; i++) results.push(pullOnce(state));
   const best = results.filter((r) => r.isNew && (r.rarity === 'legendary' || r.rarity === 'mythic'));

@@ -2,6 +2,8 @@ import { useEffect, useRef } from 'react';
 import { KILLS_PER_FLOOR, xpToLevel } from '../game/balance';
 import { heroStats, setAutoAdvance, setFloor } from '../game/engine';
 import { getHero } from '../game/heroes';
+import { floorTheme } from '../game/monsters';
+import { PET_ATTACK_INTERVAL, getPet } from '../game/pets';
 import { SKILLS } from '../game/skills';
 import type { GameState } from '../game/types';
 import { Bar } from './Bar';
@@ -17,6 +19,7 @@ export const FightView = ({ state, act }: Props) => {
   const stats = heroStats(state);
   const heroDef = getHero(hero.activeHeroId);
   const stars = state.roster[hero.activeHeroId]?.stars ?? 1;
+  const pet = state.activePetId ? getPet(state.activePetId) : undefined;
   const logRef = useRef<HTMLOListElement>(null);
   const lastId = state.log[state.log.length - 1]?.id;
 
@@ -38,7 +41,9 @@ export const FightView = ({ state, act }: Props) => {
           ‹
         </button>
         <div className="floor-info">
-          <strong>Floor {state.floor}</strong>
+          <strong>
+            Floor {state.floor} <span className="muted theme">· {floorTheme(state.floor)}</span>
+          </strong>
           <small>
             {monster.isBoss ? 'Boss fight' : `Fight ${state.killsOnFloor + 1} / ${KILLS_PER_FLOOR}`}
             {' · '}best {state.maxFloor}
@@ -84,7 +89,6 @@ export const FightView = ({ state, act }: Props) => {
               <span className={`t-${heroDef.rarity}`}>{heroDef.name}</span> · Lv {hero.level}{' '}
               <span className="stars">{'★'.repeat(stars)}</span>
             </strong>
-            <small className="gold">{hero.gold.toLocaleString()} g</small>
           </div>
           <Bar value={hero.hp} max={stats.maxHp} kind="hp" />
           <Bar
@@ -93,6 +97,17 @@ export const FightView = ({ state, act }: Props) => {
             kind="xp"
             label={`XP ${hero.xp} / ${xpToLevel(hero.level)}`}
           />
+          {pet && (
+            <div className="pet-chip">
+              <Sprite src={pet.sprite} label={pet.name} size={24} rarity={pet.rarity} />
+              <small>
+                <span className={`t-${pet.rarity}`}>{pet.name}</span> · Lv {state.pets[pet.id]?.level}
+              </small>
+              <div className="pet-swing">
+                <div style={{ width: `${(1 - state.petSwing / PET_ATTACK_INTERVAL) * 100}%` }} />
+              </div>
+            </div>
+          )}
         </div>
       </section>
 

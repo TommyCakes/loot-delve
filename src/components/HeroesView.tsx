@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { RARITIES } from '../game/balance';
 import { heroEffects } from '../game/engine';
 import {
@@ -13,6 +13,7 @@ import {
 import { HEROES, MAX_STARS, STAR_BONUS, describeEffects, getHero, scaledEffects, type HeroDef } from '../game/heroes';
 import type { GameState, Rarity } from '../game/types';
 import { Sprite } from './Sprite';
+import { SummonCircle } from './SummonCircle';
 
 interface Props {
   state: GameState;
@@ -32,9 +33,10 @@ const TIERS = [...RARITIES].reverse();
 
 export const HeroesView = ({ state, act }: Props) => {
   const [results, setResults] = useState<SummonResult[] | null>(null);
+  const [summoning, setSummoning] = useState<SummonResult[] | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [showRates, setShowRates] = useState(false);
-  const gold = state.hero.gold;
+  const gems = state.hero.gems;
   const owned = Object.keys(state.roster).length;
 
   const doSummon = (count: 1 | 10) => {
@@ -42,8 +44,21 @@ export const HeroesView = ({ state, act }: Props) => {
     act((s) => {
       out = summon(s, count);
     });
-    if (out.length) setResults(out);
+    if (out.length) {
+      pendingRef.current = out;
+      setSummoning(out); // play the circle, then show results
+    }
   };
+
+  const pendingRef = useRef<SummonResult[] | null>(null);
+  const finishSummon = useCallback(() => {
+    if (pendingRef.current) setResults(pendingRef.current);
+    pendingRef.current = null;
+    setSummoning(null);
+  }, []);
+
+  const bestRarity = (list: SummonResult[]) =>
+    list.reduce<Rarity>((best, r) => (RARITIES.indexOf(r.rarity) > RARITIES.indexOf(best) ? r.rarity : best), 'common');
 
   const selected = selectedId ? getHero(selectedId) : null;
 
@@ -53,18 +68,18 @@ export const HeroesView = ({ state, act }: Props) => {
         <div className="grow">
           <div className="row-between">
             <strong>Summon heroes</strong>
-            <span className="gold">{gold.toLocaleString()} g</span>
+            <span className="gem">◆ {gems.toLocaleString()}</span>
           </div>
           <small className="muted">
             Epic+ in {EPIC_PITY - state.pity.sinceEpic} · Legendary+ in{' '}
             {LEGENDARY_PITY - state.pity.sinceLegendary}
           </small>
           <div className="summon-actions">
-            <button className="btn" disabled={gold < summonCost(1)} onClick={() => doSummon(1)}>
-              ×1 · {summonCost(1).toLocaleString()} g
+            <button className="btn" disabled={gems < summonCost(1)} onClick={() => doSummon(1)}>
+              ×1 · ◆ {summonCost(1)}
             </button>
-            <button className="btn primary" disabled={gold < summonCost(10)} onClick={() => doSummon(10)}>
-              ×10 · {summonCost(10).toLocaleString()} g
+            <button className="btn primary" disabled={gems < summonCost(10)} onClick={() => doSummon(10)}>
+              ×10 · ◆ {summonCost(10)}
             </button>
           </div>
           <button className="link-btn" onClick={() => setShowRates((v) => !v)}>
@@ -175,6 +190,7 @@ export const HeroesView = ({ state, act }: Props) => {
         </div>
       )}
 
+      {summoning && <SummonCircle rarity={bestRarity(summoning)} onDone={finishSummon} />}
       {results && <SummonReveal results={results} onClose={() => setResults(null)} />}
     </div>
   );

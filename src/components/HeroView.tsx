@@ -1,4 +1,5 @@
-import { heroEffects, heroStats } from '../game/engine';
+import { heroEffects, heroStats, petEffects } from '../game/engine';
+import { treeEffects } from '../game/tree';
 import { describeEffects, getHero } from '../game/heroes';
 import { STAT_LABEL, formatStat } from '../game/items';
 import type { GameState, StatKey } from '../game/types';
@@ -51,13 +52,21 @@ export const HeroView = ({ state, onReset }: Props) => {
           </li>
         ))}
       </ul>
-      <h2>Hero bonuses</h2>
+      <h2>Bonuses</h2>
       <ul className="stat-list card">
-        {describeEffects(heroEffects(state)).map((line) => (
-          <li key={line}>
-            <span>{line}</span>
-          </li>
-        ))}
+        {[
+          { label: def.name, fx: heroEffects(state) },
+          { label: 'Pet', fx: petEffects(state) },
+          { label: 'Passive tree', fx: treeEffects(state) },
+        ].map(({ label, fx }) => {
+          const lines = describeEffects(fx);
+          return (
+            <li key={label} className="bonus-group">
+              <span className="muted">{label}</span>
+              <span>{lines.length ? lines.join(', ') : 'None'}</span>
+            </li>
+          );
+        })}
       </ul>
       <button
         className="btn danger"

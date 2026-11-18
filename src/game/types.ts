@@ -52,7 +52,7 @@ export interface Monster {
   sprite?: string;
 }
 
-export type LogKind = 'hit' | 'crit' | 'skill' | 'heal' | 'loot' | 'level' | 'death' | 'info';
+export type LogKind = 'hit' | 'crit' | 'skill' | 'heal' | 'loot' | 'level' | 'death' | 'info' | 'pet' | 'gem';
 
 export interface LogEntry {
   id: number;
@@ -71,6 +71,7 @@ export interface Hero {
   xp: number;
   hp: number;
   gold: number;
+  gems: number; // premium currency, earned in play; spent on hero summons
   skillPoints: number;
   equipped: Partial<Record<Slot, Item>>;
   skills: Record<SkillId, SkillState>;
@@ -81,6 +82,10 @@ export interface Hero {
 
 export interface OwnedHero {
   stars: number;
+}
+
+export interface OwnedPet {
+  level: number;
 }
 
 export interface Pity {
@@ -100,6 +105,11 @@ export interface GameState {
   inventory: Item[];
   roster: Record<string, OwnedHero>;
   pity: Pity;
+  pets: Record<string, OwnedPet>;
+  activePetId: string | null;
+  petSwing: number;
+  tree: string[]; // allocated passive node ids (root is implicit)
+  highestCleared: number; // deepest floor whose boss has been beaten
   log: LogEntry[];
   nextLogId: number;
   heroSwing: number; // seconds until next hero attack

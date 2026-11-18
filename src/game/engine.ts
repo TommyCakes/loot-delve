@@ -5,7 +5,11 @@
 import {
   BOSS,
   DROP_CHANCE,
+  FIRST_CLEAR_GEMS,
   HERO_BASE,
+  LEVEL_UP_GEMS,
+  START_GEMS,
+  gemsPerBoss,
   INVENTORY_CAP,
   KILLS_PER_FLOOR,
   MAX_SKILL_RANK,
@@ -18,9 +22,25 @@ import {
   monsterScale,
   xpToLevel,
 } from './balance';
-import { STARTER_HERO, getHero, scaledEffects, type HeroEffects } from './heroes';
+import { STARTER_HERO, getHero, mergeEffects, scaledEffects, type HeroEffects } from './heroes';
 import { generateItem } from './items';
 import { spawnMonster } from './monsters';
+import {
+  BOSS_EGG_CHANCE,
+  DUPE_LEVELS,
+  EGG_COST,
+  EGG_RATES,
+  PETS,
+  PET_ATTACK_INTERVAL,
+  PET_MAXED_REFUND,
+  PET_MAX_LEVEL,
+  getPet,
+  petAttackPct,
+  petEffectsAt,
+  petUpgradeCost,
+} from './pets';
+import { weighted } from './rng';
+import { canAllocate, pruneTree, respecCost, treeEffects } from './tree';
 import {
   BATTLE_CRY_DURATION,
   SECOND_WIND_THRESHOLD,
@@ -33,7 +53,7 @@ import {
 import type { GameState, Hero, LogKind, Rarity, SkillId, Stats } from './types';
 
 const SAVE_KEY = 'loot-delve-save';
-const SAVE_VERSION = 2;
+const SAVE_VERSION = 3;
 const LOG_LIMIT = 60;
 
 // ---------- setup ----------
@@ -44,6 +64,7 @@ export const newGame = (): GameState => {
     xp: 0,
     hp: HERO_BASE.maxHp,
     gold: 0,
+    gems: START_GEMS,
     skillPoints: 0,
     equipped: {},
     skills: {
@@ -67,6 +88,11 @@ export const newGame = (): GameState => {
     inventory: [],
     roster: { [STARTER_HERO]: { stars: 1 } },
     pity: { sinceEpic: 0, sinceLegendary: 0, totalPulls: 0 },
+    pets: {},
+    activePetId: null,
+    petSwing: PET_ATTACK_INTERVAL,
+    tree: [],
+    highestCleared: 0,
     log: [],
     nextLogId: 1,
     heroSwing: 1,
@@ -85,9 +111,20 @@ export const heroEffects = (state: GameState): HeroEffects => {
   return scaledEffects(getHero(id), state.roster[id]?.stars ?? 1);
 };
 
+/** Passive bonus from the active pet at its current level. */
+export const petEffects = (state: GameState): HeroEffects => {
+  const def = state.activePetId ? getPet(state.activePetId) : undefined;
+  const owned = state.activePetId ? state.pets[state.activePetId] : undefined;
+  return def && owned ? petEffectsAt(def, owned.level) : {};
+};
+
+/** Everything that modifies the hero: active hero + pet + passive tree. */
+export const totalEffects = (state: GameState): HeroEffects =>
+  mergeEffects(heroEffects(state), petEffects(state), treeEffects(state));
+
 export const heroStats = (state: GameState): Stats => {
   const hero = state.hero;
-  const fx = heroEffects(state);
+  const fx = totalEffects(state);
   const s: Stats = { ...HERO_BASE };
   const lv = hero.level - 1;
   s.maxHp += PER_LEVEL.maxHp * lv;
@@ -109,6 +146,7 @@ export const heroStats = (state: GameState): Stats => {
   s.lifeSteal += fx.lifeSteal ?? 0;
   speedBonus += fx.attackSpeed ?? 0;
   s.attackSpeed *= 1 + speedBonus; // gear and hero attack speed are % bonuses
+  s.attackSpeed = Math.max(0.2, s.attackSpeed);
   s.critChance = Math.min(s.critChance, 0.75);
   s.lifeSteal = Math.min(s.lifeSteal, 0.3);
   return s;
@@ -151,7 +189,7 @@ const heroHit = (state: GameState, mult: number, ignoreDefense: boolean) => {
 const tryCastSkill = (state: GameState): boolean => {
   const hero = state.hero;
   const stats = heroStats(state);
-  const fx = heroEffects(state);
+  const fx = totalEffects(state);
   const skillDmg = 1 + (fx.skillDamage ?? 0);
   for (const id of hero.skillSlots) {
     if (!id) continue;
@@ -194,7 +232,7 @@ const onKill = (state: GameState) => {
   const hero = state.hero;
   const s = monsterScale(state.floor);
   const xp = Math.round(s.xp * (m.isBoss ? BOSS.xp : 1));
-  const fx = heroEffects(state);
+  const fx = totalEffects(state);
   const gold = Math.round(s.gold * (m.isBoss ? BOSS.gold : 1) * (1 + (fx.goldFind ?? 0)));
   hero.xp += xp;
   hero.gold += gold;
@@ -216,8 +254,13 @@ const onKill = (state: GameState) => {
     hero.xp -= xpToLevel(hero.level);
     hero.level++;
     hero.skillPoints++;
+    hero.gems += LEVEL_UP_GEMS;
     hero.hp = heroStats(state).maxHp;
-    log(state, 'level', `Level up! You are now level ${hero.level}. +1 skill point.`);
+    log(
+      state,
+      'level',
+      `Level up! You are now level ${hero.level}. +1 skill point, +1 passive point, +${LEVEL_UP_GEMS} gems.`,
+    );
     for (const def of Object.values(SKILLS)) {
       if (def.unlockLevel === hero.level) log(state, 'level', `New skill available: ${def.name}.`);
     }
@@ -226,6 +269,17 @@ const onKill = (state: GameState) => {
   state.killsOnFloor++;
   if (m.isBoss) {
     state.killsOnFloor = 0;
+    let gems = gemsPerBoss(state.floor);
+    if (state.floor > state.highestCleared) {
+      state.highestCleared = state.floor;
+      gems += FIRST_CLEAR_GEMS;
+    }
+    hero.gems += gems;
+    log(state, 'gem', `+${gems} gems.`);
+    if (Math.random() < BOSS_EGG_CHANCE) {
+      const r = hatchEgg(state);
+      log(state, 'pet', `The boss dropped an egg: ${getPet(r.petId)!.name} hatched!`, r.rarity);
+    }
     if (state.autoAdvance) {
       state.floor++;
       state.maxFloor = Math.max(state.maxFloor, state.floor);
@@ -273,9 +327,24 @@ export const tick = (state: GameState, dt: number) => {
   state.heroSwing -= dt;
   if (state.heroSwing <= 0) {
     state.heroSwing += 1 / stats.attackSpeed;
-    const { dmg, crit } = heroHit(state, 1, false);
+    const basic = Math.max(0.1, 1 + (totalEffects(state).basicDamage ?? 0));
+    const { dmg, crit } = heroHit(state, basic, false);
     log(state, crit ? 'crit' : 'hit', crit ? `Critical hit for ${dmg}!` : `You hit for ${dmg}.`);
     if (state.monster.hp <= 0) return onKill(state);
+  }
+
+  const pet = state.activePetId ? getPet(state.activePetId) : undefined;
+  if (pet && state.pets[pet.id]) {
+    state.petSwing -= dt;
+    if (state.petSwing <= 0) {
+      state.petSwing += PET_ATTACK_INTERVAL;
+      const petMult = Math.max(0, 1 + (totalEffects(state).petDamage ?? 0));
+      const raw = stats.attack * petAttackPct(pet, state.pets[pet.id].level) * petMult;
+      const dmg = Math.max(1, Math.round(mitigate(raw, state.monster.defense)));
+      state.monster.hp = Math.max(0, state.monster.hp - dmg);
+      log(state, 'pet', `${pet.name} strikes for ${dmg}.`);
+      if (state.monster.hp <= 0) return onKill(state);
+    }
   }
 
   state.monsterSwing -= dt;
@@ -370,6 +439,83 @@ export const setAutoAdvance = (state: GameState, on: boolean) => {
   state.autoAdvance = on;
 };
 
+/** Run a change that may alter max HP, keeping the hero's HP percentage. */
+const keepHpRatio = (state: GameState, change: () => void) => {
+  const oldMax = heroStats(state).maxHp;
+  change();
+  const newMax = heroStats(state).maxHp;
+  state.hero.hp = Math.min(newMax, (state.hero.hp / oldMax) * newMax);
+};
+
+// ---------- pets ----------
+
+export interface HatchResult {
+  petId: string;
+  rarity: Rarity;
+  isNew: boolean;
+  level: number;
+  refund: number;
+}
+
+/** Roll a pet from an egg (no cost; see buyEgg). First pet hatched becomes active. */
+export const hatchEgg = (state: GameState): HatchResult => {
+  const rarity = weighted(EGG_RATES);
+  const pool = PETS.filter((p) => p.rarity === rarity);
+  const def = pool[Math.floor(Math.random() * pool.length)];
+  const owned = state.pets[def.id];
+  let result: HatchResult;
+  if (!owned) {
+    state.pets[def.id] = { level: 1 };
+    result = { petId: def.id, rarity, isNew: true, level: 1, refund: 0 };
+  } else if (owned.level < PET_MAX_LEVEL) {
+    keepHpRatio(state, () => (owned.level = Math.min(PET_MAX_LEVEL, owned.level + DUPE_LEVELS)));
+    result = { petId: def.id, rarity, isNew: false, level: owned.level, refund: 0 };
+  } else {
+    const refund = PET_MAXED_REFUND[rarity];
+    state.hero.gold += refund;
+    result = { petId: def.id, rarity, isNew: false, level: owned.level, refund };
+  }
+  if (!state.activePetId) setActivePet(state, def.id);
+  return result;
+};
+
+export const buyEgg = (state: GameState): HatchResult | null => {
+  if (state.hero.gold < EGG_COST) return null;
+  state.hero.gold -= EGG_COST;
+  return hatchEgg(state);
+};
+
+export const setActivePet = (state: GameState, petId: string | null) => {
+  if (petId && !state.pets[petId]) return;
+  keepHpRatio(state, () => (state.activePetId = petId));
+  state.petSwing = PET_ATTACK_INTERVAL;
+};
+
+export const upgradePet = (state: GameState, petId: string) => {
+  const def = getPet(petId);
+  const owned = state.pets[petId];
+  if (!def || !owned || owned.level >= PET_MAX_LEVEL) return;
+  const cost = petUpgradeCost(def, owned.level);
+  if (state.hero.gold < cost) return;
+  state.hero.gold -= cost;
+  keepHpRatio(state, () => owned.level++);
+};
+
+// ---------- passive tree ----------
+
+export const allocateNode = (state: GameState, id: string) => {
+  if (!canAllocate(state, id)) return;
+  keepHpRatio(state, () => state.tree.push(id));
+};
+
+export const respecTree = (state: GameState) => {
+  const cost = respecCost(state);
+  if (state.tree.length === 0 || state.hero.gold < cost) return;
+  state.hero.gold -= cost;
+  keepHpRatio(state, () => (state.tree = []));
+  log(state, 'info', `Passive tree reset for ${cost} gold.`);
+};
+
 // ---------- save / load ----------
 
 export const saveGame = (state: GameState) => {
@@ -392,14 +538,41 @@ export const loadGame = (): GameState => {
         parsed.pity = { sinceEpic: 0, sinceLegendary: 0, totalPulls: 0 };
         parsed.version = 2;
       }
+      // v2 -> v3: gems, pets, passive tree
+      if (parsed.version === 2) {
+        parsed.hero.gems = START_GEMS;
+        parsed.pets = {};
+        parsed.activePetId = null;
+        parsed.petSwing = PET_ATTACK_INTERVAL;
+        parsed.tree = [];
+        parsed.highestCleared = Math.max(0, parsed.maxFloor - 1);
+        parsed.version = 3;
+      }
       if (parsed.version === SAVE_VERSION && parsed.hero.skillSlots.length === SKILL_SLOTS) {
+        pruneTree(parsed); // nodes removed by a tree redesign refund their points
         return parsed;
       }
+      backupUnreadableSave(raw);
     }
   } catch {
-    // corrupt or unavailable save: start fresh
+    // corrupt or unavailable save: keep a copy (if we can read it) and start fresh
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (raw) backupUnreadableSave(raw);
+    } catch {
+      // storage unavailable
+    }
   }
   return newGame();
+};
+
+/** Never let autosave silently overwrite a save we couldn't load. */
+const backupUnreadableSave = (raw: string) => {
+  try {
+    localStorage.setItem(`${SAVE_KEY}-backup-${Date.now()}`, raw);
+  } catch {
+    // storage full or unavailable
+  }
 };
 
 export const resetGame = (): GameState => {

@@ -11,28 +11,38 @@ interface MonsterType {
 // Sprites are 64x64 tiles cut from the RLTiles pack (see public/sprites/CREDITS.md).
 const m = (name: string, file: string): MonsterType => ({ name, sprite: `sprites/monsters/${file}.png` });
 
-const TIERS: { monsters: MonsterType[]; boss: MonsterType }[] = [
+// One theme per 5 floors. No humans: brutes, undead, reptiles, demons, abyss things.
+const TIERS: { theme: string; monsters: MonsterType[]; boss: MonsterType }[] = [
   {
-    monsters: [m('Cave Dweller', 'cave-dweller'), m('Bog Troll', 'bog-troll'), m('Mad Jester', 'mad-jester')],
+    theme: 'Troll Warrens',
+    monsters: [m('Bog Troll', 'bog-troll'), m('Stone Troll', 'stone-troll'), m('Horned Brute', 'horned-brute')],
     boss: m('Ogre Chieftain', 'ogre-chieftain'),
   },
   {
-    monsters: [m('Wraith', 'wraith'), m('Grave Witch', 'grave-witch'), m('Bone Knight', 'bone-knight')],
-    boss: m('Gorgon Queen', 'gorgon-queen'),
+    theme: 'Crypts',
+    monsters: [m('Wraith', 'wraith'), m('Bone Knight', 'bone-knight'), m('Death Knight', 'death-knight')],
+    boss: m('Lich', 'lich'),
   },
   {
-    monsters: [m('Gloom Crawler', 'gloom-crawler'), m('Naga', 'naga'), m('Minotaur', 'minotaur')],
-    boss: m('Stone Colossus', 'stone-colossus'),
+    theme: 'Serpent Depths',
+    monsters: [m('Naga', 'naga'), m('Hydra', 'hydra'), m('Swamp Wyvern', 'swamp-wyvern')],
+    boss: m('Elder Hydra', 'elder-hydra'),
   },
   {
-    monsters: [m('Fire Fiend', 'fire-fiend'), m('Pit Imp', 'pit-imp'), m('Hellbeast', 'hellbeast')],
+    theme: 'Infernal Forge',
+    monsters: [m('Fire Fiend', 'fire-fiend'), m('Pit Imp', 'pit-imp'), m('Flesh Fiend', 'flesh-fiend')],
     boss: m('Cinder Dragon', 'cinder-dragon'),
   },
   {
-    monsters: [m('Void Elemental', 'void-elemental'), m('Abyss Siren', 'abyss-siren'), m('Abyss Serpent', 'abyss-serpent')],
+    theme: 'The Abyss',
+    monsters: [m('Void Elemental', 'void-elemental'), m('Abyss Demon', 'abyss-demon'), m('Gloom Crawler', 'gloom-crawler')],
     boss: m('Dracolich', 'dracolich'),
   },
 ];
+
+/** Theme name for a floor, e.g. "Crypts". */
+export const floorTheme = (floor: number) =>
+  TIERS[Math.min(Math.floor((floor - 1) / 5), TIERS.length - 1)].theme;
 
 export const spawnMonster = (floor: number, isBoss: boolean): Monster => {
   const tier = TIERS[Math.min(Math.floor((floor - 1) / 5), TIERS.length - 1)];

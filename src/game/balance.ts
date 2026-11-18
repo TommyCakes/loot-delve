@@ -36,6 +36,12 @@ export const BOSS = { hp: 5, attack: 1.5, xp: 5, gold: 8 };
 
 export const DROP_CHANCE = 0.35;
 
+// Gems: premium currency, earned in play only.
+export const START_GEMS = 300;
+export const gemsPerBoss = (floor: number) => 5 + Math.floor(floor / 5);
+export const FIRST_CLEAR_GEMS = 20;
+export const LEVEL_UP_GEMS = 10;
+
 export const RARITIES: Rarity[] = ['common', 'rare', 'epic', 'legendary', 'mythic'];
 
 export const RARITY_WEIGHT: Record<Rarity, number> = {
