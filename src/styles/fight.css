@@ -1,0 +1,213 @@
+/* Fight tab: floor bar, combatants, skills, combat log, rooms. */
+
+.floor-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--s-sm);
+}
+.floor-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.floor-title {
+  font-size: 16px;
+  font-weight: 700;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+.floor-theme {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.combatant h2 {
+  font-size: 15px;
+}
+.monster.boss {
+  border-color: var(--r-legendary);
+}
+.monster.resting {
+  opacity: 0.5;
+  transition: opacity var(--t-fast) var(--ease-out);
+}
+.hero-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pet-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+}
+.pet-line .sprite {
+  border-width: 1px;
+  border-radius: var(--r-bar);
+}
+.pet-swing {
+  flex: 1;
+  height: 4px;
+  border-radius: var(--r-pill);
+  background: var(--track);
+  overflow: hidden;
+}
+.pet-swing > div {
+  height: 100%;
+  background: var(--mend);
+}
+
+.skill-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--s-sm);
+}
+.skill-chip {
+  position: relative;
+  overflow: hidden;
+  min-height: 56px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  padding: var(--s-xs);
+  border-radius: var(--r-control);
+  border: 1px solid var(--line);
+  background: var(--stone);
+  text-align: center;
+}
+.skill-chip.ready {
+  border-color: var(--line-strong);
+}
+.skill-chip.empty {
+  border-style: dashed;
+  color: var(--muted);
+  font-size: 13px;
+}
+.skill-chip > :not(.cd-fill) {
+  position: relative;
+}
+.skill-name {
+  font-size: 13px;
+  font-weight: 600;
+}
+.cd-fill {
+  position: absolute;
+  inset: auto 0 0;
+  background: var(--shade);
+}
+.buff {
+  text-align: center;
+  color: var(--text);
+}
+
+.log {
+  height: 34vh;
+  min-height: 160px;
+  overflow-y: auto;
+  padding: 10px var(--s-md);
+  background: var(--stone);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  font: 13px/1.45 var(--font-log);
+}
+.log li {
+  padding: 1px 0;
+}
+.log-hit { color: var(--muted); }
+.log-crit { color: var(--log-crit); }
+.log-skill { color: var(--log-skill); }
+.log-heal,
+.log-pet { color: var(--mend); }
+.log-gem { color: var(--gem); }
+.log-level { color: var(--text); font-weight: 650; }
+.log-death { color: var(--warn); font-weight: 650; }
+
+/* rooms */
+.room-badge {
+  display: flex;
+  align-items: center;
+  gap: var(--s-sm);
+  padding: 6px 10px;
+  border-radius: var(--r-control);
+  border: 1px dashed var(--line);
+  background: var(--stone);
+}
+.room-badge.risky {
+  border-color: var(--risk-line);
+}
+.room-badge .sprite {
+  border-width: 1px;
+  border-radius: var(--r-bar);
+}
+
+.room-choice {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--s-sm);
+  animation: sheet-up var(--t-sheet) var(--ease-out);
+}
+.room-timer {
+  height: 4px;
+  border-radius: var(--r-pill);
+  background: var(--track);
+  overflow: hidden;
+}
+.room-timer > div {
+  height: 100%;
+  background: var(--torch);
+  transition: width 0.1s linear;
+}
+.room-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-sm);
+}
+.room {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 64px;
+  padding: var(--s-sm) 10px;
+  border-radius: var(--r-control);
+  border: 1px solid var(--line);
+  background: var(--stone-raised);
+  text-align: left;
+  transition: transform var(--t-fast) var(--ease-out), border-color var(--t-fast) var(--ease-out);
+}
+.room.risky {
+  border-color: var(--risk-line);
+}
+@media (hover: hover) {
+  .room:hover {
+    border-color: var(--line-strong);
+  }
+}
+.room:active {
+  transform: scale(0.98);
+}
+.room-name {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.room-desc {
+  color: var(--muted);
+}
+
+@media (min-width: 720px) {
+  .log {
+    height: 40vh;
+  }
+}

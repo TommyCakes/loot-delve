@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { allocateNode, respecTree } from '../game/engine';
 import { describeEffects } from '../game/heroes';
 import {
@@ -19,6 +19,9 @@ import {
   type NodeKind,
 } from '../game/tree';
 import type { GameState } from '../game/types';
+import { Icon } from '../ui/Icon';
+import { Button } from '../ui/primitives';
+import { Sheet } from '../ui/Sheet';
 
 interface Props {
   state: GameState;
@@ -32,14 +35,16 @@ const HALF = CANVAS / 2;
 const RADIUS: Record<NodeKind, number> = { root: 16, small: 12, notable: 19, keystone: 24 };
 
 const KIND_LABEL: Record<NodeKind, string> = {
-  root: 'Start',
-  small: 'Passive',
-  notable: 'Notable',
-  keystone: 'Keystone',
+  root: 'start',
+  small: 'passive',
+  notable: 'notable',
+  keystone: 'keystone',
 };
 
 const classLabel = (cls: NodeClass) =>
   cls === 'root' ? 'Start' : cls === 'hybrid' ? 'Hybrid' : CLASSES.find((c) => c.id === cls)!.name;
+
+const classVar = (cls: NodeClass) => (cls === 'root' ? 'var(--text)' : `var(--c-${cls})`);
 
 export const TreeView = ({ state, act }: Props) => {
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -48,8 +53,9 @@ export const TreeView = ({ state, act }: Props) => {
   const points = passivePoints(state);
   const cost = respecCost(state);
   const selected = selectedId ? NODE_BY_ID[selectedId] : null;
+  const selectedClass = selected ? CLASSES.find((c) => c.id === selected.cls) : undefined;
 
-  // start centred on the root node
+  // open centred on the start node
   useLayoutEffect(() => {
     const el = scrollRef.current;
     if (!el) return;
@@ -66,34 +72,31 @@ export const TreeView = ({ state, act }: Props) => {
   return (
     <div className="view tree">
       <div className="row-between">
-        <span className="pill">
+        <span className={`pill ${points > 0 ? 'pill-act' : ''}`}>
           {points} passive point{points === 1 ? '' : 's'}
         </span>
-        <button
-          className="btn small"
+        <Button
+          size="sm"
           disabled={state.tree.length === 0 || state.hero.gold < cost}
           onClick={() => {
             if (window.confirm(`Reset the passive tree for ${cost.toLocaleString()} gold?`)) act(respecTree);
           }}
         >
-          Reset · {cost.toLocaleString()} g
-        </button>
+          <Icon name="reset" size={16} />
+          Reset <Icon name="coin" size={14} className="t-gold" />
+          {cost.toLocaleString()}
+        </Button>
       </div>
 
       <div className="tree-scroll" ref={scrollRef}>
-        <svg
-          width={CANVAS}
-          height={CANVAS}
-          viewBox={`${-HALF} ${-HALF} ${CANVAS} ${CANVAS}`}
-          role="img"
-          aria-label="Passive tree"
-        >
+        <svg width={CANVAS} height={CANVAS} viewBox={`${-HALF} ${-HALF} ${CANVAS} ${CANVAS}`} aria-label="Passive tree">
           {CLASSES.map((c) => {
             const a = (c.angle * Math.PI) / 180;
             return (
               <text
                 key={c.id}
-                className={`branch-label c-${c.id}`}
+                className="branch-label"
+                style={{ '--cls': classVar(c.id) } as CSSProperties}
                 x={LABEL_R * Math.cos(a)}
                 y={LABEL_R * Math.sin(a) + 4}
                 textAnchor="middle"
@@ -115,7 +118,8 @@ export const TreeView = ({ state, act }: Props) => {
                 y1={na.y}
                 x2={nb.x}
                 y2={nb.y}
-                className={`edge ${on ? `on c-${cls}` : ''}`}
+                className={`edge ${on ? 'on' : ''}`}
+                style={{ '--cls': classVar(cls) } as CSSProperties}
               />
             );
           })}
@@ -127,11 +131,20 @@ export const TreeView = ({ state, act }: Props) => {
             return (
               <g
                 key={n.id}
-                className={`node ${status} c-${n.cls} k-${n.kind}`}
+                className={`node ${status} k-${n.kind}`}
+                style={{ '--cls': classVar(n.cls) } as CSSProperties}
                 transform={`translate(${n.x} ${n.y})`}
+                role="button"
+                tabIndex={reachable || allocated ? 0 : -1}
+                aria-label={`${n.name}, ${classLabel(n.cls)} ${KIND_LABEL[n.kind]}, ${status}`}
                 onClick={() => setSelectedId(n.id)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    setSelectedId(n.id);
+                  }
+                }}
               >
-                {/* larger invisible hit area for touch */}
                 <circle r={Math.max(22, RADIUS[n.kind] + 6)} className="hit" />
                 <circle r={RADIUS[n.kind]} className="dot" />
                 {(n.kind === 'notable' || n.kind === 'keystone') && (
@@ -144,12 +157,12 @@ export const TreeView = ({ state, act }: Props) => {
           })}
         </svg>
       </div>
-      <small className="muted tree-hint">Drag to pan. Tap a node to see it. Glowing nodes can be taken.</small>
+      <p className="t-caption t-muted tree-hint">Drag to pan. Tap a node to see it. Pulsing nodes can be taken.</p>
 
-      <h2>Tree bonuses</h2>
-      {spread && <small className="muted">Build: {spread}</small>}
+      <h2 className="section-title">Tree bonuses</h2>
+      {spread && <p className="t-caption t-muted">Build: {spread}</p>}
       {totals.length === 0 ? (
-        <p className="muted">Nothing allocated yet. You get one point per level.</p>
+        <p className="t-muted">Nothing allocated yet. You get one passive point per level.</p>
       ) : (
         <ul className="stat-list card">
           {totals.map((line) => (
@@ -161,61 +174,51 @@ export const TreeView = ({ state, act }: Props) => {
       )}
 
       {selected && (
-        <div className="sheet-backdrop" onClick={() => setSelectedId(null)}>
-          <div className={`sheet node-sheet c-${selected.cls}`} onClick={(e) => e.stopPropagation()} role="dialog">
-            <div>
-              <strong>{selected.name}</strong>
-              <small className="muted">
-                {' '}
-                · {classLabel(selected.cls)} {KIND_LABEL[selected.kind].toLowerCase()}
-              </small>
-              {CLASSES.find((c) => c.id === selected.cls) && (
-                <p className="muted class-blurb">{CLASSES.find((c) => c.id === selected.cls)!.blurb}</p>
-              )}
-            </div>
-            {selected.id === ROOT ? (
-              <p className="muted">
-                Every build starts here. Head toward any class, and use the hybrid nodes between
-                neighbours to mix two.
-              </p>
+        <Sheet
+          title={selected.name}
+          subtitle={
+            <>
+              {classLabel(selected.cls)} {KIND_LABEL[selected.kind]}
+              {selectedClass && <> · {selectedClass.blurb}</>}
+            </>
+          }
+          accent={classVar(selected.cls)}
+          onClose={() => setSelectedId(null)}
+          actions={
+            have.has(selected.id) ? (
+              <Button onClick={() => setSelectedId(null)}>{selected.id === ROOT ? 'Close' : 'Allocated'}</Button>
             ) : (
-              <ul className="stat-list">
-                {describeEffects(selected.effects).map((line) => (
-                  <li key={line} className={line.startsWith('-') ? 'penalty' : 'affix'}>
-                    <span>{line}</span>
-                  </li>
-                ))}
-              </ul>
-            )}
-            <div className="sheet-actions">
-              {have.has(selected.id) ? (
-                <button className="btn" onClick={() => setSelectedId(null)}>
-                  {selected.id === ROOT ? 'Close' : 'Allocated'}
-                </button>
-              ) : (
-                <>
-                  <button className="btn" onClick={() => setSelectedId(null)}>
-                    Close
-                  </button>
-                  <button
-                    className="btn primary"
-                    disabled={!canAllocate(state, selected.id)}
-                    onClick={() => {
-                      act((s) => allocateNode(s, selected.id));
-                      setSelectedId(null);
-                    }}
-                  >
-                    {!isReachable(state, selected.id)
-                      ? 'Not connected'
-                      : points <= 0
-                        ? 'No points'
-                        : 'Allocate'}
-                  </button>
-                </>
-              )}
-            </div>
-          </div>
-        </div>
+              <>
+                <Button onClick={() => setSelectedId(null)}>Close</Button>
+                <Button
+                  variant="primary"
+                  disabled={!canAllocate(state, selected.id)}
+                  onClick={() => {
+                    act((s) => allocateNode(s, selected.id));
+                    setSelectedId(null);
+                  }}
+                >
+                  {!isReachable(state, selected.id) ? 'Not connected yet' : points <= 0 ? 'No points left' : 'Allocate'}
+                </Button>
+              </>
+            )
+          }
+        >
+          {selected.id === ROOT ? (
+            <p className="t-muted">
+              Every build starts here. Head toward any class, and use the hybrid nodes between neighbours to mix
+              two.
+            </p>
+          ) : (
+            <ul className="stat-list">
+              {describeEffects(selected.effects).map((line) => (
+                <li key={line} className={line.startsWith('-') ? 'penalty' : 'affix'}>
+                  <span>{line}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Sheet>
       )}
     </div>
   );

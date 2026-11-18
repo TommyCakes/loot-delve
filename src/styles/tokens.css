@@ -1,0 +1,97 @@
+/*
+ * Design tokens for "The Torchlit Tally" (see DESIGN.md).
+ * Names map 1:1 to the DESIGN.md frontmatter; components use only these.
+ */
+:root {
+  /* neutrals: stone surfaces */
+  --dusk: #121016; /* dungeon-dusk: page background */
+  --stone: #1d1a23; /* crypt-stone: cards, rows, bars, sheets */
+  --stone-raised: #26222e; /* raised-stone: secondary buttons, frames on cards */
+  --line: #3a3444; /* chisel-line: 1px borders and dividers */
+  --line-strong: #544b62; /* hover border on chiselled edges */
+  --text: #ece8f1; /* parchment-text */
+  --muted: #9a92a6; /* ash-muted */
+  --track: #0c0a10; /* empty bar track */
+  --scrim: rgb(5 4 8 / 0.62);
+
+  /* the one torch */
+  --torch: #e0a84a; /* torch-amber: next action only */
+  --torch-ink: #1a1206; /* text on torch fills */
+
+  /* currencies */
+  --gold: #f2c94c; /* coin-gold */
+  --gem: #5fd4e8; /* gem-cyan */
+
+  /* status */
+  --hp: #d9534f; /* blood-hp */
+  --foe: #b23a48; /* foe-crimson */
+  --xp: #5b8def; /* rune-xp */
+  --mend: #5cc98a; /* mend-green */
+  --warn: #e06c6c; /* warn-red */
+  --log-crit: #ffd479;
+  --log-skill: #9fd0ff;
+  --risk-line: #6b3b2a;
+  --risk-bg: #4a2418;
+  --risk-text: #ffb08a;
+
+  /* effects */
+  --shade: rgb(0 0 0 / 0.45); /* cooldown overlay */
+  --bar-text: #ffffff;
+  --bar-text-shadow: rgb(0 0 0 / 0.9);
+  --node-fill: #1a1720;
+  --node-stroke: #4a4356;
+  --tree-glow: #211c29;
+  --tree-edge: #141118;
+  --summon-glow: #1f1530;
+  --summon-dark: #07050b;
+  --flash: #ffffff;
+
+  /* rarity ladder (sacred: never reused for anything else) */
+  --r-common: #b8b4bf;
+  --r-rare: #4fa3ff;
+  --r-epic: #b57bff;
+  --r-legendary: #ff9a3c;
+  --r-mythic: #ff4f7b;
+
+  /* passive-tree classes */
+  --c-warrior: #e86a4f;
+  --c-berserker: #f2864a;
+  --c-thief: #e3d35a;
+  --c-ranger: #5cc98a;
+  --c-mage: #6f9dff;
+  --c-warlock: #b05cff;
+  --c-necromancer: #8fb8a8;
+  --c-paladin: #f5e6b8;
+  --c-hybrid: #c9a2ff;
+
+  /* type */
+  --font-ui: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-log: ui-monospace, 'Cascadia Mono', Menlo, monospace;
+
+  /* shape */
+  --r-tag: 4px;
+  --r-bar: 6px;
+  --r-control: 10px;
+  --r-card: 12px;
+  --r-sheet: 16px;
+  --r-pill: 999px;
+
+  /* space */
+  --s-xs: 4px;
+  --s-sm: 8px;
+  --s-md: 12px;
+  --s-lg: 16px;
+  --s-xl: 24px;
+
+  /* layout */
+  --column: 520px;
+  --tabbar-h: 64px;
+  --touch: 44px;
+
+  /* motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --t-fast: 0.12s;
+  --t-sheet: 0.22s;
+
+  color-scheme: dark;
+}

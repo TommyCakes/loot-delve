@@ -23,6 +23,11 @@ colors:
   rarity-legendary: "#ff9a3c"
   rarity-mythic: "#ff4f7b"
 typography:
+  headline:
+    fontFamily: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
+    fontSize: "16px"
+    fontWeight: 700
+    lineHeight: 1.3
   title:
     fontFamily: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
     fontSize: "15px"
@@ -33,6 +38,11 @@ typography:
     fontSize: "15px"
     fontWeight: 400
     lineHeight: 1.4
+  title-small:
+    fontFamily: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
+    fontSize: "14px"
+    fontWeight: 600
+    lineHeight: 1.3
   label:
     fontFamily: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
     fontSize: "13px"
@@ -43,6 +53,16 @@ typography:
     fontSize: "12px"
     fontWeight: 400
     lineHeight: 1.3
+  micro:
+    fontFamily: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
+    fontSize: "11px"
+    fontWeight: 650
+    lineHeight: 1.3
+  tag:
+    fontFamily: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
+    fontSize: "10px"
+    fontWeight: 700
+    letterSpacing: "0.04em"
   log:
     fontFamily: "ui-monospace, 'Cascadia Mono', Menlo, monospace"
     fontSize: "13px"
@@ -158,6 +178,9 @@ A near-black violet stone base, one warm torchlight accent, a small set of funct
 - **Parchment Text** (#ece8f1): primary text and numbers.
 - **Ash Muted** (#9a92a6): secondary text, inactive tabs, labels, hit lines in the log.
 
+### Effects
+Small supporting values live in `src/styles/tokens.css` and are not palette colours: the cooldown shade (45% black), bar text (white on a 90% black shadow), passive-tree node fill and stroke, the tree's radial backdrop, and the summoning overlay's glow, dark and white flash. Log lines use two extra tints: crit gold (#ffd479) and skill blue (#9fd0ff). Risky rooms use a muted rust (line #6b3b2a, tag #4a2418 with #ffb08a text).
+
 ### Named Rules
 **The One Torch Rule.** Torch Amber marks the next thing to do and nothing else. Never use it for decoration, headings or currency.
 
@@ -173,10 +196,14 @@ A near-black violet stone base, one warm torchlight accent, a small set of funct
 **Character:** Native, plain and fast to read, so numbers feel trustworthy on any phone. The monospace combat log is the one place the tally-sheet idea shows in the type itself.
 
 ### Hierarchy
-- **Title** (600, 15px, 1.4): card and monster names, floor number, item and room names, sheet headings.
+- **Headline** (700, 16px, 1.3): the floor heading and sheet titles. The largest text in the game.
+- **Title** (600, 15px, 1.4): card, monster, skill and room names.
+- **Title small** (600, 14px, 1.3): item names in rows and slots, segmented control labels, small buttons.
 - **Body** (400, 15px, 1.4): default text and descriptions.
 - **Label** (600, 13px, 0.08em, uppercase, Ash Muted): section headings such as EQUIPPED, ROSTER, TREE BONUSES, and rarity tier headers.
-- **Caption** (400, 12px, 1.3): secondary lines, tags, tab labels, bar text (11px, 600, with a dark text shadow).
+- **Caption** (400, 12px, 1.3): secondary lines and tab labels.
+- **Micro** (650, 11px): text on stat bars, with a dark text shadow.
+- **Tag** (700, 10px, 0.04em, uppercase): RISKY, AUTO, NEW, ACTIVE tags.
 - **Log** (400, 13px monospace): the scrolling combat log only.
 
 ### Named Rules
@@ -205,7 +232,9 @@ Flat. Depth comes from tone, not shadow: Dungeon Dusk background, Crypt Stone su
 
 ## Shapes
 
-Soft, sturdy corners with no sharp edges and no fully round cards. Tags are 4px, bars and small chips 6px, controls and rows 10px, cards 12px, bottom sheets 16px on the top corners only, and pills fully round. Borders are 1px Chisel Line by default; empty slots use a dashed Chisel Line; rarity raises a sprite frame to a 2px border in its colour, and sheets carry a 3px top border in the rarity or class colour. Sprite frames are rounded squares that clip pixel art, rendered crisp (`image-rendering: pixelated`) except smooth-scaled portraits.
+Soft, sturdy corners with no sharp edges and no fully round cards. Tags are 4px, bars and small chips 6px, controls and rows 10px, cards 12px, bottom sheets 16px on the top corners only, and pills and thin tracks fully round. Borders are 1px Chisel Line by default; empty slots use a dashed Chisel Line; rarity raises a sprite frame to a 2px border in its colour. Sheets show their rarity or class colour on a 40×4px grab handle at the top centre, never as a thick border. Sprite frames are rounded squares that clip pixel art, rendered crisp (`image-rendering: pixelated`) except smooth-scaled portraits.
+
+**Icons** are an authored set on a 24px grid with a 1.75 stroke and round caps (sword, shield, sparkles, crown, scroll for the tabs; coin, gem, star and carets as filled glyphs). Never use emoji or Unicode symbols as icons.
 
 ## Components
 
@@ -236,7 +265,7 @@ Sturdy and tactile: solid fills, 44px tall, clear labels.
 - **Currency bar:** right-aligned gold (●) and gems (◆) in their currency colours, tabular figures.
 
 ### Bottom Sheets
-Rise from the bottom over a 60% black scrim with a short slide-up (0.18s). 16px top corners, a 3px top border in the rarity or class colour, and a two-button action row (default + primary) or one full-width button.
+Rise from the bottom over a dark scrim with a short exponential ease-out slide (0.22s). 16px top corners, a grab handle in the rarity or class colour, a headline-size title in the same colour, and a two-button action row (default + primary) or one full-width button. They are real dialogs: Escape or a tap on the scrim closes them, focus is trapped inside and restored on close.
 
 ### Stat Bars
 18px tall (12px for XP), 6px corners, a near-black track, the fill in its status colour, and the value centred on top in 11px bold text with a dark shadow. Fill widths ease over 0.12s.

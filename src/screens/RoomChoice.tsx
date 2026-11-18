@@ -1,14 +1,15 @@
 import { chooseRoom } from '../game/engine';
 import { ROOMS, ROOM_CHOICE_SECONDS, defaultRoom } from '../game/rooms';
 import type { GameState } from '../game/types';
-import { Sprite } from './Sprite';
+import { Tag } from '../ui/primitives';
+import { Sprite } from '../ui/Sprite';
 
 interface Props {
   state: GameState;
   act: (fn: (s: GameState) => void) => void;
 }
 
-/** Three doors shown after a boss. Auto-picks the safe one when the timer runs out. */
+/** Three rooms offered after a boss. Auto-picks the safe one when the timer runs out. */
 export const RoomChoice = ({ state, act }: Props) => {
   const options = state.pendingRooms;
   if (!options) return null;
@@ -16,12 +17,16 @@ export const RoomChoice = ({ state, act }: Props) => {
   const left = Math.max(0, state.roomTimer);
 
   return (
-    <section className="card room-choice" aria-label="Choose a room">
+    <section className="card card-act room-choice" aria-labelledby="room-choice-title">
       <div className="row-between">
-        <strong>Floor {state.floor}: choose a room</strong>
-        <small className="muted">{Math.ceil(left)}s</small>
+        <h2 id="room-choice-title" className="t-title">
+          Choose a room for floor {state.floor}
+        </h2>
+        <span className="t-caption t-muted" aria-label={`${Math.ceil(left)} seconds left`}>
+          {Math.ceil(left)}s
+        </span>
       </div>
-      <div className="room-timer">
+      <div className="room-timer" aria-hidden>
         <div style={{ width: `${(left / ROOM_CHOICE_SECONDS) * 100}%` }} />
       </div>
       <div className="room-list">
@@ -30,6 +35,7 @@ export const RoomChoice = ({ state, act }: Props) => {
           return (
             <button
               key={id}
+              type="button"
               className={`room ${room.risky ? 'risky' : ''}`}
               onClick={() => act((s) => chooseRoom(s, id))}
             >
@@ -37,10 +43,10 @@ export const RoomChoice = ({ state, act }: Props) => {
               <span className="grow">
                 <span className="room-name">
                   {room.name}
-                  {room.risky && <span className="risk-tag">Risky</span>}
-                  {id === auto && <span className="auto-tag">Auto</span>}
+                  {room.risky && <Tag tone="risk">Risky</Tag>}
+                  {id === auto && <Tag tone="auto">Auto</Tag>}
                 </span>
-                <small className="room-desc">{room.desc}</small>
+                <span className="room-desc t-caption">{room.desc}</span>
               </span>
             </button>
           );

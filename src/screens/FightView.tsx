@@ -5,11 +5,13 @@ import { getHero } from '../game/heroes';
 import { floorTheme } from '../game/monsters';
 import { PET_ATTACK_INTERVAL, getPet } from '../game/pets';
 import { ROOMS } from '../game/rooms';
-import { RoomChoice } from './RoomChoice';
 import { SKILLS } from '../game/skills';
 import type { GameState } from '../game/types';
-import { Bar } from './Bar';
-import { Sprite } from './Sprite';
+import { Bar } from '../ui/Bar';
+import { Icon } from '../ui/Icon';
+import { Stars } from '../ui/primitives';
+import { Sprite } from '../ui/Sprite';
+import { RoomChoice } from './RoomChoice';
 
 interface Props {
   state: GameState;
@@ -31,30 +33,31 @@ export const FightView = ({ state, act }: Props) => {
   }, [lastId]);
 
   const fighting = state.respawnTimer <= 0;
+  const status = state.pendingRooms
+    ? 'Choosing a room'
+    : monster.isBoss
+      ? 'Boss fight'
+      : `Fight ${state.killsOnFloor + 1} of ${KILLS_PER_FLOOR}`;
 
   return (
     <div className="view fight">
-      <section className="floor-bar">
+      <section className="floor-bar" aria-label="Floor">
         <button
           className="icon-btn"
           aria-label="Previous floor"
           disabled={state.floor <= 1}
           onClick={() => act((s) => setFloor(s, s.floor - 1))}
         >
-          ‹
+          <Icon name="chevron-left" />
         </button>
         <div className="floor-info">
-          <strong>
-            Floor {state.floor} <span className="muted theme">· {floorTheme(state.floor)}</span>
-          </strong>
-          <small>
-            {state.pendingRooms
-              ? 'Choosing a room'
-              : monster.isBoss
-                ? 'Boss fight'
-                : `Fight ${state.killsOnFloor + 1} / ${KILLS_PER_FLOOR}`}
-            {' · '}best {state.maxFloor}
-          </small>
+          <h1 className="floor-title">
+            Floor {state.floor}
+            <span className="floor-theme">{floorTheme(state.floor)}</span>
+          </h1>
+          <p className="t-caption t-muted">
+            {status} · best {state.maxFloor}
+          </p>
         </div>
         <button
           className="icon-btn"
@@ -62,7 +65,7 @@ export const FightView = ({ state, act }: Props) => {
           disabled={state.floor >= state.maxFloor}
           onClick={() => act((s) => setFloor(s, s.floor + 1))}
         >
-          ›
+          <Icon name="chevron-right" />
         </button>
         <label className="toggle">
           <input
@@ -76,54 +79,54 @@ export const FightView = ({ state, act }: Props) => {
 
       {room && (
         <div className={`room-badge ${room.risky ? 'risky' : ''}`}>
-          <Sprite src={room.sprite} label={room.name} size={22} />
-          <small>
-            <strong>{room.name}</strong> · {room.activeText ?? room.desc}
-          </small>
+          <Sprite src={room.sprite} label={room.name} size={24} />
+          <p className="t-caption">
+            <span className="t-title">{room.name}</span> · {room.activeText ?? room.desc}
+          </p>
         </div>
       )}
 
       {state.pendingRooms ? (
         <RoomChoice state={state} act={act} />
       ) : (
-        <section className={`card monster ${monster.isBoss ? 'boss' : ''} ${fighting ? '' : 'dim'}`}>
-          <Sprite src={monster.sprite} label={monster.name} size={64} rarity={monster.isBoss ? 'legendary' : undefined} />
+        <section className={`card combatant monster ${monster.isBoss ? 'boss' : ''} ${fighting ? '' : 'resting'}`}>
+          <Sprite
+            src={monster.sprite}
+            label={monster.name}
+            size={64}
+            rarity={monster.isBoss ? 'legendary' : undefined}
+          />
           <div className="grow">
             <div className="row-between">
-              <strong>{monster.name}</strong>
-              <small>Lv {monster.level}</small>
+              <h2 className="t-title">{monster.name}</h2>
+              <span className="t-caption t-muted">Lv {monster.level}</span>
             </div>
             <Bar value={monster.hp} max={monster.maxHp} kind="enemy" />
-            <small className="muted">
-              ATK {monster.attack} · DEF {monster.defense}
-            </small>
+            <p className="t-caption t-muted">
+              Attack {monster.attack} · Defense {monster.defense}
+            </p>
           </div>
         </section>
       )}
 
-      <section className="card hero">
+      <section className="card combatant">
         <Sprite src={heroDef.sprite} label={heroDef.name} size={56} rarity={heroDef.rarity} smooth />
         <div className="grow">
-          <div className="row-between">
-            <strong>
-              <span className={`t-${heroDef.rarity}`}>{heroDef.name}</span> · Lv {hero.level}{' '}
-              <span className="stars">{'★'.repeat(stars)}</span>
-            </strong>
+          <div className="hero-line">
+            <h2 className={`t-title t-${heroDef.rarity}`}>{heroDef.name}</h2>
+            <span className="t-caption t-muted">Lv {hero.level}</span>
+            <Stars count={stars} />
           </div>
           <Bar value={hero.hp} max={stats.maxHp} kind="hp" />
-          <Bar
-            value={hero.xp}
-            max={xpToLevel(hero.level)}
-            kind="xp"
-            label={`XP ${hero.xp} / ${xpToLevel(hero.level)}`}
-          />
+          <Bar value={hero.xp} max={xpToLevel(hero.level)} kind="xp" label={`XP ${hero.xp} / ${xpToLevel(hero.level)}`} />
           {pet && (
-            <div className="pet-chip">
+            <div className="pet-line">
               <Sprite src={pet.sprite} label={pet.name} size={24} rarity={pet.rarity} />
-              <small>
-                <span className={`t-${pet.rarity}`}>{pet.name}</span> · Lv {state.pets[pet.id]?.level}
-              </small>
-              <div className="pet-swing">
+              <span className="t-caption">
+                <span className={`t-${pet.rarity}`}>{pet.name}</span>
+                <span className="t-muted"> · Lv {state.pets[pet.id]?.level}</span>
+              </span>
+              <div className="pet-swing" aria-hidden>
                 <div style={{ width: `${(1 - state.petSwing / PET_ATTACK_INTERVAL) * 100}%` }} />
               </div>
             </div>
@@ -131,24 +134,32 @@ export const FightView = ({ state, act }: Props) => {
         </div>
       </section>
 
-      <section className="skill-row">
+      <section className="skill-row" aria-label="Equipped skills">
         {hero.skillSlots.map((id, i) => {
-          if (!id) return <div key={i} className="skill-chip empty">Empty</div>;
+          if (!id)
+            return (
+              <div key={i} className="skill-chip empty">
+                Empty slot
+              </div>
+            );
           const def = SKILLS[id];
           const sk = hero.skills[id];
           const cd = sk.cooldownLeft / def.cooldown;
+          const ready = sk.cooldownLeft <= 0;
           return (
-            <div key={i} className={`skill-chip ${cd > 0 ? 'cooling' : 'ready'}`}>
+            <div key={i} className={`skill-chip ${ready ? 'ready' : ''}`}>
               <div className="cd-fill" style={{ height: `${cd * 100}%` }} />
               <span className="skill-name">{def.name}</span>
-              <small>{sk.cooldownLeft > 0 ? `${sk.cooldownLeft.toFixed(1)}s` : 'Ready'}</small>
+              <span className={`t-caption ${ready ? 't-mend' : 't-muted'}`}>
+                {ready ? 'Ready' : `${sk.cooldownLeft.toFixed(1)}s`}
+              </span>
             </div>
           );
         })}
       </section>
-      {hero.buff && <div className="buff">Battle Cry: {hero.buff.timeLeft.toFixed(1)}s</div>}
+      {hero.buff && <p className="buff t-caption">Battle Cry active · {hero.buff.timeLeft.toFixed(1)}s</p>}
 
-      <ol className="log" ref={logRef} aria-live="polite">
+      <ol className="log" ref={logRef} aria-live="polite" aria-label="Combat log">
         {state.log.map((e) => (
           <li key={e.id} className={`log-${e.kind} ${e.rarity ? `t-${e.rarity}` : ''}`}>
             {e.text}

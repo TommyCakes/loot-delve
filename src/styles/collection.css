@@ -1,0 +1,180 @@
+/* Heroes and Pets: summon/hatch panels, reveal cards, summoning circle. */
+
+.summon-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s-sm);
+  margin-top: 6px;
+}
+.summon .btn-primary {
+  margin-top: 6px;
+}
+.summon-actions .btn-primary {
+  margin-top: 0;
+}
+
+/* reveal */
+.reveal-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+.reveal-grid.single {
+  grid-template-columns: 1fr;
+  justify-items: center;
+}
+.reveal-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  padding: 6px 2px;
+  border-radius: var(--r-control);
+  border: 1px solid var(--line);
+  background: var(--stone-raised);
+  text-align: center;
+  animation: pop-in 0.32s var(--ease-out) backwards;
+}
+.reveal-grid.single .reveal-card {
+  min-width: 140px;
+  padding: var(--s-md);
+}
+.reveal-card .tile-name {
+  font-size: 10px;
+  overflow-wrap: anywhere;
+}
+.reveal-grid.single .reveal-card .tile-name {
+  font-size: 14px;
+}
+.reveal-card.r-epic { border-color: var(--r-epic); }
+.reveal-card.r-legendary { border-color: var(--r-legendary); box-shadow: 0 0 8px var(--r-legendary); }
+.reveal-card.r-mythic { border-color: var(--r-mythic); box-shadow: 0 0 12px var(--r-mythic); }
+@keyframes pop-in {
+  from {
+    transform: scale(0.7);
+    opacity: 0;
+  }
+}
+
+/* summoning circle */
+.summon-overlay {
+  --sc: var(--r-rare);
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at center, var(--summon-glow) 0%, var(--summon-dark) 75%);
+  animation: sc-fade-in 0.25s ease-out;
+  overflow: hidden;
+  cursor: pointer;
+}
+.summon-overlay.r-common { --sc: var(--r-common); }
+.summon-overlay.r-rare { --sc: var(--r-rare); }
+.summon-overlay.r-epic { --sc: var(--r-epic); }
+.summon-overlay.r-legendary { --sc: var(--r-legendary); }
+.summon-overlay.r-mythic { --sc: var(--r-mythic); }
+
+.summon-svg {
+  width: min(92vw, 420px);
+  height: auto;
+  overflow: visible;
+  filter: drop-shadow(0 0 8px var(--sc));
+}
+.sc-line {
+  fill: none;
+  stroke: var(--sc);
+  stroke-width: 2.5;
+  opacity: 0.9;
+}
+.sc-line.thin {
+  stroke-width: 1.2;
+  opacity: 0.6;
+}
+.sc-runes {
+  fill: var(--sc);
+  font-size: 22px;
+  letter-spacing: 7px;
+}
+.sc-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.sc-ring-outer {
+  animation: sc-spin 2.3s cubic-bezier(0.4, 0, 0.2, 1) forwards, sc-shrink 2.3s ease-in forwards;
+}
+.sc-ring-inner {
+  animation: sc-spin-back 2.3s cubic-bezier(0.4, 0, 0.2, 1) forwards, sc-shrink 2.3s ease-in forwards;
+}
+.sc-core {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sc-charge 2.3s ease-in forwards;
+}
+.sc-spark {
+  fill: var(--sc);
+  opacity: 0;
+  animation: sc-rise 1.2s ease-out infinite;
+}
+.sc-beam {
+  fill: var(--sc);
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sc-beam 2.3s ease-in forwards;
+}
+.sc-flash {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at center, var(--flash) 0%, var(--sc) 40%, transparent 75%);
+  opacity: 0;
+  pointer-events: none;
+  animation: sc-flash 2.3s ease-in forwards;
+}
+.sc-skip {
+  position: absolute;
+  bottom: calc(24px + env(safe-area-inset-bottom));
+  color: var(--muted);
+}
+.summon-overlay.big .summon-svg {
+  animation: sc-shake 0.12s linear 1.4s 6;
+}
+
+@keyframes sc-fade-in { from { opacity: 0; } }
+@keyframes sc-spin { to { transform: rotate(540deg); } }
+@keyframes sc-spin-back { to { transform: rotate(-360deg); } }
+@keyframes sc-shrink {
+  0%, 70% { scale: 1; }
+  100% { scale: 0.75; opacity: 0.4; }
+}
+@keyframes sc-charge {
+  0% { scale: 0.2; opacity: 0.4; }
+  75% { scale: 1; opacity: 1; }
+  88% { scale: 1.6; opacity: 1; }
+  100% { scale: 3; opacity: 0; }
+}
+@keyframes sc-rise {
+  0% { opacity: 0; translate: 0 0; }
+  20% { opacity: 1; }
+  100% { opacity: 0; translate: 0 -120px; }
+}
+@keyframes sc-beam {
+  0%, 45% { opacity: 0; scale: 1 0.2; }
+  80% { opacity: 0.55; scale: 1 1; }
+  100% { opacity: 0; scale: 1.5 1.2; }
+}
+@keyframes sc-flash {
+  0%, 78% { opacity: 0; }
+  88% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes sc-shake {
+  25% { translate: 2px -1px; }
+  75% { translate: -2px 1px; }
+}
+
+/* stats tab */
+.reset-save {
+  margin-top: var(--s-xl);
+}

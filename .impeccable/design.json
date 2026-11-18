@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-18T12:36:20.369171+00:00",
+  "generatedAt": "2026-11-18T13:03:41.325367+00:00",
   "title": "Design System: Loot Delve",
   "extensions": {
     "colorMeta": {
@@ -394,7 +394,7 @@
       "refersTo": "button-primary",
       "description": "The one Torch Amber action per view or sheet: Equip, Allocate, Summon x10.",
       "html": "<button class=\"ds-btn-primary\">Equip</button>",
-      "css": ".ds-btn-primary { min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--accent, #e0a84a); background: var(--accent, #e0a84a); color: #1a1206; font: 600 15px system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; cursor: pointer; transition: transform .08s, filter .15s; } .ds-btn-primary:hover { filter: brightness(1.08); } .ds-btn-primary:active { transform: scale(.98); } .ds-btn-primary:focus-visible { outline: 2px solid var(--text, #ece8f1); outline-offset: 2px; } .ds-btn-primary:disabled { opacity: .4; cursor: default; }"
+      "css": ".ds-btn-primary { min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--torch, #e0a84a); background: var(--torch, #e0a84a); color: #1a1206; font: 600 15px system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; cursor: pointer; transition: transform .08s, filter .15s; } .ds-btn-primary:hover { filter: brightness(1.08); } .ds-btn-primary:active { transform: scale(.98); } .ds-btn-primary:focus-visible { outline: 2px solid var(--text, #ece8f1); outline-offset: 2px; } .ds-btn-primary:disabled { opacity: .4; cursor: default; }"
     },
     {
       "name": "Default Button",
@@ -402,7 +402,7 @@
       "refersTo": "button-default",
       "description": "Secondary actions beside a primary: Sell, Close, Level up.",
       "html": "<button class=\"ds-btn\">Sell 42 g</button>",
-      "css": ".ds-btn { min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--line, #3a3444); background: var(--panel-2, #26222e); color: var(--text, #ece8f1); font: 400 15px system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; cursor: pointer; transition: transform .08s, border-color .15s; } .ds-btn:hover { border-color: var(--muted, #9a92a6); } .ds-btn:active { transform: scale(.98); } .ds-btn:focus-visible { outline: 2px solid var(--accent, #e0a84a); outline-offset: 2px; }"
+      "css": ".ds-btn { min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--line, #3a3444); background: var(--stone-raised, #26222e); color: var(--text, #ece8f1); font: 400 15px system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; cursor: pointer; transition: transform .08s, border-color .15s; } .ds-btn:hover { border-color: var(--muted, #9a92a6); } .ds-btn:active { transform: scale(.98); } .ds-btn:focus-visible { outline: 2px solid var(--torch, #e0a84a); outline-offset: 2px; }"
     },
     {
       "name": "Card",
@@ -410,7 +410,7 @@
       "refersTo": "card",
       "description": "The base Crypt Stone panel: monster, hero, stat lists.",
       "html": "<div class=\"ds-card\"><div class=\"ds-card-frame\">BT</div><div><strong>Bog Troll</strong><br><small>ATK 21 · DEF 20</small></div></div>",
-      "css": ".ds-card { display: flex; gap: 12px; align-items: center; padding: 12px; border-radius: 12px; background: var(--panel, #1d1a23); border: 1px solid var(--line, #3a3444); color: var(--text, #ece8f1); font: 400 15px/1.4 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; } .ds-card small { color: var(--muted, #9a92a6); font-size: 12px; } .ds-card-frame { width: 56px; height: 56px; display: grid; place-items: center; border-radius: 10px; background: var(--panel-2, #26222e); border: 2px solid var(--line, #3a3444); color: var(--muted, #9a92a6); font-weight: 700; }"
+      "css": ".ds-card { display: flex; gap: 12px; align-items: center; padding: 12px; border-radius: 12px; background: var(--stone, #1d1a23); border: 1px solid var(--line, #3a3444); color: var(--text, #ece8f1); font: 400 15px/1.4 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; } .ds-card small { color: var(--muted, #9a92a6); font-size: 12px; } .ds-card-frame { width: 56px; height: 56px; display: grid; place-items: center; border-radius: 10px; background: var(--stone-raised, #26222e); border: 2px solid var(--line, #3a3444); color: var(--muted, #9a92a6); font-weight: 700; }"
     },
     {
       "name": "Rarity Sprite Frame",
@@ -418,7 +418,7 @@
       "refersTo": "sprite-frame",
       "description": "Signature: rounded frame bordered in rarity colour, sprite or initials fallback.",
       "html": "<div class=\"ds-frames\"><div class=\"ds-frame ds-rare\">SL</div><div class=\"ds-frame ds-epic\">BH</div><div class=\"ds-frame ds-leg\">EK</div><div class=\"ds-frame ds-myth\">FD</div></div>",
-      "css": ".ds-frames { display: flex; gap: 10px; font: 700 15px system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; } .ds-frame { width: 48px; height: 48px; display: grid; place-items: center; border-radius: 10px; background: var(--panel-2, #26222e); border: 2px solid var(--line, #3a3444); } .ds-rare { border-color: var(--r-rare, #4fa3ff); color: var(--r-rare, #4fa3ff); } .ds-epic { border-color: var(--r-epic, #b57bff); color: var(--r-epic, #b57bff); } .ds-leg { border-color: var(--r-legendary, #ff9a3c); color: var(--r-legendary, #ff9a3c); } .ds-myth { border-color: var(--r-mythic, #ff4f7b); color: var(--r-mythic, #ff4f7b); box-shadow: 0 0 10px var(--r-mythic, #ff4f7b); }"
+      "css": ".ds-frames { display: flex; gap: 10px; font: 700 15px system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; } .ds-frame { width: 48px; height: 48px; display: grid; place-items: center; border-radius: 10px; background: var(--stone-raised, #26222e); border: 2px solid var(--line, #3a3444); } .ds-rare { border-color: var(--r-rare, #4fa3ff); color: var(--r-rare, #4fa3ff); } .ds-epic { border-color: var(--r-epic, #b57bff); color: var(--r-epic, #b57bff); } .ds-leg { border-color: var(--r-legendary, #ff9a3c); color: var(--r-legendary, #ff9a3c); } .ds-myth { border-color: var(--r-mythic, #ff4f7b); color: var(--r-mythic, #ff4f7b); box-shadow: 0 0 10px var(--r-mythic, #ff4f7b); }"
     },
     {
       "name": "Item Row",
@@ -426,7 +426,7 @@
       "refersTo": "list-row",
       "description": "Bag list row: sprite, rarity-coloured name, caption, compare score.",
       "html": "<button class=\"ds-row\"><span class=\"ds-row-f\">BH</span><span class=\"ds-row-t\"><b>Brutal Hood</b><small>helm · ilvl 12</small></span><span class=\"ds-up\">▲ 15</span></button>",
-      "css": ".ds-row { width: 100%; display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line, #3a3444); background: var(--panel, #1d1a23); color: var(--text, #ece8f1); font: 400 15px system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; text-align: left; cursor: pointer; } .ds-row:hover { border-color: var(--muted, #9a92a6); } .ds-row:focus-visible { outline: 2px solid var(--accent, #e0a84a); outline-offset: 2px; } .ds-row-f { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 10px; background: var(--panel-2, #26222e); border: 2px solid var(--r-rare, #4fa3ff); color: var(--r-rare, #4fa3ff); font-weight: 700; } .ds-row-t { flex: 1; display: flex; flex-direction: column; } .ds-row-t b { color: var(--r-rare, #4fa3ff); font-size: 14px; } .ds-row-t small { color: var(--muted, #9a92a6); font-size: 12px; } .ds-up { color: var(--good, #5cc98a); font-size: 13px; font-variant-numeric: tabular-nums; }"
+      "css": ".ds-row { width: 100%; display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line, #3a3444); background: var(--stone, #1d1a23); color: var(--text, #ece8f1); font: 400 15px system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; text-align: left; cursor: pointer; } .ds-row:hover { border-color: var(--muted, #9a92a6); } .ds-row:focus-visible { outline: 2px solid var(--torch, #e0a84a); outline-offset: 2px; } .ds-row-f { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 10px; background: var(--stone-raised, #26222e); border: 2px solid var(--r-rare, #4fa3ff); color: var(--r-rare, #4fa3ff); font-weight: 700; } .ds-row-t { flex: 1; display: flex; flex-direction: column; } .ds-row-t b { color: var(--r-rare, #4fa3ff); font-size: 14px; } .ds-row-t small { color: var(--muted, #9a92a6); font-size: 12px; } .ds-up { color: var(--mend, #5cc98a); font-size: 13px; font-variant-numeric: tabular-nums; }"
     },
     {
       "name": "Stat Bar",
@@ -442,7 +442,7 @@
       "refersTo": "tab-bar",
       "description": "Bottom navigation: five tabs, amber active state, amber dot for things to spend.",
       "html": "<nav class=\"ds-tabs\"><button class=\"on\"><i>⚔</i>Fight</button><button><i>🛡</i>Gear</button><button><i>✦</i>Skills<em></em></button><button><i>♛</i>Heroes</button><button><i>☰</i>Stats</button></nav>",
-      "css": ".ds-tabs { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; width: 360px; height: 64px; background: var(--panel, #1d1a23); border-top: 1px solid var(--line, #3a3444); } .ds-tabs button { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: none; border: 0; color: var(--muted, #9a92a6); font: 400 12px system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; cursor: pointer; } .ds-tabs i { font-style: normal; font-size: 20px; line-height: 1; } .ds-tabs button.on { color: var(--accent, #e0a84a); } .ds-tabs button:hover { color: var(--text, #ece8f1); } .ds-tabs button:focus-visible { outline: 2px solid var(--accent, #e0a84a); outline-offset: -4px; } .ds-tabs em { position: absolute; top: 10px; right: calc(50% - 18px); width: 8px; height: 8px; border-radius: 50%; background: var(--accent, #e0a84a); }"
+      "css": ".ds-tabs { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; width: 360px; height: 64px; background: var(--stone, #1d1a23); border-top: 1px solid var(--line, #3a3444); } .ds-tabs button { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: none; border: 0; color: var(--muted, #9a92a6); font: 400 12px system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; cursor: pointer; } .ds-tabs i { font-style: normal; font-size: 20px; line-height: 1; } .ds-tabs button.on { color: var(--torch, #e0a84a); } .ds-tabs button:hover { color: var(--text, #ece8f1); } .ds-tabs button:focus-visible { outline: 2px solid var(--torch, #e0a84a); outline-offset: -4px; } .ds-tabs em { position: absolute; top: 10px; right: calc(50% - 18px); width: 8px; height: 8px; border-radius: 50%; background: var(--torch, #e0a84a); }"
     },
     {
       "name": "Segmented Control",
@@ -450,7 +450,7 @@
       "refersTo": "segmented",
       "description": "In-tab switch, e.g. Active skills / Passive tree.",
       "html": "<div class=\"ds-seg\"><button>Active skills</button><button class=\"on\">Passive tree<em></em></button></div>",
-      "css": ".ds-seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; width: 320px; padding: 4px; border-radius: 12px; background: var(--panel, #1d1a23); border: 1px solid var(--line, #3a3444); } .ds-seg button { min-height: 40px; border: 0; border-radius: 9px; background: none; color: var(--muted, #9a92a6); font: 600 14px system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; cursor: pointer; } .ds-seg button.on { background: var(--panel-2, #26222e); color: var(--text, #ece8f1); } .ds-seg button:focus-visible { outline: 2px solid var(--accent, #e0a84a); } .ds-seg em { display: inline-block; width: 7px; height: 7px; margin-left: 6px; border-radius: 50%; background: var(--accent, #e0a84a); vertical-align: middle; }"
+      "css": ".ds-seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; width: 320px; padding: 4px; border-radius: 12px; background: var(--stone, #1d1a23); border: 1px solid var(--line, #3a3444); } .ds-seg button { min-height: 40px; border: 0; border-radius: 9px; background: none; color: var(--muted, #9a92a6); font: 600 14px system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; cursor: pointer; } .ds-seg button.on { background: var(--stone-raised, #26222e); color: var(--text, #ece8f1); } .ds-seg button:focus-visible { outline: 2px solid var(--torch, #e0a84a); } .ds-seg em { display: inline-block; width: 7px; height: 7px; margin-left: 6px; border-radius: 50%; background: var(--torch, #e0a84a); vertical-align: middle; }"
     },
     {
       "name": "Room Choice Row",
@@ -458,7 +458,7 @@
       "refersTo": "room-choice",
       "description": "Signature: a tappable room in the post-boss choice, with RISKY / AUTO tags.",
       "html": "<button class=\"ds-room\"><span class=\"ds-room-i\">⛩</span><span class=\"ds-room-t\"><b>Elite Den <em>Risky</em></b><small>Tougher monsters, +75% gold and XP.</small></span></button>",
-      "css": ".ds-room { width: 320px; display: flex; align-items: center; gap: 10px; min-height: 64px; padding: 8px 10px; border-radius: 10px; border: 1px solid #6b3b2a; background: var(--panel-2, #26222e); color: var(--text, #ece8f1); font: 400 15px system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; text-align: left; cursor: pointer; transition: transform .08s; } .ds-room:active { transform: scale(.98); } .ds-room:focus-visible { outline: 2px solid var(--accent, #e0a84a); outline-offset: 2px; } .ds-room-i { width: 52px; height: 52px; display: grid; place-items: center; border-radius: 10px; border: 2px solid var(--r-legendary, #ff9a3c); background: var(--panel, #1d1a23); font-size: 22px; } .ds-room-t { flex: 1; display: flex; flex-direction: column; gap: 2px; } .ds-room-t b { font-weight: 600; } .ds-room-t em { font-style: normal; font-size: 10px; font-weight: 700; text-transform: uppercase; padding: 1px 5px; border-radius: 4px; background: #5a2a1c; color: #ffb08a; margin-left: 4px; } .ds-room-t small { color: var(--muted, #9a92a6); font-size: 12px; line-height: 1.3; }"
+      "css": ".ds-room { width: 320px; display: flex; align-items: center; gap: 10px; min-height: 64px; padding: 8px 10px; border-radius: 10px; border: 1px solid #6b3b2a; background: var(--stone-raised, #26222e); color: var(--text, #ece8f1); font: 400 15px system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; text-align: left; cursor: pointer; transition: transform .08s; } .ds-room:active { transform: scale(.98); } .ds-room:focus-visible { outline: 2px solid var(--torch, #e0a84a); outline-offset: 2px; } .ds-room-i { width: 52px; height: 52px; display: grid; place-items: center; border-radius: 10px; border: 2px solid var(--r-legendary, #ff9a3c); background: var(--stone, #1d1a23); font-size: 22px; } .ds-room-t { flex: 1; display: flex; flex-direction: column; gap: 2px; } .ds-room-t b { font-weight: 600; } .ds-room-t em { font-style: normal; font-size: 10px; font-weight: 700; text-transform: uppercase; padding: 1px 5px; border-radius: 4px; background: #5a2a1c; color: #ffb08a; margin-left: 4px; } .ds-room-t small { color: var(--muted, #9a92a6); font-size: 12px; line-height: 1.3; }"
     }
   ],
   "narrative": {

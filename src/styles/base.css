@@ -1,0 +1,154 @@
+/* Base layer: reset, type, and the browser surfaces we didn't draw. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  height: 100%;
+}
+
+body {
+  background: var(--dusk);
+  color: var(--text);
+  font: 400 15px/1.4 var(--font-ui);
+  font-variant-numeric: tabular-nums; /* The Tabular Numbers Rule */
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior: none;
+  caret-color: var(--torch);
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: default;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+/* headings take their size from their role class, never the browser default */
+h1,
+h2,
+h3 {
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+::selection {
+  background: rgb(224 168 74 / 0.32);
+  color: var(--text);
+}
+
+:focus {
+  outline: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--torch);
+  outline-offset: 2px;
+  border-radius: var(--r-control);
+}
+
+/* thin stone scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--line);
+  border-radius: var(--r-pill);
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* text roles */
+.t-title {
+  font-weight: 600;
+}
+.t-caption {
+  font-size: 12px;
+  line-height: 1.3;
+}
+.t-muted {
+  color: var(--muted);
+}
+.t-gold {
+  color: var(--gold);
+}
+.t-gem {
+  color: var(--gem);
+}
+.t-mend {
+  color: var(--mend);
+}
+.t-warn {
+  color: var(--warn);
+}
+.t-common { color: var(--r-common); }
+.t-rare { color: var(--r-rare); }
+.t-epic { color: var(--r-epic); }
+.t-legendary { color: var(--r-legendary); }
+.t-mythic { color: var(--r-mythic); }
+
+/* section heading: uppercase label in ash */
+.section-title {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-top: var(--s-sm);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,606 @@
+/* App shell and shared primitives. Screens add their own files in src/styles/. */
+
+/* ---------- shell ---------- */
+
+.app {
+  height: 100%;
+  max-width: var(--column);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-lg);
+  padding: calc(var(--s-sm) + env(safe-area-inset-top)) var(--s-lg) var(--s-sm);
+  background: var(--stone);
+  border-bottom: 1px solid var(--line);
+}
+.topbar-title {
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.topbar-purse {
+  display: flex;
+  gap: var(--s-lg);
+  font-weight: 600;
+}
+
+.content {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--s-md) var(--s-lg) var(--s-lg);
+}
+
+.view {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tabbar {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  height: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
+  padding-bottom: env(safe-area-inset-bottom);
+  background: var(--stone);
+  border-top: 1px solid var(--line);
+}
+.tab {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 12px;
+  transition: color var(--t-fast) var(--ease-out);
+}
+.tab[aria-current='page'] {
+  color: var(--torch);
+}
+.tab:focus-visible {
+  outline-offset: -6px;
+}
+.tab-dot {
+  position: absolute;
+  top: 9px;
+  right: calc(50% - 17px);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--torch);
+  box-shadow: 0 0 0 2px var(--stone);
+}
+
+/* ---------- layout helpers ---------- */
+
+.grow {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-xs);
+}
+.row-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-sm);
+}
+
+/* ---------- card ---------- */
+
+.card {
+  display: flex;
+  align-items: center;
+  gap: var(--s-md);
+  padding: var(--s-md);
+  background: var(--stone);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+}
+.card-act {
+  border-color: var(--torch);
+}
+
+/* ---------- buttons ---------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: var(--r-control);
+  border: 1px solid var(--line);
+  background: var(--stone-raised);
+  color: var(--text);
+  font-weight: 500;
+  white-space: nowrap;
+  transition:
+    transform var(--t-fast) var(--ease-out),
+    border-color var(--t-fast) var(--ease-out),
+    filter var(--t-fast) var(--ease-out);
+}
+.btn-md {
+  min-height: var(--touch);
+  padding: 0 var(--s-lg);
+}
+.btn-sm {
+  min-height: 36px;
+  padding: 0 var(--s-md);
+  font-size: 14px;
+}
+.btn-primary {
+  background: var(--torch);
+  border-color: var(--torch);
+  color: var(--torch-ink);
+  font-weight: 650;
+}
+.btn-danger {
+  color: var(--warn);
+}
+@media (hover: hover) {
+  .btn:not(:disabled):hover {
+    border-color: var(--line-strong);
+  }
+  .btn-primary:not(:disabled):hover {
+    filter: brightness(1.08);
+    border-color: var(--torch);
+  }
+}
+.btn:not(:disabled):active {
+  transform: scale(0.97);
+}
+.btn:disabled {
+  opacity: 0.4;
+}
+
+.icon-btn {
+  width: var(--touch);
+  height: var(--touch);
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-control);
+  border: 1px solid var(--line);
+  background: var(--stone-raised);
+  color: var(--text);
+  transition: transform var(--t-fast) var(--ease-out);
+}
+.icon-btn:not(:disabled):active {
+  transform: scale(0.94);
+}
+.icon-btn:disabled {
+  opacity: 0.3;
+}
+
+.link-btn {
+  align-self: flex-start;
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--line-strong);
+}
+
+/* ---------- small pieces ---------- */
+
+.icon {
+  flex: none;
+  display: block;
+}
+
+.currency {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 600;
+}
+
+.stars {
+  display: inline-flex;
+  gap: 1px;
+  color: var(--gold);
+  vertical-align: -1px;
+}
+
+.tag {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: var(--r-tag);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  line-height: 1.5;
+}
+.tag-risk {
+  background: var(--risk-bg);
+  color: var(--risk-text);
+}
+.tag-auto {
+  background: var(--line);
+  color: var(--muted);
+}
+.tag-new {
+  background: rgb(92 201 138 / 0.16);
+  color: var(--mend);
+}
+.tag-active {
+  background: var(--torch);
+  color: var(--torch-ink);
+}
+
+.delta {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--line);
+  background: var(--stone-raised);
+  font-size: 13px;
+  font-weight: 600;
+}
+.pill-act {
+  border-color: var(--torch);
+  color: var(--torch);
+}
+
+.empty-note {
+  padding: var(--s-xl) 0;
+  text-align: center;
+  color: var(--muted);
+}
+
+/* ---------- sprite frame ---------- */
+
+.sprite {
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-control);
+  background: var(--stone-raised);
+  border: 2px solid var(--line);
+  overflow: hidden;
+  color: var(--muted);
+  font-weight: 700;
+}
+.sprite img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.sprite.smooth img {
+  object-fit: cover;
+  image-rendering: auto;
+}
+.sprite.r-common { border-color: var(--r-common); color: var(--r-common); }
+.sprite.r-rare { border-color: var(--r-rare); color: var(--r-rare); }
+.sprite.r-epic { border-color: var(--r-epic); color: var(--r-epic); }
+.sprite.r-legendary { border-color: var(--r-legendary); color: var(--r-legendary); }
+.sprite.r-mythic {
+  border-color: var(--r-mythic);
+  color: var(--r-mythic);
+  box-shadow: 0 0 10px var(--r-mythic); /* The Light Means Loot Rule */
+}
+
+/* ---------- bars ---------- */
+
+.bar {
+  position: relative;
+  height: 18px;
+  border-radius: var(--r-bar);
+  background: var(--track);
+  overflow: hidden;
+}
+.bar-xp {
+  height: 12px;
+}
+.bar-fill {
+  height: 100%;
+  transition: width var(--t-fast) linear;
+}
+.bar-hp .bar-fill { background: var(--hp); }
+.bar-enemy .bar-fill { background: var(--foe); }
+.bar-xp .bar-fill { background: var(--xp); }
+.bar-text {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  font-weight: 650;
+  color: var(--bar-text);
+  text-shadow: 0 1px 2px var(--bar-text-shadow);
+}
+
+/* ---------- segmented control ---------- */
+
+.segmented {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: var(--s-xs);
+  padding: var(--s-xs);
+  margin-bottom: var(--s-md);
+  background: var(--stone);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+}
+.segmented button {
+  min-height: 40px;
+  border: 0;
+  border-radius: calc(var(--r-card) - var(--s-xs));
+  background: none;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+  transition: background var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out);
+}
+.segmented button[aria-selected='true'] {
+  background: var(--stone-raised);
+  color: var(--text);
+}
+.segmented .dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-left: 6px;
+  border-radius: 50%;
+  background: var(--torch);
+  vertical-align: middle;
+}
+
+/* ---------- stat list ---------- */
+
+.stat-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.stat-list.card {
+  align-items: stretch;
+  padding: var(--s-md) 14px;
+}
+.stat-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s-md);
+}
+.stat-list li.bonus-group {
+  flex-direction: column;
+  gap: 2px;
+}
+.stat-list li.bonus-group > span:last-child {
+  font-size: 14px;
+}
+.stat-list .affix > span:first-child::before {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 8px;
+  vertical-align: 2px;
+  transform: rotate(45deg);
+  background: var(--muted);
+}
+.stat-list .penalty span {
+  color: var(--warn);
+}
+
+/* ---------- tiles (heroes, pets) ---------- */
+
+.tier {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.tier-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.tile-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--s-sm);
+}
+.tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-xs);
+  min-height: 112px;
+  padding: 10px var(--s-xs) 6px;
+  border-radius: var(--r-control);
+  border: 1px solid var(--line);
+  background: var(--stone);
+  text-align: center;
+  transition: transform var(--t-fast) var(--ease-out), border-color var(--t-fast) var(--ease-out);
+}
+.tile:active {
+  transform: scale(0.97);
+}
+.tile.unowned {
+  opacity: 0.45;
+}
+.tile.active {
+  border-color: var(--torch);
+}
+.tile-name {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.tile .tag {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+}
+
+/* ---------- list rows ---------- */
+
+.row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: var(--s-sm) 10px;
+  border-radius: var(--r-control);
+  border: 1px solid var(--line);
+  background: var(--stone);
+  text-align: left;
+  transition: transform var(--t-fast) var(--ease-out), border-color var(--t-fast) var(--ease-out);
+}
+@media (hover: hover) {
+  .row:hover,
+  .tile:hover {
+    border-color: var(--line-strong);
+  }
+}
+.row:active {
+  transform: scale(0.985);
+}
+.row-name {
+  font-weight: 600;
+  font-size: 14px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---------- rates ---------- */
+
+.rates {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 13px;
+}
+.rates li {
+  display: flex;
+  justify-content: space-between;
+}
+
+/* ---------- bottom sheet ---------- */
+
+.sheet-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: var(--scrim);
+  animation: scrim-in var(--t-sheet) var(--ease-out);
+}
+.sheet {
+  width: 100%;
+  max-width: var(--column);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-md);
+  position: relative;
+  padding: calc(var(--s-lg) + 6px) var(--s-lg) calc(var(--s-lg) + env(safe-area-inset-bottom));
+  background: var(--stone);
+  border-top: 1px solid var(--line);
+  border-radius: var(--r-sheet) var(--r-sheet) 0 0;
+  animation: sheet-up var(--t-sheet) var(--ease-out);
+}
+/* grab handle carries the rarity or class colour */
+.sheet::before {
+  content: '';
+  position: absolute;
+  top: var(--s-sm);
+  left: 50%;
+  width: 40px;
+  height: 4px;
+  margin-left: -20px;
+  border-radius: var(--r-pill);
+  background: var(--sheet-accent, var(--line));
+}
+.sheet:focus-visible {
+  outline: none;
+}
+.sheet-head {
+  display: flex;
+  align-items: center;
+  gap: var(--s-md);
+}
+.sheet-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.sheet-title {
+  font-size: 16px;
+  font-weight: 650;
+  color: var(--sheet-title, var(--text));
+}
+.sheet-sub {
+  font-size: 13px;
+  color: var(--muted);
+}
+.sheet-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s-sm);
+}
+.sheet-actions > :only-child {
+  grid-column: span 2;
+}
+@keyframes sheet-up {
+  from {
+    transform: translateY(48px);
+    opacity: 0;
+  }
+}
+@keyframes scrim-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ---------- toggle ---------- */
+
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--touch);
+  padding: 0 var(--s-xs);
+  font-size: 14px;
+}
+.toggle input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--torch);
+}

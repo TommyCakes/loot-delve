@@ -1,0 +1,110 @@
+import type { ReactElement } from 'react';
+
+// Authored icon set: 24px grid, 1.75 stroke, round caps and joins, currentColor.
+// Filled glyphs (coin, gem, star, carets) use the same silhouettes at small sizes.
+
+export type IconName =
+  | 'sword'
+  | 'shield'
+  | 'sparkles'
+  | 'crown'
+  | 'scroll'
+  | 'coin'
+  | 'gem'
+  | 'star'
+  | 'chevron-left'
+  | 'chevron-right'
+  | 'caret-up'
+  | 'caret-down'
+  | 'egg'
+  | 'reset';
+
+const PATHS: Record<IconName, ReactElement> = {
+  sword: (
+    <>
+      <path d="M14.5 4.5 20 4l-.5 5.5-9 9" />
+      <path d="m6 14 4 4" />
+      <path d="m4.5 15.5 4 4" />
+      <path d="m3.5 20.5 2-2" />
+    </>
+  ),
+  shield: <path d="M12 3.5 5 6v5.5c0 4.2 2.9 7.6 7 9 4.1-1.4 7-4.8 7-9V6l-7-2.5Z" />,
+  sparkles: (
+    <>
+      <path d="M12 3.5 13.6 9l5.4 1.5-5.4 1.6L12 17.5l-1.6-5.4L5 10.5 10.4 9 12 3.5Z" />
+      <path d="M18.5 15.5 19 17.5l2 .5-2 .6-.5 1.9-.6-1.9-1.9-.6 1.9-.5.6-2Z" />
+    </>
+  ),
+  crown: (
+    <>
+      <path d="m4 8 4 4 4-6.5L16 12l4-4-1.5 10h-13L4 8Z" />
+      <path d="M6 20.5h12" />
+    </>
+  ),
+  scroll: (
+    <>
+      <path d="M7 4.5h10.5a2 2 0 0 1 2 2V8H15" />
+      <path d="M15 8v9.5a2 2 0 0 1-2 2H6.5a2 2 0 0 1-2-2V16H13" />
+      <path d="M7 4.5a2 2 0 0 0-2 2V16" />
+      <path d="M9 9h3.5M9 12.5h3.5" />
+    </>
+  ),
+  coin: (
+    <>
+      <circle cx="12" cy="12" r="8" fill="currentColor" stroke="none" />
+      <circle cx="12" cy="12" r="4.5" fill="none" stroke="rgb(0 0 0 / 0.35)" strokeWidth="1.5" />
+    </>
+  ),
+  gem: (
+    <>
+      <path d="M7 4.5h10l3.5 5L12 20 3.5 9.5 7 4.5Z" fill="currentColor" stroke="none" />
+      <path d="M3.5 9.5h17M9.5 4.5 8 9.5l4 10.5 4-10.5-1.5-5" stroke="rgb(0 0 0 / 0.35)" strokeWidth="1.25" fill="none" />
+    </>
+  ),
+  star: (
+    <path
+      d="m12 3.8 2.5 5.1 5.6.8-4 4 .9 5.6-5-2.7-5 2.7.9-5.6-4-4 5.6-.8L12 3.8Z"
+      fill="currentColor"
+      stroke="none"
+    />
+  ),
+  'chevron-left': <path d="m14.5 6-6 6 6 6" />,
+  'chevron-right': <path d="m9.5 6 6 6-6 6" />,
+  'caret-up': <path d="M6 15.5 12 8l6 7.5H6Z" fill="currentColor" stroke="none" />,
+  'caret-down': <path d="M6 8.5 12 16l6-7.5H6Z" fill="currentColor" stroke="none" />,
+  egg: <path d="M12 3.5c3.6 0 6.5 5.4 6.5 9.6A6.5 6.5 0 0 1 12 20.5a6.5 6.5 0 0 1-6.5-7.4c0-4.2 2.9-9.6 6.5-9.6Z" />,
+  reset: (
+    <>
+      <path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3L4.5 9" />
+      <path d="M4.5 4.5V9H9" />
+    </>
+  ),
+};
+
+interface Props {
+  name: IconName;
+  size?: number;
+  className?: string;
+  /** Accessible label; omit for decorative icons next to text. */
+  label?: string;
+}
+
+export const Icon = ({ name, size = 20, className, label }: Props) => (
+  <svg
+    className={`icon ${className ?? ''}`}
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={1.75}
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    role={label ? 'img' : undefined}
+    aria-label={label}
+    aria-hidden={label ? undefined : true}
+    focusable="false"
+  >
+    {PATHS[name]}
+  </svg>
+);

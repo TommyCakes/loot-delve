@@ -1,29 +1,31 @@
 import { useState } from 'react';
-import { FightView } from './components/FightView';
-import { GearView } from './components/GearView';
-import { HeroView } from './components/HeroView';
-import { HeroesView } from './components/HeroesView';
-import { PetsView } from './components/PetsView';
-import { Segmented } from './components/Segmented';
-import { SkillsView } from './components/SkillsView';
-import { TreeView } from './components/TreeView';
 import { canRankUp } from './game/engine';
 import { summonCost } from './game/gacha';
 import { EGG_COST } from './game/pets';
 import { SKILL_ORDER } from './game/skills';
 import { passivePoints } from './game/tree';
+import { FightView } from './screens/FightView';
+import { GearView } from './screens/GearView';
+import { HeroesView } from './screens/HeroesView';
+import { PetsView } from './screens/PetsView';
+import { SkillsView } from './screens/SkillsView';
+import { StatsView } from './screens/StatsView';
+import { TreeView } from './screens/TreeView';
+import { Icon, type IconName } from './ui/Icon';
+import { Gems, Gold } from './ui/primitives';
+import { Segmented } from './ui/Segmented';
 import { useGame } from './useGame';
 
 type Tab = 'fight' | 'gear' | 'skills' | 'heroes' | 'stats';
 type SkillsSub = 'active' | 'tree';
 type HeroesSub = 'heroes' | 'pets';
 
-const TABS: { id: Tab; label: string; icon: string }[] = [
-  { id: 'fight', label: 'Fight', icon: '⚔' },
-  { id: 'gear', label: 'Gear', icon: '🛡' },
-  { id: 'skills', label: 'Skills', icon: '✦' },
-  { id: 'heroes', label: 'Heroes', icon: '♛' },
-  { id: 'stats', label: 'Stats', icon: '☰' },
+const TABS: { id: Tab; label: string; icon: IconName }[] = [
+  { id: 'fight', label: 'Fight', icon: 'sword' },
+  { id: 'gear', label: 'Gear', icon: 'shield' },
+  { id: 'skills', label: 'Skills', icon: 'sparkles' },
+  { id: 'heroes', label: 'Heroes', icon: 'crown' },
+  { id: 'stats', label: 'Stats', icon: 'scroll' },
 ];
 
 export default function App() {
@@ -45,9 +47,13 @@ export default function App() {
   return (
     <div className="app">
       <header className="topbar">
-        <span className="gold">● {state.hero.gold.toLocaleString()}</span>
-        <span className="gem">◆ {state.hero.gems.toLocaleString()}</span>
+        <span className="topbar-title">Loot Delve</span>
+        <div className="topbar-purse" aria-label="Currencies">
+          <Gold value={state.hero.gold} />
+          <Gems value={state.hero.gems} />
+        </div>
       </header>
+
       <main className="content">
         {tab === 'fight' && <FightView state={state} act={act} />}
         {tab === 'gear' && <GearView state={state} act={act} />}
@@ -77,21 +83,22 @@ export default function App() {
             {heroesSub === 'heroes' ? <HeroesView state={state} act={act} /> : <PetsView state={state} act={act} />}
           </>
         )}
-        {tab === 'stats' && <HeroView state={state} onReset={reset} />}
+        {tab === 'stats' && <StatsView state={state} onReset={reset} />}
       </main>
-      <nav className="tabbar">
+
+      <nav className="tabbar" aria-label="Main">
         {TABS.map((t) => (
           <button
             key={t.id}
-            className={tab === t.id ? 'active' : ''}
+            type="button"
+            className="tab"
             onClick={() => setTab(t.id)}
             aria-current={tab === t.id ? 'page' : undefined}
           >
-            <span className="tab-icon" aria-hidden>
-              {t.icon}
-            </span>
+            <Icon name={t.icon} size={22} />
             {t.label}
-            {badges[t.id] && <span className="badge" aria-label="something to spend" />}
+            {badges[t.id] && <span className="tab-dot" />}
+            {badges[t.id] && <span className="visually-hidden">, something to spend</span>}
           </button>
         ))}
       </nav>

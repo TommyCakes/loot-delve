@@ -1,0 +1,115 @@
+/* Skills tab: active skills list and the passive tree. */
+
+.skills-intro {
+  max-width: 34ch;
+}
+.skill-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-sm);
+}
+.skill.card {
+  align-items: flex-start;
+}
+.skill.locked {
+  opacity: 0.5;
+}
+.skill.slotted {
+  border-color: var(--line-strong);
+}
+.skill-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 15px;
+}
+.skill-desc {
+  font-size: 14px;
+}
+.skill-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-sm);
+  margin-top: var(--s-xs);
+}
+
+/* passive tree */
+.tree-scroll {
+  height: min(62vh, 520px);
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background: radial-gradient(circle at center, var(--tree-glow) 0%, var(--tree-edge) 70%);
+  touch-action: pan-x pan-y;
+  -webkit-overflow-scrolling: touch;
+}
+.tree-scroll svg {
+  display: block;
+}
+.tree-hint {
+  text-align: center;
+}
+.branch-label {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  fill: var(--cls);
+  opacity: 0.6;
+}
+.edge {
+  stroke: var(--line);
+  stroke-width: 3;
+}
+.edge.on {
+  stroke: var(--cls);
+  stroke-width: 4;
+}
+.node {
+  cursor: pointer;
+  outline: none;
+}
+.node .hit {
+  fill: transparent;
+}
+.node .dot {
+  fill: var(--node-fill);
+  stroke: var(--node-stroke);
+  stroke-width: 2;
+  transition: fill var(--t-fast) var(--ease-out), stroke var(--t-fast) var(--ease-out);
+}
+.node.k-notable .dot {
+  stroke-width: 3;
+}
+.node.k-keystone .dot {
+  stroke-width: 4;
+}
+.node.reachable .dot {
+  stroke: var(--cls);
+  animation: node-pulse 1.4s ease-in-out infinite;
+}
+.node.allocated .dot {
+  fill: var(--cls);
+  stroke: var(--cls);
+}
+.node.allocated.k-notable .dot,
+.node.allocated.k-keystone .dot {
+  stroke: var(--text);
+}
+.node:focus-visible .hit {
+  stroke: var(--torch);
+  stroke-width: 2;
+}
+.node-label {
+  font-size: 11px;
+  font-weight: 600;
+  fill: var(--muted);
+  pointer-events: none;
+}
+.node.allocated .node-label {
+  fill: var(--text);
+}
+@keyframes node-pulse {
+  50% {
+    stroke-opacity: 0.35;
+  }
+}
