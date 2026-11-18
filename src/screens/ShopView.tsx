@@ -72,6 +72,12 @@ export const ShopView = ({ state, act }: Props) => {
   const bagCost = nextBagCost(state);
   const cap = bagCap(state);
 
+  /** A block the price alone doesn't explain (full torches, full bag); shown in the row, since phones have no tooltips. */
+  const blocker = (o: ShopOffer) => {
+    const reason = cantBuy(state, o);
+    return reason === 'Torches full' || reason === 'Bag full' ? reason : null;
+  };
+
   const buyButton = (o: ShopOffer) => {
     const reason = cantBuy(state, o);
     if (o.left <= 0) return <span className="t-caption t-muted shop-soldout">Sold out</span>;
@@ -115,6 +121,7 @@ export const ShopView = ({ state, act }: Props) => {
                   <span className={`row-name t-${item.rarity}`}>{item.name}</span>
                   <span className="t-caption t-muted">
                     {SLOT_LABEL[item.slot]} · item level {item.itemLevel}
+                    {blocker(o) && <span className="shop-blocked"> · {blocker(o)}</span>}
                   </span>
                 </span>
                 <Delta value={diff} />
@@ -140,6 +147,7 @@ export const ShopView = ({ state, act }: Props) => {
                   <span className="t-caption t-muted">
                     {offerDesc(o)}
                     {o.left > 1 ? ` · ${o.left} left` : ''}
+                    {blocker(o) && <span className="shop-blocked"> · {blocker(o)}</span>}
                   </span>
                 </span>
               </span>

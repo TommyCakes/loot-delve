@@ -83,6 +83,9 @@ button.slot:active {
   display: flex;
   align-items: center;
   gap: 10px;
+  padding: 0;
+  border: 0;
+  background: none;
   text-align: left;
 }
 button.shop-info:active {
@@ -102,6 +105,9 @@ button.shop-info:active {
   border-radius: var(--r-control);
   border: 1px solid var(--line);
   background: var(--stone-raised);
+}
+.shop-blocked {
+  color: var(--warn);
 }
 .shop-soldout {
   padding: 0 var(--s-sm);
