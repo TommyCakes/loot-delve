@@ -49,3 +49,60 @@ button.slot:active {
   flex-direction: column;
   gap: 6px;
 }
+.bag-actions {
+  display: flex;
+  gap: var(--s-sm);
+}
+
+/* ---------- shop ---------- */
+
+.shop-status {
+  align-items: center;
+}
+.shop-notice {
+  min-height: 1.4em;
+  margin: calc(var(--s-xs) * -1) 0;
+  color: var(--mend);
+  text-align: center;
+}
+.shop-row {
+  display: flex;
+  align-items: center;
+  gap: var(--s-sm);
+  padding: var(--s-sm) 10px;
+  border-radius: var(--r-control);
+  border: 1px solid var(--line);
+  background: var(--stone);
+}
+.shop-row.sold {
+  opacity: 0.55;
+}
+.shop-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+}
+button.shop-info:active {
+  transform: scale(0.985);
+}
+.shop-text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.shop-glyph {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-control);
+  border: 1px solid var(--line);
+  background: var(--stone-raised);
+}
+.shop-soldout {
+  padding: 0 var(--s-sm);
+}

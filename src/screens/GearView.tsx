@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { INVENTORY_CAP } from '../game/balance';
+import { BAG_STEP, bagCap } from '../game/balance';
 import { equip, sell, sellUpTo, sellValue } from '../game/engine';
+import { buyBagUpgrade, nextBagCost } from '../game/shop';
 import { STAT_LABEL, formatStat, itemScore } from '../game/items';
 import type { GameState, Item, Slot } from '../game/types';
 import { Icon } from '../ui/Icon';
-import { RARITY_LABEL } from '../ui/labels';
+import { RARITY_LABEL, SLOT_LABEL } from '../ui/labels';
 import { Button, Delta } from '../ui/primitives';
 import { Sheet } from '../ui/Sheet';
 import { Sprite } from '../ui/Sprite';
@@ -21,8 +22,6 @@ const SLOTS: { slot: Slot; label: string }[] = [
   { slot: 'ring', label: 'Ring' },
 ];
 
-const SLOT_LABEL: Record<Slot, string> = { weapon: 'Weapon', helm: 'Helm', chest: 'Chest', ring: 'Ring' };
-
 export const GearView = ({ state, act }: Props) => {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const { equipped } = state.hero;
@@ -32,6 +31,8 @@ export const GearView = ({ state, act }: Props) => {
     null;
   const selectedIsEquipped = !!selected && equipped[selected.slot]?.id === selected.id;
   const hasCommons = state.inventory.some((i) => i.rarity === 'common');
+  const cap = bagCap(state);
+  const bagCost = nextBagCost(state);
 
   return (
     <div className="view gear">
@@ -57,11 +58,24 @@ export const GearView = ({ state, act }: Props) => {
 
       <div className="row-between">
         <h2 className="section-title">
-          Bag {state.inventory.length}/{INVENTORY_CAP}
+          Bag {state.inventory.length}/{cap}
         </h2>
-        <Button size="sm" disabled={!hasCommons} onClick={() => act((s) => void sellUpTo(s, 'common'))}>
-          Sell commons
-        </Button>
+        <div className="bag-actions">
+          {bagCost !== null && (
+            <Button
+              size="sm"
+              disabled={state.hero.gold < bagCost}
+              onClick={() => act(buyBagUpgrade)}
+              aria-label={`Add ${BAG_STEP} bag slots for ${bagCost.toLocaleString()} gold`}
+            >
+              +{BAG_STEP} <Icon name="coin" size={14} className="t-gold" />
+              {bagCost.toLocaleString()}
+            </Button>
+          )}
+          <Button size="sm" disabled={!hasCommons} onClick={() => act((s) => void sellUpTo(s, 'common'))}>
+            Sell commons
+          </Button>
+        </div>
       </div>
 
       {state.inventory.length === 0 ? (
@@ -141,6 +155,13 @@ const ItemSheet = ({ item, compareTo, isEquipped, onClose, onEquip, onSell }: Sh
       )
     }
   >
+    <ItemStats item={item} compareTo={compareTo} />
+  </Sheet>
+);
+
+/** An item's stat lines, plus what it would replace. Shared with the shop. */
+export const ItemStats = ({ item, compareTo }: { item: Item; compareTo?: Item }) => (
+  <>
     <ul className="stat-list">
       {item.base.map((a, i) => (
         <li key={`b${i}`}>
@@ -160,5 +181,5 @@ const ItemSheet = ({ item, compareTo, isEquipped, onClose, onEquip, onSell }: Sh
         Replaces <span className={`t-${compareTo.rarity}`}>{compareTo.name}</span> (score {itemScore(compareTo)})
       </p>
     )}
-  </Sheet>
+  </>
 );

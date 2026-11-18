@@ -106,8 +106,28 @@ export interface CombatEvent {
 
 export type BoostId = 'luck' | 'gold' | 'drops';
 
+export type ShopKind = 'item' | 'torch' | 'fragments' | 'gems' | 'boost' | 'egg';
+
+export interface ShopOffer {
+  id: string;
+  kind: ShopKind;
+  price: number;
+  currency: 'gold' | 'gems';
+  left: number; // purchases remaining this rotation
+  amount?: number; // fragments or gems granted
+  item?: Item;
+  boost?: BoostId;
+}
+
+export interface ShopState {
+  offers: ShopOffer[];
+  restockAt: number; // epoch ms of the next free restock
+}
+
 export interface GameState {
   version: number;
+  bagUpgrades: number; // bag expansions bought (+BAG_STEP slots each)
+  shop: ShopState;
   fragments: number; // summon fragments from mini-games
   torches: number; // mini-game plays available
   torchTime: number; // epoch ms the next torch regen is counted from

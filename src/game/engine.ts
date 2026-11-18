@@ -10,7 +10,7 @@ import {
   LEVEL_UP_GEMS,
   START_GEMS,
   gemsPerBoss,
-  INVENTORY_CAP,
+  bagCap,
   KILLS_PER_FLOOR,
   MAX_SKILL_RANK,
   PER_LEVEL,
@@ -61,10 +61,10 @@ import {
   powerStrikeMult,
   secondWindHeal,
 } from './skills';
-import type { CombatEvent, GameState, Hero, LogKind, Rarity, SkillId, Stats } from './types';
+import type { CombatEvent, GameState, Hero, Item, LogKind, Rarity, SkillId, Stats } from './types';
 
 const SAVE_KEY = 'loot-delve-save';
-const SAVE_VERSION = 5;
+const SAVE_VERSION = 6;
 const LOG_LIMIT = 60;
 const EVENT_LIMIT = 40;
 
@@ -91,6 +91,8 @@ export const newGame = (): GameState => {
   };
   const state: GameState = {
     version: SAVE_VERSION,
+    bagUpgrades: 0,
+    shop: { offers: [], restockAt: 0 },
     fragments: 0,
     torches: TORCH_MAX,
     torchTime: Date.now(),
@@ -285,14 +287,9 @@ const onKill = (state: GameState) => {
   if (m.isBoss || Math.random() < DROP_CHANCE + (fx.dropChance ?? 0) + (mods.dropBonus ?? 0)) {
     const minRarity = m.isBoss && mods.bossEpicPlus ? 'epic' : 'common';
     const item = generateItem(state.floor, m.isBoss, (fx.luck ?? 0) + (mods.luck ?? 0), minRarity);
-    if (state.inventory.length >= INVENTORY_CAP) {
-      const value = sellValue(item.rarity, item.itemLevel);
-      hero.gold += value;
-      log(state, 'loot', `Bag full: sold ${item.name} for ${value} gold.`, item.rarity);
-    } else {
-      state.inventory.unshift(item);
-      log(state, 'loot', `Found ${item.name}!`, item.rarity);
-    }
+    const sold = addToBag(state, item);
+    if (sold) log(state, 'loot', `Bag full: sold ${item.name} for ${sold} gold.`, item.rarity);
+    else log(state, 'loot', `Found ${item.name}!`, item.rarity);
   }
 
   while (hero.xp >= xpToLevel(hero.level)) {
@@ -420,6 +417,17 @@ export const tick = (state: GameState, dt: number) => {
 export const sellValue = (rarity: Rarity, ilvl: number) =>
   Math.round(SELL_VALUE[rarity] * (1 + ilvl * 0.5));
 
+/** Put an item in the bag, or sell it if the bag is full. Returns the gold paid if it was sold, else 0. */
+export const addToBag = (state: GameState, item: Item): number => {
+  if (state.inventory.length < bagCap(state)) {
+    state.inventory.unshift(item);
+    return 0;
+  }
+  const value = sellValue(item.rarity, item.itemLevel);
+  state.hero.gold += value;
+  return value;
+};
+
 export const equip = (state: GameState, itemId: string) => {
   const idx = state.inventory.findIndex((i) => i.id === itemId);
   if (idx < 0) return;
@@ -522,8 +530,7 @@ export const chooseRoom = (state: GameState, id: RoomId, auto = false) => {
     const gold = Math.round(monsterScale(state.floor).gold * BOSS.gold * TREASURE_GOLD_BOSSES);
     state.hero.gold += gold;
     const item = generateItem(state.floor, false, (totalEffects(state).luck ?? 0) + TREASURE_LUCK, 'rare');
-    if (state.inventory.length < INVENTORY_CAP) state.inventory.unshift(item);
-    else state.hero.gold += sellValue(item.rarity, item.itemLevel);
+    addToBag(state, item);
     log(state, 'loot', `The chest holds ${item.name} and ${gold} gold!`, item.rarity);
   }
   state.respawnTimer = RESPAWN_DELAY;
@@ -628,6 +635,8 @@ const normalizeSave = (s: GameState) => {
   s.currentRoom ??= null;
   s.roomTimer ??= 0;
   s.fragments ??= 0;
+  s.bagUpgrades ??= 0;
+  s.shop ??= { offers: [], restockAt: 0 };
   s.torches ??= TORCH_MAX;
   s.torchTime ??= Date.now();
   s.boosts ??= {};

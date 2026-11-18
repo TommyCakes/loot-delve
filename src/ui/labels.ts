@@ -1,4 +1,4 @@
-import type { Rarity } from '../game/types';
+import type { Rarity, Slot } from '../game/types';
 
 export const RARITY_LABEL: Record<Rarity, string> = {
   common: 'Common',
@@ -7,3 +7,5 @@ export const RARITY_LABEL: Record<Rarity, string> = {
   legendary: 'Legendary',
   mythic: 'Mythic',
 };
+
+export const SLOT_LABEL: Record<Slot, string> = { weapon: 'Weapon', helm: 'Helm', chest: 'Chest', ring: 'Ring' };

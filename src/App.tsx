@@ -11,6 +11,7 @@ import { FightView } from './screens/FightView';
 import { GearView } from './screens/GearView';
 import { HeroesView } from './screens/HeroesView';
 import { PetsView } from './screens/PetsView';
+import { ShopView } from './screens/ShopView';
 import { SkillsView } from './screens/SkillsView';
 import { StatsView } from './screens/StatsView';
 import { TreeView } from './screens/TreeView';
@@ -22,6 +23,7 @@ import { useGame } from './useGame';
 type Tab = 'fight' | 'gear' | 'skills' | 'heroes' | 'games' | 'stats';
 type SkillsSub = 'active' | 'tree';
 type HeroesSub = 'heroes' | 'pets';
+type GearSub = 'bag' | 'shop';
 
 const TABS: { id: Tab; label: string; icon: IconName }[] = [
   { id: 'fight', label: 'Fight', icon: 'sword' },
@@ -46,6 +48,7 @@ export default function App() {
   const [tab, setTab] = useState<Tab>('fight');
   const [skillsSub, setSkillsSub] = useState<SkillsSub>('active');
   const [heroesSub, setHeroesSub] = useState<HeroesSub>('heroes');
+  const [gearSub, setGearSub] = useState<GearSub>('bag');
   const [devMode, setDevMode] = useState(readDevFlag);
   const [devOpen, setDevOpen] = useState(false);
   const titleTaps = useRef<number[]>([]);
@@ -96,7 +99,19 @@ export default function App() {
 
       <main className="content">
         {tab === 'fight' && <FightView state={state} act={act} />}
-        {tab === 'gear' && <GearView state={state} act={act} />}
+        {tab === 'gear' && (
+          <>
+            <Segmented
+              value={gearSub}
+              onChange={setGearSub}
+              options={[
+                { id: 'bag', label: 'Bag' },
+                { id: 'shop', label: 'Shop' },
+              ]}
+            />
+            {gearSub === 'bag' ? <GearView state={state} act={act} /> : <ShopView state={state} act={act} />}
+          </>
+        )}
         {tab === 'games' && <GamesView state={state} act={act} />}
         {tab === 'skills' && (
           <>

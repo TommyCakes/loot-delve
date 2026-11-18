@@ -23,7 +23,10 @@ export type IconName =
   | 'shard'
   | 'fast'
   | 'wrench'
-  | 'skull';
+  | 'skull'
+  | 'fish'
+  | 'bag'
+  | 'shop';
 
 const PATHS: Record<IconName, ReactElement> = {
   sword: (
@@ -121,6 +124,26 @@ const PATHS: Record<IconName, ReactElement> = {
       <path d="M12 3.5c-4.4 0-7.5 3-7.5 7 0 2.4 1.2 4.1 2.8 5.1V19a1.5 1.5 0 0 0 1.5 1.5h6.4a1.5 1.5 0 0 0 1.5-1.5v-3.4c1.6-1 2.8-2.7 2.8-5.1 0-4-3.1-7-7.5-7Z" fill="currentColor" stroke="none" />
       <circle cx="9.3" cy="11" r="1.7" fill="rgb(0 0 0 / 0.6)" stroke="none" />
       <circle cx="14.7" cy="11" r="1.7" fill="rgb(0 0 0 / 0.6)" stroke="none" />
+    </>
+  ),
+  fish: (
+    <>
+      <path d="M3.5 12c2.6-3.6 5.8-5.5 9.4-5.5 3 0 5.4 1.9 7.1 5.5-1.7 3.6-4.1 5.5-7.1 5.5-3.6 0-6.8-1.9-9.4-5.5Z" />
+      <path d="M3.5 12 2 8.5M3.5 12 2 15.5" />
+      <circle cx="15.8" cy="11" r="1" fill="currentColor" stroke="none" />
+    </>
+  ),
+  bag: (
+    <>
+      <path d="M8 8V6.5a4 4 0 0 1 8 0V8" />
+      <path d="M5.5 8h13l-1 11.2a1.5 1.5 0 0 1-1.5 1.3H8a1.5 1.5 0 0 1-1.5-1.3L5.5 8Z" />
+    </>
+  ),
+  shop: (
+    <>
+      <path d="M4 9.5 5.5 4.5h13L20 9.5" />
+      <path d="M4 9.5c0 1.4 1.1 2.5 2.7 2.5s2.6-1.1 2.6-2.5c0 1.4 1.1 2.5 2.7 2.5s2.7-1.1 2.7-2.5c0 1.4 1 2.5 2.6 2.5S20 10.9 20 9.5" />
+      <path d="M5.5 12v7.5h13V12M10 19.5v-4.5h4v4.5" />
     </>
   ),
 };

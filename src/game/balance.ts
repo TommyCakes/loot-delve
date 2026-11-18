@@ -1,11 +1,17 @@
 // All tunable numbers live here so balancing doesn't mean hunting through logic.
 
-import type { Rarity, Stats } from './types';
+import type { GameState, Rarity, Stats } from './types';
 
 export const TICK_SECONDS = 0.1;
 
 export const KILLS_PER_FLOOR = 10; // the 10th fight on a floor is a boss
-export const INVENTORY_CAP = 40;
+// Bag: starts at 80 slots; each upgrade bought adds 10.
+export const BAG_BASE = 80;
+export const BAG_STEP = 10;
+export const BAG_MAX_UPGRADES = 12;
+export const bagCap = (state: GameState) => BAG_BASE + BAG_STEP * (state.bagUpgrades ?? 0);
+/** Gold for the next bag upgrade, given how many are owned. */
+export const bagUpgradeCost = (owned: number) => Math.round(1500 * Math.pow(2, owned));
 export const SKILL_SLOTS = 3;
 export const MAX_SKILL_RANK = 10;
 export const RESPAWN_DELAY = 0.6;

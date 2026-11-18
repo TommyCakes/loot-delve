@@ -1,8 +1,8 @@
 // Rules for the three mini-games. Pure rolls plus "claim" functions that
 // apply results to the state. UI animates; this file decides.
 
-import { INVENTORY_CAP, RARITIES, monsterScale } from './balance';
-import { hatchEgg, log, sellValue } from './engine';
+import { RARITIES, monsterScale } from './balance';
+import { addToBag, hatchEgg, log } from './engine';
 import { generateItem } from './items';
 import { grantBoost } from './minigames';
 import { getPet } from './pets';
@@ -10,18 +10,12 @@ import { weighted } from './rng';
 import type { GameState, Item, Rarity } from './types';
 
 /** Gold that a typical regular kill pays on the player's deepest floor. */
-const floorGold = (state: GameState) => monsterScale(Math.max(1, state.maxFloor)).gold;
+export const floorGold = (state: GameState) => monsterScale(Math.max(1, state.maxFloor)).gold;
 
-/** Put an item in the bag, or sell it if the bag is full. */
-const giveItem = (state: GameState, item: Item) => {
-  if (state.inventory.length < INVENTORY_CAP) state.inventory.unshift(item);
-  else state.hero.gold += sellValue(item.rarity, item.itemLevel);
-};
-
-/** An item of exactly this rarity at the player's depth. */
-const exactItem = (state: GameState, rarity: Rarity): Item => {
-  let item = generateItem(Math.max(1, state.maxFloor), false, 0, rarity);
-  for (let i = 0; i < 40 && item.rarity !== rarity; i++) item = generateItem(Math.max(1, state.maxFloor), false, 0, rarity);
+/** An item of exactly this rarity, by default at the player's deepest floor. */
+export const exactItem = (state: GameState, rarity: Rarity, ilvl = Math.max(1, state.maxFloor)): Item => {
+  let item = generateItem(ilvl, false, 0, rarity);
+  for (let i = 0; i < 40 && item.rarity !== rarity; i++) item = generateItem(ilvl, false, 0, rarity);
   item.rarity = rarity;
   return item;
 };
@@ -43,7 +37,7 @@ const applyPayout = (state: GameState, p: Payout) => {
   state.hero.gold += p.gold;
   state.hero.gems += p.gems;
   state.fragments += p.fragments;
-  for (const item of p.items) giveItem(state, item);
+  for (const item of p.items) addToBag(state, item);
   if (p.boost) grantBoost(state, p.boost);
 };
 

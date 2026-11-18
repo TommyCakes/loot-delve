@@ -1,6 +1,6 @@
 // Developer console actions for testing. Not part of normal play.
 
-import { INVENTORY_CAP, RARITIES, xpToLevel } from './balance';
+import { RARITIES, bagCap, xpToLevel } from './balance';
 import { heroStats, log } from './engine';
 import { HEROES, MAX_STARS } from './heroes';
 import { generateItem } from './items';
@@ -49,7 +49,7 @@ export const devAddSkillPoints = (s: GameState, n: number) => {
   note(s, `+${n} skill points`);
 };
 export const devGiveItem = (s: GameState, rarity: Rarity): void => {
-  if (s.inventory.length >= INVENTORY_CAP) s.inventory.pop();
+  if (s.inventory.length >= bagCap(s)) s.inventory.pop();
   // generateItem treats rarity as a minimum; reroll until it's exact
   let item = generateItem(Math.max(1, s.maxFloor), false, 0, rarity);
   for (let i = 0; i < 50 && item.rarity !== rarity; i++) item = generateItem(Math.max(1, s.maxFloor), false, 0, rarity);
