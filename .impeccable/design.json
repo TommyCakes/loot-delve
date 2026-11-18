@@ -1,0 +1,524 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-18T12:36:20.369171+00:00",
+  "title": "Design System: Loot Delve",
+  "extensions": {
+    "colorMeta": {
+      "dungeon-dusk": {
+        "role": "neutral",
+        "displayName": "Dungeon Dusk",
+        "canonical": "oklch(17.8% 0.013 300.4)",
+        "tonalRamp": [
+          "#0b0b0d",
+          "#252428",
+          "#434147",
+          "#626067",
+          "#838189",
+          "#a6a4ab",
+          "#cac8cd",
+          "#efeef1"
+        ]
+      },
+      "crypt-stone": {
+        "role": "neutral",
+        "displayName": "Crypt Stone",
+        "canonical": "oklch(22.5% 0.018 300.2)",
+        "tonalRamp": [
+          "#0b0b0d",
+          "#262429",
+          "#434049",
+          "#635f6a",
+          "#84808c",
+          "#a6a3ae",
+          "#cac8cf",
+          "#efeef2"
+        ]
+      },
+      "raised-stone": {
+        "role": "neutral",
+        "displayName": "Raised Stone",
+        "canonical": "oklch(26.2% 0.023 300.1)",
+        "tonalRamp": [
+          "#0c0b0e",
+          "#26242b",
+          "#43404b",
+          "#635e6d",
+          "#847f8e",
+          "#a7a2b0",
+          "#cac7d1",
+          "#efedf2"
+        ]
+      },
+      "chisel-line": {
+        "role": "neutral",
+        "displayName": "Chisel Line",
+        "canonical": "oklch(33.8% 0.029 302.0)",
+        "tonalRamp": [
+          "#0c0a0e",
+          "#26232c",
+          "#443f4d",
+          "#645e6f",
+          "#857f91",
+          "#a8a2b3",
+          "#cbc7d3",
+          "#efedf3"
+        ]
+      },
+      "parchment-text": {
+        "role": "neutral",
+        "displayName": "Parchment Text",
+        "canonical": "oklch(93.7% 0.013 306.0)",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#262428",
+          "#434147",
+          "#635f67",
+          "#848089",
+          "#a7a3ab",
+          "#cac8cd",
+          "#efeef0"
+        ]
+      },
+      "ash-muted": {
+        "role": "neutral",
+        "displayName": "Ash Muted",
+        "canonical": "oklch(67.3% 0.030 303.7)",
+        "tonalRamp": [
+          "#0c0a0e",
+          "#27232c",
+          "#453f4e",
+          "#655d70",
+          "#867e92",
+          "#a8a1b3",
+          "#cbc6d3",
+          "#f0edf4"
+        ]
+      },
+      "torch-amber": {
+        "role": "primary",
+        "displayName": "Torch Amber",
+        "canonical": "oklch(76.7% 0.128 77.6)",
+        "tonalRamp": [
+          "#140800",
+          "#381e00",
+          "#623700",
+          "#885500",
+          "#ac7700",
+          "#cc9c4e",
+          "#e5c492",
+          "#fdecd2"
+        ]
+      },
+      "coin-gold": {
+        "role": "secondary",
+        "displayName": "Coin Gold",
+        "canonical": "oklch(85.0% 0.146 90.5)",
+        "tonalRamp": [
+          "#120a00",
+          "#352100",
+          "#5c3c00",
+          "#815a00",
+          "#a47c00",
+          "#c3a137",
+          "#dec788",
+          "#faeece"
+        ]
+      },
+      "gem-cyan": {
+        "role": "secondary",
+        "displayName": "Gem Cyan",
+        "canonical": "oklch(81.0% 0.108 210.4)",
+        "tonalRamp": [
+          "#000f13",
+          "#002d36",
+          "#004e5e",
+          "#007183",
+          "#0093a6",
+          "#53b5c6",
+          "#99d5e0",
+          "#d7f5fb"
+        ]
+      },
+      "blood-hp": {
+        "role": "tertiary",
+        "displayName": "Blood HP",
+        "canonical": "oklch(61.9% 0.169 25.0)",
+        "tonalRamp": [
+          "#1c0202",
+          "#4a0509",
+          "#7e0813",
+          "#ad282b",
+          "#d54f4c",
+          "#f47c75",
+          "#ffb0a9",
+          "#ffe2dd"
+        ]
+      },
+      "foe-crimson": {
+        "role": "tertiary",
+        "displayName": "Foe Crimson",
+        "canonical": "oklch(52.5% 0.155 17.6)",
+        "tonalRamp": [
+          "#1b0305",
+          "#470a14",
+          "#7a1326",
+          "#a72f3f",
+          "#ce545f",
+          "#ed7f85",
+          "#ffb1b3",
+          "#ffe3e3"
+        ]
+      },
+      "rune-xp": {
+        "role": "tertiary",
+        "displayName": "Rune XP",
+        "canonical": "oklch(65.5% 0.156 262.5)",
+        "tonalRamp": [
+          "#030a1f",
+          "#0b2151",
+          "#163c89",
+          "#2d5bb8",
+          "#4d7edf",
+          "#76a3fa",
+          "#a9caff",
+          "#deefff"
+        ]
+      },
+      "mend-green": {
+        "role": "tertiary",
+        "displayName": "Mend Green",
+        "canonical": "oklch(75.5% 0.137 155.7)",
+        "tonalRamp": [
+          "#001004",
+          "#003013",
+          "#005324",
+          "#00773e",
+          "#239a5e",
+          "#60bb85",
+          "#9fd9b3",
+          "#daf7e3"
+        ]
+      },
+      "warn-red": {
+        "role": "tertiary",
+        "displayName": "Warn Red",
+        "canonical": "oklch(66.9% 0.145 21.7)",
+        "tonalRamp": [
+          "#1a0304",
+          "#460d11",
+          "#771a21",
+          "#a4353a",
+          "#cb595a",
+          "#ea8381",
+          "#fcb4b1",
+          "#ffe4e2"
+        ]
+      },
+      "rarity-common": {
+        "role": "rarity",
+        "displayName": "Common",
+        "canonical": "oklch(77.7% 0.016 302.5)",
+        "tonalRamp": [
+          "#0b0b0d",
+          "#262429",
+          "#434048",
+          "#635f69",
+          "#84808b",
+          "#a6a3ac",
+          "#cac8ce",
+          "#efeef1"
+        ]
+      },
+      "rarity-rare": {
+        "role": "rarity",
+        "displayName": "Rare",
+        "canonical": "oklch(70.5% 0.158 252.8)",
+        "tonalRamp": [
+          "#000b1e",
+          "#002450",
+          "#004088",
+          "#0061b7",
+          "#2e84dd",
+          "#62a9f9",
+          "#9ecdff",
+          "#d9f1ff"
+        ]
+      },
+      "rarity-epic": {
+        "role": "rarity",
+        "displayName": "Epic",
+        "canonical": "oklch(69.8% 0.191 302.0)",
+        "tonalRamp": [
+          "#10041f",
+          "#300f51",
+          "#541d89",
+          "#7739b9",
+          "#995ee0",
+          "#b988fb",
+          "#d6b8ff",
+          "#f5e6ff"
+        ]
+      },
+      "rarity-legendary": {
+        "role": "rarity",
+        "displayName": "Legendary",
+        "canonical": "oklch(77.6% 0.159 59.2)",
+        "tonalRamp": [
+          "#190500",
+          "#441400",
+          "#732600",
+          "#9f4200",
+          "#c56500",
+          "#e48e41",
+          "#f7bb8c",
+          "#ffe8cf"
+        ]
+      },
+      "rarity-mythic": {
+        "role": "rarity",
+        "displayName": "Mythic",
+        "canonical": "oklch(68.4% 0.212 10.0)",
+        "tonalRamp": [
+          "#1f0006",
+          "#510017",
+          "#88002b",
+          "#ba0045",
+          "#e33165",
+          "#ff6a8a",
+          "#ffa6b7",
+          "#ffdee5"
+        ]
+      },
+      "torch-ink": {
+        "role": "primary",
+        "displayName": "Torch Ink",
+        "canonical": "#1a1206",
+        "tonalRamp": [
+          "#140800",
+          "#381e00",
+          "#623700",
+          "#885500",
+          "#ac7700",
+          "#cc9c4e",
+          "#e5c492",
+          "#fdecd2"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "title": {
+        "displayName": "Title",
+        "purpose": "Card, monster, item and room names; floor number; sheet headings."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Default text and descriptions."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Uppercase section headings and rarity tier headers, in Ash Muted."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Secondary lines, tags, tab labels."
+      },
+      "log": {
+        "displayName": "Log",
+        "purpose": "The monospace combat log only."
+      }
+    },
+    "shadows": [
+      {
+        "name": "mythic-glow",
+        "value": "0 0 10px #ff4f7b",
+        "purpose": "Mythic sprite frames."
+      },
+      {
+        "name": "legendary-reveal",
+        "value": "0 0 8px #ff9a3c",
+        "purpose": "Legendary summon result cards."
+      },
+      {
+        "name": "mythic-reveal",
+        "value": "0 0 12px #ff4f7b",
+        "purpose": "Mythic summon result cards."
+      },
+      {
+        "name": "summon-aura",
+        "value": "drop-shadow(0 0 8px <rarity colour>)",
+        "purpose": "Summoning circle (filter, not box-shadow)."
+      }
+    ],
+    "motion": [
+      {
+        "name": "sheet-rise",
+        "value": "0.18s ease-out translateY(40px)->0",
+        "purpose": "Bottom sheets and room choice entering."
+      },
+      {
+        "name": "bar-fill",
+        "value": "width 0.12s linear",
+        "purpose": "HP, XP and timer bars."
+      },
+      {
+        "name": "press",
+        "value": "scale(0.98)",
+        "purpose": "Tactile press on choice cards and buttons."
+      },
+      {
+        "name": "node-pulse",
+        "value": "1.4s ease-in-out infinite stroke-opacity",
+        "purpose": "Reachable passive-tree nodes."
+      },
+      {
+        "name": "summon",
+        "value": "2.3s sequence: spin, charge, flash",
+        "purpose": "Summoning circle; skipped under prefers-reduced-motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "column-max",
+        "value": "520px"
+      },
+      {
+        "name": "wide",
+        "value": "720px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one Torch Amber action per view or sheet: Equip, Allocate, Summon x10.",
+      "html": "<button class=\"ds-btn-primary\">Equip</button>",
+      "css": ".ds-btn-primary { min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--accent, #e0a84a); background: var(--accent, #e0a84a); color: #1a1206; font: 600 15px system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; cursor: pointer; transition: transform .08s, filter .15s; } .ds-btn-primary:hover { filter: brightness(1.08); } .ds-btn-primary:active { transform: scale(.98); } .ds-btn-primary:focus-visible { outline: 2px solid var(--text, #ece8f1); outline-offset: 2px; } .ds-btn-primary:disabled { opacity: .4; cursor: default; }"
+    },
+    {
+      "name": "Default Button",
+      "kind": "button",
+      "refersTo": "button-default",
+      "description": "Secondary actions beside a primary: Sell, Close, Level up.",
+      "html": "<button class=\"ds-btn\">Sell 42 g</button>",
+      "css": ".ds-btn { min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--line, #3a3444); background: var(--panel-2, #26222e); color: var(--text, #ece8f1); font: 400 15px system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; cursor: pointer; transition: transform .08s, border-color .15s; } .ds-btn:hover { border-color: var(--muted, #9a92a6); } .ds-btn:active { transform: scale(.98); } .ds-btn:focus-visible { outline: 2px solid var(--accent, #e0a84a); outline-offset: 2px; }"
+    },
+    {
+      "name": "Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "The base Crypt Stone panel: monster, hero, stat lists.",
+      "html": "<div class=\"ds-card\"><div class=\"ds-card-frame\">BT</div><div><strong>Bog Troll</strong><br><small>ATK 21 · DEF 20</small></div></div>",
+      "css": ".ds-card { display: flex; gap: 12px; align-items: center; padding: 12px; border-radius: 12px; background: var(--panel, #1d1a23); border: 1px solid var(--line, #3a3444); color: var(--text, #ece8f1); font: 400 15px/1.4 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; } .ds-card small { color: var(--muted, #9a92a6); font-size: 12px; } .ds-card-frame { width: 56px; height: 56px; display: grid; place-items: center; border-radius: 10px; background: var(--panel-2, #26222e); border: 2px solid var(--line, #3a3444); color: var(--muted, #9a92a6); font-weight: 700; }"
+    },
+    {
+      "name": "Rarity Sprite Frame",
+      "kind": "custom",
+      "refersTo": "sprite-frame",
+      "description": "Signature: rounded frame bordered in rarity colour, sprite or initials fallback.",
+      "html": "<div class=\"ds-frames\"><div class=\"ds-frame ds-rare\">SL</div><div class=\"ds-frame ds-epic\">BH</div><div class=\"ds-frame ds-leg\">EK</div><div class=\"ds-frame ds-myth\">FD</div></div>",
+      "css": ".ds-frames { display: flex; gap: 10px; font: 700 15px system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; } .ds-frame { width: 48px; height: 48px; display: grid; place-items: center; border-radius: 10px; background: var(--panel-2, #26222e); border: 2px solid var(--line, #3a3444); } .ds-rare { border-color: var(--r-rare, #4fa3ff); color: var(--r-rare, #4fa3ff); } .ds-epic { border-color: var(--r-epic, #b57bff); color: var(--r-epic, #b57bff); } .ds-leg { border-color: var(--r-legendary, #ff9a3c); color: var(--r-legendary, #ff9a3c); } .ds-myth { border-color: var(--r-mythic, #ff4f7b); color: var(--r-mythic, #ff4f7b); box-shadow: 0 0 10px var(--r-mythic, #ff4f7b); }"
+    },
+    {
+      "name": "Item Row",
+      "kind": "custom",
+      "refersTo": "list-row",
+      "description": "Bag list row: sprite, rarity-coloured name, caption, compare score.",
+      "html": "<button class=\"ds-row\"><span class=\"ds-row-f\">BH</span><span class=\"ds-row-t\"><b>Brutal Hood</b><small>helm · ilvl 12</small></span><span class=\"ds-up\">▲ 15</span></button>",
+      "css": ".ds-row { width: 100%; display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line, #3a3444); background: var(--panel, #1d1a23); color: var(--text, #ece8f1); font: 400 15px system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; text-align: left; cursor: pointer; } .ds-row:hover { border-color: var(--muted, #9a92a6); } .ds-row:focus-visible { outline: 2px solid var(--accent, #e0a84a); outline-offset: 2px; } .ds-row-f { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 10px; background: var(--panel-2, #26222e); border: 2px solid var(--r-rare, #4fa3ff); color: var(--r-rare, #4fa3ff); font-weight: 700; } .ds-row-t { flex: 1; display: flex; flex-direction: column; } .ds-row-t b { color: var(--r-rare, #4fa3ff); font-size: 14px; } .ds-row-t small { color: var(--muted, #9a92a6); font-size: 12px; } .ds-up { color: var(--good, #5cc98a); font-size: 13px; font-variant-numeric: tabular-nums; }"
+    },
+    {
+      "name": "Stat Bar",
+      "kind": "custom",
+      "refersTo": "stat-bar",
+      "description": "HP / XP bar with the value centred on top.",
+      "html": "<div class=\"ds-bar\"><div class=\"ds-bar-fill\"></div><span>232 / 269</span></div>",
+      "css": ".ds-bar { position: relative; width: 240px; height: 18px; border-radius: 6px; background: #0c0a10; overflow: hidden; font: 600 11px system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; color: #fff; } .ds-bar-fill { width: 86%; height: 100%; background: var(--hp, #d9534f); transition: width .12s linear; } .ds-bar span { position: absolute; inset: 0; display: grid; place-items: center; text-shadow: 0 1px 2px #000; font-variant-numeric: tabular-nums; }"
+    },
+    {
+      "name": "Tab Bar",
+      "kind": "nav",
+      "refersTo": "tab-bar",
+      "description": "Bottom navigation: five tabs, amber active state, amber dot for things to spend.",
+      "html": "<nav class=\"ds-tabs\"><button class=\"on\"><i>⚔</i>Fight</button><button><i>🛡</i>Gear</button><button><i>✦</i>Skills<em></em></button><button><i>♛</i>Heroes</button><button><i>☰</i>Stats</button></nav>",
+      "css": ".ds-tabs { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; width: 360px; height: 64px; background: var(--panel, #1d1a23); border-top: 1px solid var(--line, #3a3444); } .ds-tabs button { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: none; border: 0; color: var(--muted, #9a92a6); font: 400 12px system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; cursor: pointer; } .ds-tabs i { font-style: normal; font-size: 20px; line-height: 1; } .ds-tabs button.on { color: var(--accent, #e0a84a); } .ds-tabs button:hover { color: var(--text, #ece8f1); } .ds-tabs button:focus-visible { outline: 2px solid var(--accent, #e0a84a); outline-offset: -4px; } .ds-tabs em { position: absolute; top: 10px; right: calc(50% - 18px); width: 8px; height: 8px; border-radius: 50%; background: var(--accent, #e0a84a); }"
+    },
+    {
+      "name": "Segmented Control",
+      "kind": "nav",
+      "refersTo": "segmented",
+      "description": "In-tab switch, e.g. Active skills / Passive tree.",
+      "html": "<div class=\"ds-seg\"><button>Active skills</button><button class=\"on\">Passive tree<em></em></button></div>",
+      "css": ".ds-seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; width: 320px; padding: 4px; border-radius: 12px; background: var(--panel, #1d1a23); border: 1px solid var(--line, #3a3444); } .ds-seg button { min-height: 40px; border: 0; border-radius: 9px; background: none; color: var(--muted, #9a92a6); font: 600 14px system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; cursor: pointer; } .ds-seg button.on { background: var(--panel-2, #26222e); color: var(--text, #ece8f1); } .ds-seg button:focus-visible { outline: 2px solid var(--accent, #e0a84a); } .ds-seg em { display: inline-block; width: 7px; height: 7px; margin-left: 6px; border-radius: 50%; background: var(--accent, #e0a84a); vertical-align: middle; }"
+    },
+    {
+      "name": "Room Choice Row",
+      "kind": "custom",
+      "refersTo": "room-choice",
+      "description": "Signature: a tappable room in the post-boss choice, with RISKY / AUTO tags.",
+      "html": "<button class=\"ds-room\"><span class=\"ds-room-i\">⛩</span><span class=\"ds-room-t\"><b>Elite Den <em>Risky</em></b><small>Tougher monsters, +75% gold and XP.</small></span></button>",
+      "css": ".ds-room { width: 320px; display: flex; align-items: center; gap: 10px; min-height: 64px; padding: 8px 10px; border-radius: 10px; border: 1px solid #6b3b2a; background: var(--panel-2, #26222e); color: var(--text, #ece8f1); font: 400 15px system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; text-align: left; cursor: pointer; transition: transform .08s; } .ds-room:active { transform: scale(.98); } .ds-room:focus-visible { outline: 2px solid var(--accent, #e0a84a); outline-offset: 2px; } .ds-room-i { width: 52px; height: 52px; display: grid; place-items: center; border-radius: 10px; border: 2px solid var(--r-legendary, #ff9a3c); background: var(--panel, #1d1a23); font-size: 22px; } .ds-room-t { flex: 1; display: flex; flex-direction: column; gap: 2px; } .ds-room-t b { font-weight: 600; } .ds-room-t em { font-style: normal; font-size: 10px; font-weight: 700; text-transform: uppercase; padding: 1px 5px; border-radius: 4px; background: #5a2a1c; color: #ffb08a; margin-left: 4px; } .ds-room-t small { color: var(--muted, #9a92a6); font-size: 12px; line-height: 1.3; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Torchlit Tally",
+    "overview": "Loot Delve looks like a dungeon tally sheet read by torchlight. The page is dark stone with a faint violet tint, the numbers are written in plain, tough, legible type, and light falls only on what matters: the next action in Torch Amber, the currencies, and above all the rarity of loot. A two-minute check-in on a phone should read at a glance; the tally is the game.\n\nEverything is built for a thumb in portrait. Surfaces are flat panels separated by thin chiselled lines, controls are chunky with generous touch targets and a small press response, and the layout is a single centred column. Spectacle is rationed: glows, pulses and the summoning circle are reserved for loot, rarity and rewards, so when something does light up it means something.\n\nThe world is fantasy, but the interface is not ornate. There are no framed parchment borders or embossed metal; flavour comes from sprites, names and rarity colour, while the chrome stays sturdy and plain. It must never drift toward a generic SaaS dashboard: no corporate blues as the main accent, no light theme, no tidy stat cards with icons in coloured circles.",
+    "keyCharacteristics": [
+      "Dark, violet-tinted stone surfaces; no light mode.",
+      "One warm accent (Torch Amber) for primary actions and \"something to do\" signals.",
+      "A fixed five-step rarity ladder whose colours mean the same thing on gear, heroes and pets.",
+      "Flat at rest; glow only for loot, rarity and summons.",
+      "Chunky, tactile controls with 44px touch targets in a single mobile column.",
+      "Every entity reads with or without a sprite."
+    ],
+    "rules": [
+      {
+        "name": "The One Torch Rule",
+        "body": "Torch Amber marks the next thing to do and nothing else. Never use it for decoration, headings or currency.",
+        "section": "colors"
+      },
+      {
+        "name": "The Rarity Is Sacred Rule",
+        "body": "The five rarity colours belong to the rarity ladder. Never reuse them for status, classes or UI chrome, and never show a rarity without its colour.",
+        "section": "colors"
+      },
+      {
+        "name": "The Currency Has One Colour Rule",
+        "body": "Gold is always Coin Gold, gems are always Gem Cyan, wherever they appear.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tabular Numbers Rule",
+        "body": "Any column or bar of changing numbers uses tabular figures (font-variant-numeric: tabular-nums) so values don't jitter as they tick.",
+        "section": "typography"
+      },
+      {
+        "name": "The No Display Type Rule",
+        "body": "There is no large display size. Hierarchy comes from weight, colour and position, not big headlines.",
+        "section": "typography"
+      },
+      {
+        "name": "The Light Means Loot Rule",
+        "body": "Glows, pulses and flashes are earned by rarity or reward. Ordinary panels never glow.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do keep every touch target at least 44px (36px only for inline small buttons).",
+      "Do colour every rarity mention with its rarity colour, and every currency amount with its currency colour.",
+      "Do show numbers with tabular figures and keep them the most legible thing on screen.",
+      "Do give every sprite slot a framed initials fallback so a missing image never breaks the layout.",
+      "Do open details in bottom sheets and keep the main column single and centred at 520px max.",
+      "Do respect safe-area insets and prefers-reduced-motion."
+    ],
+    "donts": [
+      "Don't make it look like a generic SaaS dashboard: no corporate-blue primary, no light theme, no icon-in-a-circle stat cards, no tidy KPI grids.",
+      "Don't use Torch Amber for anything that isn't the next action or a \"something to spend\" signal.",
+      "Don't add drop shadows to ordinary panels; glow is reserved for loot and summons.",
+      "Don't reuse rarity colours for classes, status or decoration.",
+      "Don't add ornate fantasy chrome (parchment textures, metal frames, embossed borders); flavour comes from sprites, names and rarity.",
+      "Don't introduce large display headlines; hierarchy comes from weight, colour and placement."
+    ]
+  }
+}
