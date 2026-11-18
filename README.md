@@ -1,7 +1,25 @@
 # Loot Delve
 
-A dungeon-grinding loot game: dive floor after floor, kill monsters, pick up better gear, and push deeper.
+A number-heavy dungeon grinder. Your hero auto-battles floor after floor, while you make the decisions: gear, skills, enchantments. Minimal graphics on purpose; the game lives in the numbers.
+
+## Core loop
+
+1. **Auto-battle**: the hero fights monsters on the current floor automatically. Damage, HP and drops are shown as numbers and text.
+2. **Loot**: monsters drop weapons and gear with rolled stats and rarities. Better gear lets you push deeper.
+3. **Progress**: deeper floors bring tougher monsters and better loot.
+
+## Systems
+
+- **Weapons & gear**: rarity tiers and random stat rolls.
+- **Skills**: active and passive abilities used automatically in combat.
+- **Skill tree**: spend points earned from levelling to shape a build.
+- **Enchantments**: add or reroll bonus effects on gear.
+- **Idle mini-games**: short side activities you play to earn better drops, more gold and other boosts.
+
+## Presentation
+
+Text- and UI-driven: panels, bars, numbers, combat log. No sprite art for now.
 
 ## Status
 
-Early setup. Tech stack not chosen yet.
+Concept stage. Tech stack not chosen yet.
