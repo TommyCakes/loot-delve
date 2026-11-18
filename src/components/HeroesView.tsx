@@ -123,7 +123,8 @@ export const HeroesView = ({ state, act }: Props) => {
                 src={state.roster[selected.id] ? selected.sprite : undefined}
                 label={state.roster[selected.id] ? selected.name : '?'}
                 rarity={selected.rarity}
-                size={56}
+                size={72}
+                smooth
               />
               <div>
                 <strong className={`t-${selected.rarity}`}>{selected.name}</strong>
@@ -193,7 +194,7 @@ const HeroTile = ({
   const owned = stars !== undefined;
   return (
     <button className={`hero-tile ${owned ? `r-${def.rarity}` : 'unowned'} ${active ? 'active' : ''}`} onClick={onClick}>
-      <Sprite src={owned ? def.sprite : undefined} label={owned ? def.name : '?'} rarity={owned ? def.rarity : undefined} size={48} />
+      <Sprite src={owned ? def.sprite : undefined} label={owned ? def.name : '?'} rarity={owned ? def.rarity : undefined} size={56} smooth />
       <span className="hero-name">{owned ? def.name : '???'}</span>
       <small className="stars">{owned ? '★'.repeat(stars) : ' '}</small>
       {active && <span className="active-tag">Active</span>}
@@ -213,7 +214,7 @@ const SummonReveal = ({ results, onClose }: { results: SummonResult[]; onClose: 
             const def = getHero(r.heroId);
             return (
               <div key={i} className={`reveal-card r-${r.rarity}`} style={{ animationDelay: `${i * 60}ms` }}>
-                <Sprite src={def.sprite} label={def.name} rarity={r.rarity} size={44} />
+                <Sprite src={def.sprite} label={def.name} rarity={r.rarity} size={44} smooth />
                 <span className={`hero-name t-${r.rarity}`}>{def.name}</span>
                 <small>
                   {r.isNew ? <span className="new-tag">NEW</span> : r.refund ? `+${r.refund} g` : `★${r.stars}`}

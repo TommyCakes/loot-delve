@@ -226,6 +226,10 @@ small {
   object-fit: contain;
   image-rendering: pixelated;
 }
+.sprite.smooth img {
+  object-fit: cover;
+  image-rendering: auto;
+}
 .sprite.r-common { border-color: var(--r-common); }
 .sprite.r-rare { border-color: var(--r-rare); color: var(--r-rare); }
 .sprite.r-epic { border-color: var(--r-epic); color: var(--r-epic); }

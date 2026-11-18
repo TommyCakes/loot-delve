@@ -30,7 +30,15 @@ export const STARTER_HERO = 'squire';
 export const MAX_STARS = 5;
 export const STAR_BONUS = 0.1; // each star above ★1 strengthens effects by 10%
 
-export const HEROES: HeroDef[] = [
+/** Shared portrait per rarity, used unless a hero sets its own `sprite`. Mythic has none yet. */
+const RARITY_PORTRAIT: Partial<Record<Rarity, string>> = {
+  common: 'sprites/heroes/common.png',
+  rare: 'sprites/heroes/rare.png',
+  epic: 'sprites/heroes/epic.png',
+  legendary: 'sprites/heroes/legendary.png',
+};
+
+const HERO_LIST: HeroDef[] = [
   // Common
   { id: 'squire', name: 'Squire', title: 'Eager Recruit', rarity: 'common', effects: { hpMult: 0.05, attackMult: 0.05 } },
   { id: 'scavenger', name: 'Scavenger', title: 'Pocket Picker', rarity: 'common', effects: { goldFind: 0.15 } },
@@ -56,6 +64,11 @@ export const HEROES: HeroDef[] = [
     effects: { hpMult: 0.25, attackMult: 0.25, defenseMult: 0.25, critChance: 0.05, luck: 0.5 },
   },
 ];
+
+export const HEROES: HeroDef[] = HERO_LIST.map((h) => ({
+  ...h,
+  sprite: h.sprite ?? RARITY_PORTRAIT[h.rarity],
+}));
 
 const BY_ID: Record<string, HeroDef> = Object.fromEntries(HEROES.map((h) => [h.id, h]));
 

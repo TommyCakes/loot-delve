@@ -8,13 +8,15 @@ interface Props {
   label: string;
   rarity?: Rarity;
   size?: number;
+  /** Smooth scaling for painted/resampled art (e.g. portraits). Default is crisp pixel art. */
+  smooth?: boolean;
 }
 
 /**
  * Shows a static sprite if one is set and loads; otherwise a framed text
  * fallback. Add art later by setting `sprite` on a definition, no UI changes.
  */
-export const Sprite = ({ src, label, rarity, size = 48 }: Props) => {
+export const Sprite = ({ src, label, rarity, size = 48, smooth = false }: Props) => {
   const [failed, setFailed] = useState<string | null>(null);
   const showImage = src && failed !== src;
   const initials = label
@@ -26,7 +28,7 @@ export const Sprite = ({ src, label, rarity, size = 48 }: Props) => {
 
   return (
     <div
-      className={`sprite ${rarity ? `r-${rarity}` : ''}`}
+      className={`sprite ${rarity ? `r-${rarity}` : ''} ${smooth ? 'smooth' : ''}`}
       style={{ width: size, height: size, fontSize: size * 0.36 }}
       aria-label={label}
       role="img"

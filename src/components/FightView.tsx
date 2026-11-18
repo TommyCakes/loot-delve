@@ -77,7 +77,7 @@ export const FightView = ({ state, act }: Props) => {
       </section>
 
       <section className="card hero">
-        <Sprite src={heroDef.sprite} label={heroDef.name} size={48} rarity={heroDef.rarity} />
+        <Sprite src={heroDef.sprite} label={heroDef.name} size={56} rarity={heroDef.rarity} smooth />
         <div className="grow">
           <div className="row-between">
             <strong>
