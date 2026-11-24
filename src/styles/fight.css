@@ -1,51 +1,297 @@
 /* Fight tab: floor bar, combatants, skills, combat log, rooms. */
 
+/* ---------- floor bar: tier and floor as one inscription, the depth arc under it ---------- */
+
 .floor-bar {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr auto;
   align-items: center;
-  gap: var(--s-sm);
+  column-gap: var(--s-sm);
+  row-gap: 2px;
 }
-.floor-info {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
+.floor-head {
+  display: contents;
+}
+.floor-heading {
+  grid-column: 1 / -1;
+}
+.floor-title {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  min-height: 30px;
+  max-width: 100%;
+  margin-left: -4px;
+  padding: 2px 4px;
+  border: 0;
+  border-radius: var(--r-control);
+  background: none;
+  font-family: var(--font-display);
+  white-space: nowrap;
+}
+.floor-tier {
+  font-size: 15px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--rune);
+}
+.floor-dot {
+  width: 5px;
+  height: 5px;
+  align-self: center;
+  transform: rotate(45deg);
+  background: var(--ring);
+}
+.floor-num {
+  font-size: 22px;
+  line-height: 1.1;
+  letter-spacing: 0.02em;
+  color: var(--text);
+}
+.floor-title .icon {
+  align-self: center;
+  color: var(--rune);
+  transition: transform var(--t-fast) var(--ease-out);
+}
+@media (hover: hover) {
+  .floor-title:hover .icon {
+    transform: translateY(2px);
+  }
 }
 .floor-sub {
-  max-width: 100%;
+  min-width: 0;
+  font-size: 12px;
+  color: var(--muted);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.floor-title {
+.floor-ctrls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Auto: a carved slot with a sliding stone */
+.auto-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 32px;
+  padding: 0 10px 0 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: var(--track);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  transition: color var(--t-fast) var(--ease-out), border-color var(--t-fast) var(--ease-out);
+}
+.auto-knob {
+  position: relative;
+  width: 30px;
+  height: 18px;
+  border-radius: var(--r-pill);
+  background: var(--ring-dim);
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.6);
+}
+.auto-knob::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--muted);
+  transition: transform var(--t-fast) var(--ease-out), background var(--t-fast) var(--ease-out);
+}
+.auto-switch.on {
+  border-color: var(--line-strong);
+  color: var(--text);
+}
+.auto-switch.on .auto-knob {
+  background: var(--line-strong);
+}
+.auto-switch.on .auto-knob::after {
+  transform: translateX(12px);
+  background: var(--text);
+}
+
+/* speed: a round carved stud, brighter as it goes faster */
+.speed-btn {
+  min-width: 52px;
+  height: 32px;
+  padding: 0 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--line);
+  background: var(--track);
+  color: var(--muted);
+  font: 700 15px/1 var(--font-num);
+  transition: color var(--t-fast) var(--ease-out), border-color var(--t-fast) var(--ease-out);
+}
+.speed-btn.fast {
+  border-color: var(--line-strong);
+  color: var(--text);
+}
+.speed-btn:active,
+.auto-switch:active {
+  transform: scale(0.96);
+}
+
+.floor-track {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 36px 1fr 36px;
+  align-items: center;
+  margin: 0 -6px;
+}
+.step-btn {
+  height: var(--touch);
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: var(--r-control);
+  background: none;
+  color: var(--text);
+}
+.step-btn:disabled {
+  color: var(--ring-dim);
+}
+.step-btn:not(:disabled):active {
+  transform: scale(0.9);
+}
+.depth-btn {
+  display: block;
+  width: 100%;
+  max-width: 380px;
+  justify-self: center;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.depth-track {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.dt-runes line {
+  stroke: var(--rune);
+  stroke-width: 0.8;
+  opacity: 0.45;
+}
+.dt-runes line.long {
+  stroke-width: 1.2;
+  opacity: 0.9;
+}
+.dt-bed,
+.dt-reached {
+  fill: none;
+  stroke-width: 6;
+}
+.dt-bed {
+  stroke: var(--ring-dim);
+}
+.dt-reached {
+  stroke: var(--ring);
+}
+.dt-band.here .dt-reached {
+  stroke: var(--rune);
+}
+.dt-best {
+  stroke: var(--text);
+  stroke-width: 1.5;
+  opacity: 0.6;
+}
+.dt-gate {
+  fill: var(--dusk);
+  stroke: var(--ring);
+  stroke-width: 1.5;
+}
+.dt-gate.open {
+  fill: var(--ring);
+}
+.dt-gate-eye {
+  fill: var(--rune);
+}
+.dt-needle {
+  stroke: var(--trace-hit);
+  stroke-width: 1.2;
+}
+.dt-pip {
+  fill: var(--trace-hit);
+  stroke: var(--dusk);
+  stroke-width: 1.5;
+}
+.dt-label,
+.dt-goal {
+  font-family: var(--font-ui);
+  font-size: 7.5px;
+  font-weight: 650;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  fill: var(--muted);
+}
+.dt-goal {
+  font-family: var(--font-num);
+  font-size: 8.5px;
+  letter-spacing: 0.04em;
+}
+
+/* the floor map in the tier sheet */
+.band-list {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--line);
+}
+.band-row {
+  display: grid;
+  grid-template-columns: 56px 1fr auto;
+  align-items: baseline;
+  gap: var(--s-sm);
+  padding: 9px 2px;
+  border-bottom: 1px solid var(--line);
+}
+.band-range {
+  font: 600 14px var(--font-num);
+  color: var(--muted);
+}
+.band-name {
   font-family: var(--font-display);
-  font-size: 20px;
-  font-weight: 400;
-  line-height: 1.2;
-  letter-spacing: 0.02em;
+  font-size: 16px;
+}
+.band-reach {
+  font-size: 12px;
+  color: var(--muted);
+}
+.band-row.here .band-range,
+.band-row.here .band-name {
+  color: var(--text);
+}
+.band-row.here .band-name::after {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-left: 8px;
+  vertical-align: 3px;
+  transform: rotate(45deg);
+  background: var(--trace-hit);
+}
+.band-row.unseen {
+  opacity: 0.5;
 }
 
 /* ---------- difficulty tiers ---------- */
 
-.tier-btn {
-  min-height: 28px;
-  padding: 0 8px;
-  border: 0;
-  border-radius: var(--r-control);
-  background: none;
-  color: var(--muted);
-  font-size: 13px;
-  text-decoration: underline;
-  text-decoration-color: var(--line-strong);
-  text-underline-offset: 3px;
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
 .tier-list {
   display: flex;
   flex-direction: column;
@@ -56,9 +302,9 @@
   align-items: center;
   gap: var(--s-md);
   padding: 10px 12px;
-  border-radius: var(--r-control);
+  border-radius: var(--r-carve);
   border: 1px solid var(--line);
-  background: var(--stone-raised);
+  background: var(--dusk);
 }
 .tier-row.here {
   border-color: var(--line-strong);
@@ -79,9 +325,9 @@
 
 .ring {
   position: relative;
-  width: min(100%, 340px);
+  width: min(100%, 340px, max(272px, calc(100dvh - 506px)));
   aspect-ratio: 1;
-  margin: 2px auto 0;
+  margin: 0 auto;
   transition: opacity 0.3s var(--ease-out);
 }
 .ring.resting {
@@ -158,13 +404,13 @@
   stroke-width: 1.5;
 }
 .trace-skill {
-  stroke: var(--trace-hit);
+  stroke: var(--trace-skill);
   stroke-width: 3.5;
 }
 .trace-crit {
   stroke: var(--trace-crit);
   stroke-width: 3;
-  filter: drop-shadow(0 0 4px rgb(255 246 214 / 0.8));
+  filter: drop-shadow(0 0 4px rgb(255 255 255 / 0.85));
 }
 .trace-pet {
   stroke: var(--trace-pet);
@@ -299,10 +545,30 @@
   color: var(--muted);
   white-space: nowrap;
 }
-.ring-centre .floaters {
-  top: -10px;
-  left: 50%;
-  margin-left: -32px;
+.floaters.ring-floaters {
+  inset: 0;
+  width: auto;
+  height: auto;
+}
+.ring-floaters .floater.floater {
+  translate: -50% -50%;
+  transform: none;
+  font-family: var(--font-num);
+  animation-name: float-out;
+}
+@keyframes float-out {
+  0% {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+  15% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--ux, 0px), var(--uy, -14px)) scale(1);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -376,7 +642,7 @@
 }
 .readout-num.crit {
   color: var(--trace-crit);
-  text-shadow: 0 0 10px rgb(255 246 214 / 0.35);
+  text-shadow: 0 0 10px rgb(255 255 255 / 0.4);
 }
 .readout-num small {
   font-size: 15px;
@@ -413,8 +679,9 @@
   display: flex;
   align-items: center;
   padding: 0 12px;
-  border-radius: var(--r-control);
-  background: var(--stone);
+  border-radius: var(--r-carve);
+  border-block: 1px solid var(--line);
+  background: linear-gradient(90deg, var(--stone), transparent);
   font-weight: 650;
   font-size: 14px;
   overflow: hidden;
@@ -470,13 +737,14 @@
   justify-content: center;
   gap: 1px;
   padding: var(--s-xs);
-  border-radius: var(--r-control);
+  border-radius: var(--r-carve);
   border: 1px solid var(--line);
   background: var(--stone);
   text-align: center;
 }
 .skill-chip.ready {
-  border-color: var(--line-strong);
+  border-color: var(--trace-skill);
+  box-shadow: inset 0 0 0 1px rgb(196 242 223 / 0.12);
 }
 .skill-chip.empty {
   border-style: dashed;
@@ -487,8 +755,8 @@
   position: relative;
 }
 .skill-name {
-  font-size: 13px;
-  font-weight: 600;
+  font-family: var(--font-display);
+  font-size: 14px;
 }
 .cd-fill {
   position: absolute;
@@ -568,14 +836,17 @@
   gap: 10px;
   min-height: 64px;
   padding: var(--s-sm) 10px;
-  border-radius: var(--r-control);
+  border-radius: var(--r-carve);
   border: 1px solid var(--line);
-  background: var(--stone-raised);
+  background: var(--dusk);
   text-align: left;
   transition: transform var(--t-fast) var(--ease-out), border-color var(--t-fast) var(--ease-out);
 }
 .room.risky {
   border-color: var(--risk-line);
+}
+.room.risky .sprite {
+  border-color: var(--risk-text);
 }
 @media (hover: hover) {
   .room:hover {
@@ -590,8 +861,9 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 6px;
-  font-size: 15px;
-  font-weight: 600;
+  font-size: 17px;
+  font-family: var(--font-display);
+  font-weight: 400;
 }
 .room-desc {
   color: var(--muted);
@@ -601,4 +873,8 @@
   .log {
     height: 40vh;
   }
+}
+
+.view.fight {
+  gap: 8px;
 }

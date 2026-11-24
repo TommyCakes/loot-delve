@@ -2,7 +2,6 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { KILLS_PER_FLOOR, xpToLevel } from '../game/balance';
 import { heroStats, setAutoAdvance, setFloor, setTier } from '../game/engine';
 import { getHero } from '../game/heroes';
-import { floorTheme } from '../game/monsters';
 import { PET_ATTACK_INTERVAL, getPet } from '../game/pets';
 import { ROOMS } from '../game/rooms';
 import { SKILLS } from '../game/skills';
@@ -14,6 +13,7 @@ import { Button, Stars } from '../ui/primitives';
 import { Sheet } from '../ui/Sheet';
 import { Sprite } from '../ui/Sprite';
 import { RoomChoice } from './RoomChoice';
+import { DepthTrack, THEME_BANDS } from './DepthTrack';
 import { ScryingRing } from './ScryingRing';
 
 interface Props {
@@ -25,14 +25,30 @@ const SPEEDS = [1, 2, 4];
 const nextSpeed = (s: number) => SPEEDS[(SPEEDS.indexOf(s) + 1) % SPEEDS.length] ?? 1;
 
 const FLOAT_MS = 900;
-type Floater = CombatEvent & { born: number; dx: number };
+type Floater = CombatEvent & { born: number; dx: number; slot: number };
+const GOLDEN = 2.39996; // radians: successive numbers land far apart around the ring
+/** Where a number pops on the ring: the band between the centre disc and the fight notches. */
+const ringSpot = (slot: number): CSSProperties => {
+  const a = slot * GOLDEN;
+  const r = slot % 2 ? 31 : 35; // percent of the ring's width
+  return {
+    left: `${50 + r * Math.sin(a)}%`,
+    top: `${50 - r * Math.cos(a)}%`,
+    '--ux': `${(Math.sin(a) * 14).toFixed(1)}px`,
+    '--uy': `${(-Math.cos(a) * 14).toFixed(1)}px`,
+  } as CSSProperties;
+};
 
 const Floaters = ({ events, target }: { events: Floater[]; target: CombatEvent['target'] }) => (
-  <div className="floaters" aria-hidden>
+  <div className={target === 'monster' ? 'floaters ring-floaters' : 'floaters'} aria-hidden>
     {events
       .filter((f) => f.target === target)
       .map((f) => (
-        <span key={f.id} className={`floater floater-${f.kind}`} style={{ '--fx': `${f.dx}px` } as CSSProperties}>
+        <span
+          key={f.id}
+          className={`floater floater-${f.kind}`}
+          style={target === 'monster' ? ringSpot(f.slot) : ({ '--fx': `${f.dx}px` } as CSSProperties)}
+        >
           {f.kind === 'heal' ? '+' : f.kind === 'hurt' ? '-' : ''}
           {f.amount.toLocaleString()}
         </span>
@@ -59,14 +75,20 @@ export const FightView = ({ state, act }: Props) => {
   // floating damage numbers: collect new combat events, drop them after their animation
   const [floaters, setFloaters] = useState<Floater[]>([]);
   const seenRef = useRef(0);
+  const slotRef = useRef(0);
   const lastEventId = state.events[state.events.length - 1]?.id ?? 0;
   useEffect(() => {
     const fresh = state.events.filter((e) => e.id > seenRef.current && e.amount > 0);
     seenRef.current = Math.max(seenRef.current, lastEventId);
     const now = performance.now();
+    const added = fresh.slice(-6).map((e) => ({
+      ...e,
+      born: now,
+      dx: Math.round((Math.random() - 0.5) * 36),
+      slot: e.target === 'monster' ? slotRef.current++ : 0,
+    }));
     setFloaters((fs) => {
       const alive = fs.filter((f) => now - f.born < FLOAT_MS);
-      const added = fresh.slice(-6).map((e) => ({ ...e, born: now, dx: Math.round((Math.random() - 0.5) * 36) }));
       return [...alive, ...added].slice(-14);
     });
   }, [lastEventId, state.events]);
@@ -96,56 +118,91 @@ export const FightView = ({ state, act }: Props) => {
   return (
     <div className="view fight">
       <section className="floor-bar" aria-label="Floor">
-        <button
-          className="icon-btn"
-          aria-label="Previous floor"
-          disabled={state.floor <= 1}
-          onClick={() => act((s) => setFloor(s, s.floor - 1))}
-        >
-          <Icon name="chevron-left" />
-        </button>
-        <div className="floor-info">
-          <h1 className="floor-title">Floor {state.floor}</h1>
-          <button type="button" className="tier-btn" onClick={() => setTierOpen(true)} aria-haspopup="dialog">
-            {tierDef(state).name} · {floorTheme(state.floor)}
-          </button>
-          <p className="t-caption t-muted floor-sub">
+        <div className="floor-head">
+          <h1 className="floor-heading">
+            <button type="button" className="floor-title" onClick={() => setTierOpen(true)} aria-haspopup="dialog">
+              <span className="floor-tier">{tierDef(state).name}</span>
+              <span className="floor-dot" aria-hidden />
+              <span className="floor-num">Floor {state.floor}</span>
+              <Icon name="chevron-down" size={16} />
+            </button>
+          </h1>
+          <p className="floor-sub">
             {status} · best {state.maxFloor}
           </p>
         </div>
-        <button
-          className="icon-btn"
-          aria-label="Next floor"
-          disabled={state.floor >= state.maxFloor}
-          onClick={() => act((s) => setFloor(s, s.floor + 1))}
-        >
-          <Icon name="chevron-right" />
-        </button>
-        <label className="toggle">
-          <input
-            type="checkbox"
-            checked={state.autoAdvance}
-            onChange={(e) => act((s) => setAutoAdvance(s, e.target.checked))}
-          />
-          <span>Auto</span>
-        </label>
-        <button
-          type="button"
-          className={`speed-btn ${state.speed > 1 ? 'fast' : ''}`}
-          aria-label={`Game speed ${state.speed}x. Tap to change.`}
-          onClick={() => act((s) => (s.speed = nextSpeed(s.speed)))}
-        >
-          <Icon name="fast" size={14} />
-          {state.speed}×
-        </button>
+        <div className="floor-ctrls">
+          <button
+            type="button"
+            role="switch"
+            aria-checked={state.autoAdvance}
+            className={`auto-switch ${state.autoAdvance ? 'on' : ''}`}
+            onClick={() => act((s) => setAutoAdvance(s, !s.autoAdvance))}
+          >
+            <span className="auto-knob" aria-hidden />
+            Auto
+          </button>
+          <button
+            type="button"
+            className={`speed-btn ${state.speed > 1 ? 'fast' : ''}`}
+            aria-label={`Game speed ${state.speed}x. Tap to change.`}
+            onClick={() => act((s) => (s.speed = nextSpeed(s.speed)))}
+          >
+            <Icon name="fast" size={14} />
+            {state.speed}×
+          </button>
+        </div>
+        <div className="floor-track">
+          <button
+            type="button"
+            className="step-btn"
+            aria-label="Previous floor"
+            disabled={state.floor <= 1}
+            onClick={() => act((s) => setFloor(s, s.floor - 1))}
+          >
+            <Icon name="chevron-left" />
+          </button>
+          <button type="button" className="depth-btn" onClick={() => setTierOpen(true)} aria-haspopup="dialog">
+            <DepthTrack floor={state.floor} best={state.maxFloor} />
+          </button>
+          <button
+            type="button"
+            className="step-btn"
+            aria-label="Next floor"
+            disabled={state.floor >= state.maxFloor}
+            onClick={() => act((s) => setFloor(s, s.floor + 1))}
+          >
+            <Icon name="chevron-right" />
+          </button>
+        </div>
       </section>
 
       {tierOpen && (
         <Sheet
-          title="Difficulty"
+          title={`${tierDef(state).name} · Floor ${state.floor}`}
           subtitle={`Each tier is ${FLOORS_PER_TIER} floors. Beat floor ${FLOORS_PER_TIER}'s boss to open the next; deeper tiers drop better loot.`}
           onClose={() => setTierOpen(false)}
         >
+          <ol className="band-list" aria-label={`${tierDef(state).name} floors`}>
+            {THEME_BANDS.map((b) => {
+              const here = state.floor >= b.from && state.floor <= b.to;
+              const reached = Math.max(0, Math.min(b.to, state.maxFloor) - b.from + 1);
+              const cleared =
+                state.maxFloor > b.to || (b.to === FLOORS_PER_TIER && state.tiersUnlocked > state.tier + 1);
+              return (
+                <li key={b.from} className={`band-row ${here ? 'here' : ''} ${reached ? '' : 'unseen'}`}>
+                  <span className="band-range">
+                    {b.from}–{b.to}
+                  </span>
+                  <span className="band-name">{b.name}</span>
+                  <span className="band-reach">
+                    {cleared ? 'Cleared' : reached ? `${reached} of ${b.to - b.from + 1}` : 'Not reached'}
+                  </span>
+                </li>
+              );
+            })}
+          </ol>
+          <h3 className="section-title">Difficulty</h3>
           <ul className="tier-list">
             {TIERS.map((t, i) => {
               const open = i < state.tiersUnlocked;
@@ -202,8 +259,8 @@ export const FightView = ({ state, act }: Props) => {
           killsPerFloor={KILLS_PER_FLOOR}
           events={state.events}
           drops={drops}
+          overlay={<Floaters events={floaters} target="monster" />}
         >
-          <Floaters events={floaters} target="monster" />
           <Sprite src={monster.sprite} label={monster.name} size={64} />
           <h2 className="ring-name">{monster.name}</h2>
           <p className="ring-hp-text">

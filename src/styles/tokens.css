@@ -1,10 +1,11 @@
 /*
- * Design tokens for "Scrying Ring" (redesign in progress; DESIGN.md is rewritten
- * at the end of the redesign). Components use only these.
+ * Design tokens for "Scrying Ring" (see DESIGN.md; names there match these).
+ * Components use only these.
  */
 :root {
   /* neutrals: a near-black void and slate-blue carving */
   --dusk: #07080c; /* void: page background */
+  --void-glow: #0d1220; /* cold light falling into the void from above */
   --stone: #0e1118; /* void-stone: cards, rows, bars, sheets */
   --stone-raised: #161b25; /* raised-stone: secondary buttons, frames on cards */
   --line: #222b3a; /* carved-line: 1px borders and dividers */
@@ -19,7 +20,8 @@
   --ring-dim: #182131; /* ring bed and empty arcs */
   --rune: #5c7896; /* rune ticks */
   --trace-hit: #e8e1d0; /* bone: a normal hit's track */
-  --trace-crit: #fff6d6; /* white-hot: a crit's track */
+  --trace-crit: #ffffff; /* white-hot: a crit's track (glows white, never gold) */
+  --trace-skill: #c4f2df; /* frost: a skill's track, pale mint so it stays clear of gem-cyan and rare-blue */
   --trace-pet: #5cc98a; /* the pet's track (mend family) */
 
   /* the one torch */
@@ -37,8 +39,8 @@
   --xp: #5b8def; /* rune-xp */
   --mend: #5cc98a; /* mend-green */
   --warn: #e06c6c; /* warn-red */
-  --log-crit: #ffd479;
-  --log-skill: #9fd0ff;
+  --log-crit: var(--trace-crit);
+  --log-skill: var(--trace-skill);
   --risk-line: #6b3b2a;
   --risk-bg: #4a2418;
   --risk-text: #ffb08a;
@@ -82,6 +84,7 @@
   --font-log: ui-monospace, 'Cascadia Mono', Menlo, monospace;
 
   /* shape */
+  --r-carve: 3px; /* carved slabs, chips, frames: nearly square, like cut stone */
   --r-tag: 4px;
   --r-bar: 6px;
   --r-control: 10px;

@@ -14,6 +14,7 @@ export type IconName =
   | 'star'
   | 'chevron-left'
   | 'chevron-right'
+  | 'chevron-down'
   | 'caret-up'
   | 'caret-down'
   | 'egg'
@@ -26,9 +27,26 @@ export type IconName =
   | 'skull'
   | 'fish'
   | 'bag'
-  | 'shop';
+  | 'shop'
+  | 'wheel'
+  | 'shaft'
+  | 'lock';
 
 const PATHS: Record<IconName, ReactElement> = {
+  wheel: (
+    <>
+      <circle cx="12" cy="12" r="8.5" />
+      <circle cx="12" cy="12" r="2" />
+      <path d="M12 3.5V10M12 14v6.5M3.5 12H10M14 12h6.5M6 6l4.6 4.6M13.4 13.4 18 18M18 6l-4.6 4.6M10.6 13.4 6 18" />
+    </>
+  ),
+  shaft: <path d="M8 3.5v17M16 3.5v17M8 7.5h8M8 12h8M8 16.5h8" />,
+  lock: (
+    <>
+      <rect x="5" y="10.5" width="14" height="10" rx="2" />
+      <path d="M8 10.5V8a4 4 0 0 1 8 0v2.5M12 14.5V17" />
+    </>
+  ),
   sword: (
     <>
       <path d="M14.5 4.5 20 4l-.5 5.5-9 9" />
@@ -79,6 +97,7 @@ const PATHS: Record<IconName, ReactElement> = {
   ),
   'chevron-left': <path d="m14.5 6-6 6 6 6" />,
   'chevron-right': <path d="m9.5 6 6 6-6 6" />,
+  'chevron-down': <path d="m6 9.5 6 6 6-6" />,
   'caret-up': <path d="M6 15.5 12 8l6 7.5H6Z" fill="currentColor" stroke="none" />,
   'caret-down': <path d="M6 8.5 12 16l6-7.5H6Z" fill="currentColor" stroke="none" />,
   egg: <path d="M12 3.5c3.6 0 6.5 5.4 6.5 9.6A6.5 6.5 0 0 1 12 20.5a6.5 6.5 0 0 1-6.5-7.4c0-4.2 2.9-9.6 6.5-9.6Z" />,

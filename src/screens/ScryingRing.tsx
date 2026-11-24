@@ -94,10 +94,12 @@ interface Props {
   killsPerFloor: number;
   events: CombatEvent[];
   drops: { id: number; rarity: Rarity }[];
+  /** drawn over the whole circle (damage numbers) */
+  overlay?: ReactNode;
   children: ReactNode;
 }
 
-export const ScryingRing = ({ hp, maxHp, boss, resting, kills, killsPerFloor, events, drops, children }: Props) => {
+export const ScryingRing = ({ hp, maxHp, boss, resting, kills, killsPerFloor, events, drops, overlay, children }: Props) => {
   const strikes = events.filter((e) => e.target === 'monster' && e.amount > 0);
   const tracks = useFresh<Track>(strikes, strikes[strikes.length - 1]?.id ?? 0, TRACK_MS, 10);
   const flares = useFresh<Flare>(drops, drops[drops.length - 1]?.id ?? 0, FLARE_MS, 4);
@@ -126,7 +128,11 @@ export const ScryingRing = ({ hp, maxHp, boss, resting, kills, killsPerFloor, ev
           })}
         </g>
         {/* enemy HP: the rim drains anticlockwise from 12 o'clock */}
-        {share > 0 && <path d={arc(R_RIM, 0, Math.max(0.001, share * Math.PI * 2 - 0.0001))} className="ring-hp" />}
+        {share >= 0.999 ? (
+          <circle cx={C} cy={C} r={R_RIM} className="ring-hp" />
+        ) : (
+          share > 0 && <path d={arc(R_RIM, 0, Math.max(0.001, share * Math.PI * 2))} className="ring-hp" />
+        )}
         {/* fights on this floor */}
         {Array.from({ length: killsPerFloor }, (_, i) => (
           <path
@@ -154,6 +160,7 @@ export const ScryingRing = ({ hp, maxHp, boss, resting, kills, killsPerFloor, ev
       <div className="ring-centre" style={{ '--hp-share': share } as CSSProperties}>
         {children}
       </div>
+      {overlay}
     </div>
   );
 };
