@@ -69,7 +69,7 @@ export default function App() {
     }
   };
 
-  const activeBadge = SKILL_ORDER.some((id) => canRankUp(state.hero, id));
+  const activeBadge = SKILL_ORDER.some((id) => canRankUp(state, id));
   const treeBadge = passivePoints(state) > 0;
   const summonBadge = state.hero.gems >= summonCost(1) || state.fragments >= FRAGMENTS_PER_SUMMON;
   const eggBadge = state.hero.gold >= EGG_COST;

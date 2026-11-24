@@ -216,3 +216,13 @@
 .tree-zoom:active {
   transform: scale(0.94);
 }
+.skill-class {
+  margin-top: -2px;
+}
+.skill-lock {
+  color: var(--muted);
+  font-style: italic;
+}
+.skills .section-title {
+  margin-top: var(--s-sm);
+}

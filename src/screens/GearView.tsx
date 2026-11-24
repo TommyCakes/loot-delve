@@ -1,8 +1,10 @@
 import { useRef, useState } from 'react';
 import { BAG_STEP, RARITIES, bagCap } from '../game/balance';
-import { equip, sell, sellUpTo, sellValue, setAutoSell } from '../game/engine';
+import { SALVAGE_YIELD, equip, salvage, salvageUpTo, sell, sellUpTo, sellValue, setAutoSalvage, setAutoSell } from '../game/engine';
 import { buyBagUpgrade, nextBagCost } from '../game/shop';
-import { STAT_LABEL, formatStat, itemScore } from '../game/items';
+import { STAT_LABEL, formatStat, itemLabel, itemScore, upgradedBase } from '../game/items';
+import { EFFECT_LABEL } from '../game/heroes';
+import { ForgeSheet, type ForgeMode } from './ForgeSheet';
 import type { AutoSellRarity, GameState, Item, Rarity, Slot } from '../game/types';
 import { Icon } from '../ui/Icon';
 import { RARITY_LABEL, SLOT_LABEL } from '../ui/labels';
@@ -69,6 +71,7 @@ const ChoiceRow = <T,>({ label, value, options, onChange, scroll }: ChoiceRowPro
 
 export const GearView = ({ state, act: rawAct }: Props) => {
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [forge, setForge] = useState<ForgeMode | null>(null);
 
   // Hold the list still while the tab is open: loot from combat joins at the bottom
   // instead of pushing rows down under the player's thumb. The player's own actions
@@ -158,7 +161,7 @@ export const GearView = ({ state, act: rawAct }: Props) => {
               aria-label={`${label}: ${item.name}`}
             >
               <Sprite src={item.sprite} label={item.name} rarity={item.rarity} size={52} />
-              <span className={`gear-slot-name t-${item.rarity}`}>{item.name}</span>
+              <span className={`gear-slot-name t-${item.rarity}`}>{itemLabel(item)}</span>
             </button>
           ) : (
             <div key={slot} className={`gear-slot empty at-${slot}`}>
@@ -188,13 +191,44 @@ export const GearView = ({ state, act: rawAct }: Props) => {
           <Button size="sm" disabled={!hasCommons} onClick={() => act((s) => void sellUpTo(s, 'common'))}>
             Sell commons
           </Button>
+          <Button size="sm" disabled={!hasCommons} onClick={() => act((s) => void salvageUpTo(s, 'common'))}>
+            Salvage commons
+          </Button>
         </div>
       </div>
 
+      <p className="materials t-caption" aria-label={`Materials: ${state.materials.iron} iron, ${state.materials.dust} dust`}>
+        <span>
+          <Icon name="ingot" size={14} /> {state.materials.iron} iron
+        </span>
+        <span>
+          <Icon name="dust" size={14} /> {state.materials.dust} dust
+        </span>
+        <span className="t-muted">Salvage gear for the Blacksmith and Enchanter.</span>
+      </p>
+
       <div className="sell-filter">
         <span className="t-caption t-muted" id="sell-filter-label">
-          Bag full: sell drops
+          Bag full:
         </span>
+        <div className="choice-group" role="radiogroup" aria-label="When the bag is full">
+          <button
+            type="button"
+            role="radio"
+            aria-checked={!state.autoSalvage}
+            onClick={() => rawAct((s) => setAutoSalvage(s, false))}
+          >
+            Sell
+          </button>
+          <button
+            type="button"
+            role="radio"
+            aria-checked={state.autoSalvage}
+            onClick={() => rawAct((s) => setAutoSalvage(s, true))}
+          >
+            Salvage
+          </button>
+        </div>
         <div className="choice-group" role="radiogroup" aria-labelledby="sell-filter-label">
           {SELL_FILTER.map((o) => (
             <button
@@ -211,10 +245,10 @@ export const GearView = ({ state, act: rawAct }: Props) => {
       </div>
       <p className="t-caption t-muted sell-filter-note">
         {state.inventory.length > cap
-          ? 'Over capacity. Nothing is lost; sell or add slots to make room.'
+          ? 'Over capacity. Nothing is lost; sell, salvage or add slots to make room.'
           : state.autoSell
-            ? 'When the bag is full, drops of this rarity or lower are sold. Legendary and Mythic never are.'
-            : 'Nothing is sold for you. A full bag keeps filling past its cap.'}
+            ? `When the bag is full, drops of this rarity or lower are ${state.autoSalvage ? 'salvaged' : 'sold'}. Legendary and Mythic never are.`
+            : 'Nothing is sold or salvaged for you. A full bag keeps filling past its cap.'}
       </p>
 
       {state.inventory.length > 0 && (
@@ -274,7 +308,7 @@ export const GearView = ({ state, act: rawAct }: Props) => {
                 <button type="button" className="row" onClick={() => setSelectedId(item.id)}>
                   <Sprite src={item.sprite} label={item.name} rarity={item.rarity} size={40} />
                   <span className="grow">
-                    <span className={`row-name t-${item.rarity}`}>{item.name}</span>
+                    <span className={`row-name t-${item.rarity}`}>{itemLabel(item)}</span>
                     <span className="t-caption t-muted">
                       {SLOT_LABEL[item.slot]} · item level {item.itemLevel}
                     </span>
@@ -287,8 +321,12 @@ export const GearView = ({ state, act: rawAct }: Props) => {
         </ul>
       )}
 
-      {selected && (
+      {selected && forge && (
+        <ForgeSheet mode={forge} item={selected} state={state} act={rawAct} onClose={() => setForge(null)} />
+      )}
+      {selected && !forge && (
         <ItemSheet
+          onForge={setForge}
           item={selected}
           compareTo={selectedIsEquipped ? undefined : equipped[selected.slot]}
           isEquipped={selectedIsEquipped}
@@ -299,6 +337,10 @@ export const GearView = ({ state, act: rawAct }: Props) => {
           }}
           onSell={() => {
             act((s) => sell(s, selected.id));
+            setSelectedId(null);
+          }}
+          onSalvage={() => {
+            act((s) => salvage(s, selected.id));
             setSelectedId(null);
           }}
         />
@@ -314,11 +356,13 @@ interface SheetProps {
   onClose: () => void;
   onEquip: () => void;
   onSell: () => void;
+  onForge: (mode: ForgeMode) => void;
+  onSalvage: () => void;
 }
 
-const ItemSheet = ({ item, compareTo, isEquipped, onClose, onEquip, onSell }: SheetProps) => (
+const ItemSheet = ({ item, compareTo, isEquipped, onClose, onEquip, onSell, onForge, onSalvage }: SheetProps) => (
   <Sheet
-    title={item.name}
+    title={itemLabel(item)}
     subtitle={`${RARITY_LABEL[item.rarity]} ${SLOT_LABEL[item.slot].toLowerCase()} · item level ${item.itemLevel} · score ${itemScore(item)}`}
     media={<Sprite src={item.sprite} label={item.name} rarity={item.rarity} size={56} />}
     accent={`var(--r-${item.rarity})`}
@@ -329,8 +373,12 @@ const ItemSheet = ({ item, compareTo, isEquipped, onClose, onEquip, onSell }: Sh
       ) : (
         <>
           <Button onClick={onSell}>
-            Sell for <Icon name="coin" size={14} className="t-gold" />
-            {sellValue(item.rarity, item.itemLevel)}
+            Sell <Icon name="coin" size={14} className="t-gold" />
+            {sellValue(item.rarity, item.itemLevel).toLocaleString()}
+          </Button>
+          <Button onClick={onSalvage} aria-label={`Salvage for ${SALVAGE_YIELD[item.rarity].amount} ${SALVAGE_YIELD[item.rarity].kind}`}>
+            Salvage <Icon name={SALVAGE_YIELD[item.rarity].kind === 'iron' ? 'ingot' : 'dust'} size={14} />
+            {SALVAGE_YIELD[item.rarity].amount}
           </Button>
           <Button variant="primary" onClick={onEquip}>
             Equip
@@ -340,6 +388,14 @@ const ItemSheet = ({ item, compareTo, isEquipped, onClose, onEquip, onSell }: Sh
     }
   >
     <ItemStats item={item} compareTo={compareTo} />
+    <div className="forge-links">
+      <Button size="sm" onClick={() => onForge('smith')}>
+        <Icon name="hammer" size={14} /> Blacksmith
+      </Button>
+      <Button size="sm" onClick={() => onForge('enchant')}>
+        <Icon name="sparkles" size={14} /> Enchanter
+      </Button>
+    </div>
   </Sheet>
 );
 
@@ -347,7 +403,7 @@ const ItemSheet = ({ item, compareTo, isEquipped, onClose, onEquip, onSell }: Sh
 export const ItemStats = ({ item, compareTo }: { item: Item; compareTo?: Item }) => (
   <>
     <ul className="stat-list">
-      {item.base.map((a, i) => (
+      {upgradedBase(item).map((a, i) => (
         <li key={`b${i}`}>
           <span>{STAT_LABEL[a.stat]}</span>
           <span>{formatStat(a.stat, a.value)}</span>
@@ -359,10 +415,16 @@ export const ItemStats = ({ item, compareTo }: { item: Item; compareTo?: Item })
           <span>{formatStat(a.stat, a.value)}</span>
         </li>
       ))}
+      {item.enchant && (
+        <li className="enchant">
+          <span>Enchantment</span>
+          <span>{EFFECT_LABEL[item.enchant.effect](item.enchant.value)}</span>
+        </li>
+      )}
     </ul>
     {compareTo && (
       <p className="t-caption t-muted">
-        Replaces <span className={`t-${compareTo.rarity}`}>{compareTo.name}</span> (score {itemScore(compareTo)})
+        Replaces <span className={`t-${compareTo.rarity}`}>{itemLabel(compareTo)}</span> (score {itemScore(compareTo)})
       </p>
     )}
   </>

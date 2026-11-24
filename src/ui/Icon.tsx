@@ -6,6 +6,9 @@ import type { ReactElement } from 'react';
 export type IconName =
   | 'sword'
   | 'shield'
+  | 'hammer'
+  | 'ingot'
+  | 'dust'
   | 'sparkles'
   | 'crown'
   | 'scroll'
@@ -70,6 +73,13 @@ const PATHS: Record<IconName, ReactElement> = {
     </>
   ),
   shield: <path d="M12 3.5 5 6v5.5c0 4.2 2.9 7.6 7 9 4.1-1.4 7-4.8 7-9V6l-7-2.5Z" />,
+  hammer: (
+    <>
+      <path d="M13 6.5 17.5 11l3-3L16 3.5l-3 3Z" />
+      <path d="m14.5 9.5-10 10" />
+      <path d="M11.5 5.5 14 3" />
+    </>
+  ),
   sparkles: (
     <>
       <path d="M12 3.5 13.6 9l5.4 1.5-5.4 1.6L12 17.5l-1.6-5.4L5 10.5 10.4 9 12 3.5Z" />
@@ -88,6 +98,15 @@ const PATHS: Record<IconName, ReactElement> = {
       <path d="M15 8v9.5a2 2 0 0 1-2 2H6.5a2 2 0 0 1-2-2V16H13" />
       <path d="M7 4.5a2 2 0 0 0-2 2V16" />
       <path d="M9 9h3.5M9 12.5h3.5" />
+    </>
+  ),
+  ingot: <path d="M7 9h10l3 7H4l3-7Z" />,
+  dust: (
+    <>
+      <circle cx="8" cy="15" r="1.6" fill="currentColor" stroke="none" />
+      <circle cx="13" cy="18" r="1.2" fill="currentColor" stroke="none" />
+      <circle cx="16.5" cy="13.5" r="1.4" fill="currentColor" stroke="none" />
+      <path d="M12 4.5 13 8l3.5 1-3.5 1-1 3.5-1-3.5L7.5 9 11 8l1-3.5Z" />
     </>
   ),
   coin: (

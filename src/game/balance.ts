@@ -12,7 +12,7 @@ export const BAG_MAX_UPGRADES = 12;
 export const bagCap = (state: GameState) => BAG_BASE + BAG_STEP * (state.bagUpgrades ?? 0);
 /** Gold for the next bag upgrade, given how many are owned. */
 export const bagUpgradeCost = (owned: number) => Math.round(1500 * Math.pow(2, owned));
-export const SKILL_SLOTS = 3;
+export const SKILL_SLOTS = 4; // the 4th opens at level 20 (SLOT_LEVELS in skills.ts)
 export const MAX_SKILL_RANK = 10;
 export const RESPAWN_DELAY = 0.6;
 export const REGEN_BETWEEN_FIGHTS = 0.06; // share of max HP healed after each kill

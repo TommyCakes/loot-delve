@@ -35,7 +35,7 @@ import {
   xpToLevel,
 } from './balance';
 import { STARTER_HERO, getHero, mergeEffects, scaledEffects, type HeroEffects } from './heroes';
-import { generateItem, itemScore } from './items';
+import { generateItem, itemScore, itemStats } from './items';
 import { TORCH_MAX, boostEffects } from './minigames';
 import { ELITE, ELITE_IDS, eliteChance, makeElite, spawnMonster } from './monsters';
 import {
@@ -63,15 +63,32 @@ import {
   type RoomId,
   type RoomMods,
 } from './rooms';
-import { canAllocate, pruneTree, respecCost, treeEffects } from './tree';
+import { CLASSES, canAllocate, classPoints, pruneTree, respecCost, treeEffects } from './tree';
 import {
   BATTLE_CRY_DURATION,
+  BLOOD_FRENZY_DURATION,
+  CLASS_SKILL_POINTS,
+  DRAIN_LIFE_HEAL,
   SECOND_WIND_THRESHOLD,
+  SHIELD_WALL_DURATION,
   SKILLS,
+  SKILL_ORDER,
+  VOLLEY_ARROWS,
+  ambushMult,
   battleCryMult,
+  bloodFrenzySpeed,
+  boneSpearMult,
+  drainLifeMult,
   fireballMult,
+  frostNovaFreeze,
+  frostNovaMult,
+  holyLightHeal,
+  holyLightMult,
   powerStrikeMult,
   secondWindHeal,
+  shieldWallCut,
+  slotOpen,
+  volleyMult,
 } from './skills';
 import type {
   AutoSellRarity,
@@ -80,6 +97,7 @@ import type {
   Hero,
   Item,
   LogKind,
+  Materials,
   Rarity,
   RunStats,
   SkillId,
@@ -118,13 +136,10 @@ export const newGame = (): GameState => {
     gems: START_GEMS,
     skillPoints: 0,
     equipped: {},
-    skills: {
-      powerStrike: { rank: 1, cooldownLeft: 0 },
-      secondWind: { rank: 0, cooldownLeft: 0 },
-      fireball: { rank: 0, cooldownLeft: 0 },
-      battleCry: { rank: 0, cooldownLeft: 0 },
-    },
-    skillSlots: ['powerStrike', null, null],
+    skills: Object.fromEntries(
+      SKILL_ORDER.map((id) => [id, { rank: id === 'powerStrike' ? 1 : 0, cooldownLeft: 0 }]),
+    ) as Hero['skills'],
+    skillSlots: ['powerStrike', ...Array<null>(SKILL_SLOTS - 1).fill(null)],
     buff: null,
     activeHeroId: STARTER_HERO,
   };
@@ -132,6 +147,8 @@ export const newGame = (): GameState => {
     version: SAVE_VERSION,
     bagUpgrades: 0,
     autoSell: null,
+    autoSalvage: false,
+    materials: { iron: 0, dust: 0 },
     shop: { offers: [], restockAt: 0 },
     fragments: 0,
     torches: TORCH_MAX,
@@ -194,9 +211,25 @@ export const roomEffects = (state: GameState): HeroEffects =>
 const roomMods = (state: GameState): RoomMods =>
   (state.currentRoom && ROOMS[state.currentRoom].mods) || {};
 
-/** Everything that modifies the hero: active hero + pet + passive tree + room + mini-game boosts. */
+/** Enchantment lines on equipped gear. */
+export const gearEffects = (state: GameState): HeroEffects => {
+  const out: HeroEffects = {};
+  for (const item of Object.values(state.hero.equipped)) {
+    if (item?.enchant) out[item.enchant.effect] = (out[item.enchant.effect] ?? 0) + item.enchant.value;
+  }
+  return out;
+};
+
+/** Everything that modifies the hero: active hero + pet + passive tree + room + mini-game boosts + enchantments. */
 export const totalEffects = (state: GameState): HeroEffects =>
-  mergeEffects(heroEffects(state), petEffects(state), treeEffects(state), roomEffects(state), boostEffects(state));
+  mergeEffects(
+    heroEffects(state),
+    petEffects(state),
+    treeEffects(state),
+    roomEffects(state),
+    boostEffects(state),
+    gearEffects(state),
+  );
 
 /** Queue a floating number for the UI. */
 const pushEvent = (state: GameState, target: CombatEvent['target'], amount: number, kind: CombatEvent['kind']) => {
@@ -215,7 +248,7 @@ export const heroStats = (state: GameState): Stats => {
   let speedBonus = 0;
   for (const item of Object.values(hero.equipped)) {
     if (!item) continue;
-    for (const a of [...item.base, ...item.affixes]) {
+    for (const a of itemStats(item)) {
       if (a.stat === 'attackSpeed') speedBonus += a.value;
       else s[a.stat] += a.value;
     }
@@ -227,6 +260,7 @@ export const heroStats = (state: GameState): Stats => {
   s.critDamage += fx.critDamage ?? 0;
   s.lifeSteal += fx.lifeSteal ?? 0;
   speedBonus += fx.attackSpeed ?? 0;
+  speedBonus += hero.haste?.speed ?? 0;
   s.attackSpeed *= 1 + speedBonus; // gear and hero attack speed are % bonuses
   s.attackSpeed = Math.max(0.2, s.attackSpeed);
   s.critChance = Math.min(s.critChance, 0.75);
@@ -262,11 +296,11 @@ const nextFight = (state: GameState) => {
 };
 
 /** Hero deals damage and queues a floating number. Returns damage dealt. */
-const heroHit = (state: GameState, mult: number, ignoreDefense: boolean, skill = false) => {
+const heroHit = (state: GameState, mult: number, ignoreDefense: boolean, skill = false, forceCrit = false) => {
   const stats = heroStats(state);
   const buff = state.hero.buff ? state.hero.buff.attackMult : 1;
   let dmg = stats.attack * buff * mult;
-  const crit = Math.random() < stats.critChance;
+  const crit = forceCrit || Math.random() < stats.critChance;
   if (crit) dmg *= 1 + stats.critDamage;
   if (!ignoreDefense) dmg = mitigate(dmg, state.monster.defense);
   dmg = Math.max(1, Math.round(dmg));
@@ -283,10 +317,10 @@ const tryCastSkill = (state: GameState): boolean => {
   const stats = heroStats(state);
   const fx = totalEffects(state);
   const skillDmg = 1 + (fx.skillDamage ?? 0);
-  for (const id of hero.skillSlots) {
-    if (!id) continue;
+  for (const [slot, id] of hero.skillSlots.entries()) {
+    if (!id || !slotOpen(hero.level, slot) || skillLocked(state, id)) continue;
     const skill = hero.skills[id];
-    if (skill.rank <= 0 || skill.cooldownLeft > 0) continue;
+    if (!skill || skill.rank <= 0 || skill.cooldownLeft > 0) continue;
     const def = SKILLS[id];
     switch (id) {
       case 'powerStrike': {
@@ -311,6 +345,59 @@ const tryCastSkill = (state: GameState): boolean => {
         if (hero.buff) continue;
         hero.buff = { attackMult: battleCryMult(skill.rank), timeLeft: BATTLE_CRY_DURATION };
         log(state, 'skill', `${def.name}! Attack boosted.`);
+        break;
+      }
+      case 'shieldWall': {
+        if (hero.guard) continue;
+        hero.guard = { cut: shieldWallCut(skill.rank), timeLeft: SHIELD_WALL_DURATION };
+        log(state, 'skill', `${def.name}! Incoming blows are blunted.`);
+        break;
+      }
+      case 'bloodFrenzy': {
+        if (hero.haste) continue;
+        hero.haste = { speed: bloodFrenzySpeed(skill.rank), timeLeft: BLOOD_FRENZY_DURATION };
+        log(state, 'skill', `${def.name}! Your strikes quicken.`);
+        break;
+      }
+      case 'ambush': {
+        const { dmg } = heroHit(state, ambushMult(skill.rank) * skillDmg, false, true, true);
+        log(state, 'skill', `${def.name} strikes for ${dmg} (crit!).`);
+        break;
+      }
+      case 'volley': {
+        let total = 0;
+        for (let i = 0; i < VOLLEY_ARROWS && state.monster.hp > 0; i++) {
+          total += heroHit(state, volleyMult(skill.rank) * skillDmg, false, true).dmg;
+        }
+        log(state, 'skill', `${def.name} lands for ${total}.`);
+        break;
+      }
+      case 'frostNova': {
+        const { dmg, crit } = heroHit(state, frostNovaMult(skill.rank) * skillDmg, true, true);
+        state.monsterSwing += frostNovaFreeze(skill.rank);
+        log(state, 'skill', `${def.name} hits for ${dmg}${crit ? ' (crit!)' : ''} and freezes ${state.monster.name}.`);
+        break;
+      }
+      case 'drainLife': {
+        const { dmg } = heroHit(state, drainLifeMult(skill.rank) * skillDmg, true, true);
+        const heal = Math.round(dmg * DRAIN_LIFE_HEAL * (1 + (fx.healPower ?? 0)));
+        hero.hp = Math.min(stats.maxHp, hero.hp + heal);
+        pushEvent(state, 'hero', heal, 'heal');
+        log(state, 'skill', `${def.name} drains ${dmg} and restores ${heal} HP.`);
+        break;
+      }
+      case 'boneSpear': {
+        const pet = 1 + Math.max(0, fx.petDamage ?? 0);
+        const { dmg, crit } = heroHit(state, boneSpearMult(skill.rank) * pet * skillDmg, true, true);
+        log(state, 'skill', `${def.name} pierces for ${dmg}${crit ? ' (crit!)' : ''}.`);
+        break;
+      }
+      case 'holyLight': {
+        const heal = Math.round(stats.maxHp * holyLightHeal(skill.rank) * (1 + (fx.healPower ?? 0)));
+        hero.hp = Math.min(stats.maxHp, hero.hp + heal);
+        pushEvent(state, 'hero', heal, 'heal');
+        const { dmg } = heroHit(state, holyLightMult(skill.rank) * skillDmg, false, true);
+        log(state, 'skill', `${def.name} restores ${heal} HP and smites for ${dmg}.`);
         break;
       }
     }
@@ -358,10 +445,12 @@ const onKill = (state: GameState) => {
       if (better) run.bestDrop = { name: item.name, rarity: item.rarity, score };
     }
     const sold = addToBag(state, item);
-    if (sold?.item === item) log(state, 'loot', `Bag full: sold ${item.name} for ${sold.gold} gold.`, item.rarity);
+    const gone = (x: { item: Item; gold: number; salvaged?: string }) =>
+      x.salvaged ? `salvaged ${x.item.name} for ${x.salvaged}` : `sold ${x.item.name} for ${x.gold} gold`;
+    if (sold?.item === item) log(state, 'loot', `Bag full: ${gone(sold)}.`, item.rarity);
     else {
       log(state, 'loot', `Found ${item.name}!`, item.rarity);
-      if (sold) log(state, 'loot', `Bag full: sold ${sold.item.name} for ${sold.gold} gold.`, sold.item.rarity);
+      if (sold) log(state, 'loot', `Bag full: ${gone(sold)}.`, sold.item.rarity);
     }
   }
 
@@ -439,6 +528,8 @@ const endRun = (state: GameState, killedBy: GameState['monster'] | null) => {
   state.pendingRooms = null;
   hero.hp = heroStats(state).maxHp;
   hero.buff = null;
+  hero.guard = null;
+  hero.haste = null;
   for (const s of Object.values(hero.skills)) s.cooldownLeft = 0;
 };
 
@@ -478,6 +569,14 @@ export const tick = (state: GameState, dt: number) => {
   if (hero.buff) {
     hero.buff.timeLeft -= dt;
     if (hero.buff.timeLeft <= 0) hero.buff = null;
+  }
+  if (hero.guard) {
+    hero.guard.timeLeft -= dt;
+    if (hero.guard.timeLeft <= 0) hero.guard = null;
+  }
+  if (hero.haste) {
+    hero.haste.timeLeft -= dt;
+    if (hero.haste.timeLeft <= 0) hero.haste = null;
   }
 
   // fighting pauses while a room choice is waiting
@@ -524,7 +623,8 @@ export const tick = (state: GameState, dt: number) => {
   state.monsterSwing -= dt;
   if (state.monsterSwing <= 0) {
     state.monsterSwing += 1 / state.monster.attackSpeed;
-    const dmg = state.devGod ? 0 : Math.max(1, Math.round(mitigate(state.monster.attack, stats.defense)));
+    const guard = hero.guard ? 1 - hero.guard.cut : 1;
+    const dmg = state.devGod ? 0 : Math.max(1, Math.round(mitigate(state.monster.attack, stats.defense) * guard));
     hero.hp = Math.max(0, hero.hp - dmg);
     pushEvent(state, 'hero', dmg, 'hurt');
     if (state.monster.elite === 'vampiric') {
@@ -549,7 +649,7 @@ const autoSellable = (state: GameState, item: Item) =>
  * filtered item already in the bag; otherwise the bag goes over its cap.
  * Returns what was sold to make room, if anything.
  */
-export const addToBag = (state: GameState, item: Item): { item: Item; gold: number } | null => {
+export const addToBag = (state: GameState, item: Item): { item: Item; gold: number; salvaged?: string } | null => {
   if (state.inventory.length < bagCap(state)) {
     state.inventory.unshift(item);
     return null;
@@ -568,6 +668,11 @@ export const addToBag = (state: GameState, item: Item): { item: Item; gold: numb
   if (victim !== item) state.inventory.unshift(item); // kept, even past the cap
   if (!victim) return null;
   if (victim !== item) state.inventory = state.inventory.filter((it) => it !== victim);
+  if (state.autoSalvage) {
+    const got = SALVAGE_YIELD[victim.rarity];
+    state.materials[got.kind] += got.amount;
+    return { item: victim, gold: 0, salvaged: `${got.amount} ${got.kind}` };
+  }
   const gold = sellValue(victim.rarity, victim.itemLevel);
   state.hero.gold += gold;
   return { item: victim, gold };
@@ -575,6 +680,47 @@ export const addToBag = (state: GameState, item: Item): { item: Item; gold: numb
 
 export const setAutoSell = (state: GameState, rarity: AutoSellRarity | null) => {
   state.autoSell = rarity;
+};
+
+export const setAutoSalvage = (state: GameState, on: boolean) => {
+  state.autoSalvage = on;
+};
+
+// ---------- salvage ----------
+
+/** What breaking down an item yields: iron from Common and Rare, arcane dust from Epic and up. */
+export const SALVAGE_YIELD: Record<Rarity, { kind: keyof Materials; amount: number }> = {
+  common: { kind: 'iron', amount: 1 },
+  rare: { kind: 'iron', amount: 3 },
+  epic: { kind: 'dust', amount: 2 },
+  legendary: { kind: 'dust', amount: 6 },
+  mythic: { kind: 'dust', amount: 20 },
+};
+
+/** Break a bag item into materials. */
+export const salvage = (state: GameState, itemId: string) => {
+  const idx = state.inventory.findIndex((i) => i.id === itemId);
+  if (idx < 0) return;
+  const item = state.inventory[idx];
+  const got = SALVAGE_YIELD[item.rarity];
+  state.materials[got.kind] += got.amount;
+  state.inventory.splice(idx, 1);
+  log(state, 'loot', `Salvaged ${item.name}: +${got.amount} ${got.kind}.`, item.rarity);
+};
+
+/** Salvage every bag item at or below the given rarity. Returns what it yielded. */
+export const salvageUpTo = (state: GameState, maxRarity: Rarity): Materials => {
+  const limit = RARITIES.indexOf(maxRarity);
+  const got: Materials = { iron: 0, dust: 0 };
+  state.inventory = state.inventory.filter((item) => {
+    if (RARITIES.indexOf(item.rarity) > limit) return true;
+    const y = SALVAGE_YIELD[item.rarity];
+    got[y.kind] += y.amount;
+    return false;
+  });
+  state.materials.iron += got.iron;
+  state.materials.dust += got.dust;
+  return got;
 };
 
 export const equip = (state: GameState, itemId: string) => {
@@ -612,20 +758,32 @@ export const sellUpTo = (state: GameState, maxRarity: Rarity) => {
   return gold;
 };
 
-export const canRankUp = (hero: Hero, id: SkillId) =>
-  hero.skillPoints > 0 &&
-  hero.level >= SKILLS[id].unlockLevel &&
-  hero.skills[id].rank < MAX_SKILL_RANK;
+/** Why a skill can't be learned or used yet, or null when it can. */
+export const skillLocked = (state: GameState, id: SkillId): string | null => {
+  const def = SKILLS[id];
+  if (state.hero.level < def.unlockLevel) return `Unlocks at level ${def.unlockLevel}`;
+  if (def.cls && (classPoints(state)[def.cls] ?? 0) < CLASS_SKILL_POINTS) {
+    const name = CLASSES.find((c) => c.id === def.cls)?.name ?? def.cls;
+    return `Needs ${CLASS_SKILL_POINTS} ${name} points in the passive tree`;
+  }
+  return null;
+};
+
+export const canRankUp = (state: GameState, id: SkillId) =>
+  state.hero.skillPoints > 0 && !skillLocked(state, id) && (state.hero.skills[id]?.rank ?? 0) < MAX_SKILL_RANK;
+
+/** First open, empty slot, or -1. */
+const emptySlot = (hero: Hero) => hero.skillSlots.findIndex((s, i) => s === null && slotOpen(hero.level, i));
 
 export const rankUpSkill = (state: GameState, id: SkillId) => {
   const hero = state.hero;
-  if (!canRankUp(hero, id)) return;
+  if (!canRankUp(state, id)) return;
   const wasNew = hero.skills[id].rank === 0;
   hero.skills[id].rank++;
   hero.skillPoints--;
   // drop newly learned skills into an empty slot automatically
   if (wasNew && !hero.skillSlots.includes(id)) {
-    const empty = hero.skillSlots.indexOf(null);
+    const empty = emptySlot(hero);
     if (empty >= 0) hero.skillSlots[empty] = id;
   }
 };
@@ -638,7 +796,7 @@ export const toggleSkillSlot = (state: GameState, id: SkillId) => {
     return;
   }
   if (state.hero.skills[id].rank <= 0) return;
-  const empty = slots.indexOf(null);
+  const empty = emptySlot(state.hero);
   if (empty >= 0) slots[empty] = id;
 };
 
@@ -805,12 +963,20 @@ const normalizeSave = (s: GameState) => {
   if (s.run === undefined) s.run = newRun(s.tier, s.floor);
   if (s.run) s.run.deepestFloor = Math.max(s.run.deepestFloor, s.floor);
   s.lastRun ??= null;
+  // skills added later (class skills) and the 4th slot: pad, never reject
+  for (const id of SKILL_ORDER) s.hero.skills[id] ??= { rank: 0, cooldownLeft: 0 };
+  s.hero.skillSlots = s.hero.skillSlots.slice(0, SKILL_SLOTS);
+  while (s.hero.skillSlots.length < SKILL_SLOTS) s.hero.skillSlots.push(null);
+  s.hero.guard ??= null;
+  s.hero.haste ??= null;
   s.pendingRooms ??= null;
   s.currentRoom ??= null;
   s.roomTimer ??= 0;
   s.fragments ??= 0;
   s.bagUpgrades ??= 0;
   if (!['common', 'rare', 'epic'].includes(s.autoSell as string)) s.autoSell = null; // never Legendary+
+  s.autoSalvage ??= false;
+  s.materials ??= { iron: 0, dust: 0 };
   s.shop ??= { offers: [], restockAt: 0 };
   s.torches ??= TORCH_MAX;
   s.torchTime ??= Date.now();
@@ -837,7 +1003,7 @@ export const loadGame = (): GameState => {
     const raw = localStorage.getItem(SAVE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as GameState;
-      if (parsed?.hero?.skillSlots?.length === SKILL_SLOTS) {
+      if (Array.isArray(parsed?.hero?.skillSlots)) {
         normalizeSave(parsed);
         return parsed;
       }

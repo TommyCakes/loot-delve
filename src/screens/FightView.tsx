@@ -5,7 +5,7 @@ import { ELITES } from '../game/monsters';
 import { getHero } from '../game/heroes';
 import { PET_ATTACK_INTERVAL, getPet } from '../game/pets';
 import { ROOMS } from '../game/rooms';
-import { SKILLS } from '../game/skills';
+import { SKILLS, slotOpen } from '../game/skills';
 import { FLOORS_PER_TIER, TIERS, tierDef } from '../game/tiers';
 import type { CombatEvent, GameState } from '../game/types';
 import { Bar } from '../ui/Bar';
@@ -327,8 +327,13 @@ const Battle = ({ state, act }: Props) => {
         )}
       </p>
 
-      <section className="skill-row" aria-label="Equipped skills">
+      <section
+        className="skill-row"
+        aria-label="Equipped skills"
+        style={{ gridTemplateColumns: `repeat(${hero.skillSlots.filter((_, i) => slotOpen(hero.level, i)).length}, 1fr)` }}
+      >
         {hero.skillSlots.map((id, i) => {
+          if (!slotOpen(hero.level, i)) return null;
           if (!id)
             return (
               <div key={i} className="skill-chip empty">
@@ -350,7 +355,17 @@ const Battle = ({ state, act }: Props) => {
           );
         })}
       </section>
-      {hero.buff && <p className="buff t-caption">Battle Cry active · {hero.buff.timeLeft.toFixed(1)}s</p>}
+      {(hero.buff || hero.guard || hero.haste) && (
+        <p className="buff t-caption">
+          {[
+            hero.buff && `Battle Cry ${hero.buff.timeLeft.toFixed(1)}s`,
+            hero.guard && `Shield Wall ${hero.guard.timeLeft.toFixed(1)}s`,
+            hero.haste && `Blood Frenzy ${hero.haste.timeLeft.toFixed(1)}s`,
+          ]
+            .filter(Boolean)
+            .join(' · ')}
+        </p>
+      )}
 
       <button
         type="button"

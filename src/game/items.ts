@@ -34,7 +34,7 @@ const SUFFIXES: Partial<Record<Rarity, string[]>> = {
   mythic: ['of the Abyss', 'of Endless Night', 'of the First Delver'],
 };
 
-const AFFIX_POOL: StatKey[] = [
+export const AFFIX_POOL: StatKey[] = [
   'maxHp',
   'attack',
   'defense',
@@ -45,7 +45,7 @@ const AFFIX_POOL: StatKey[] = [
 ];
 
 /** Roll a single stat value for an affix, scaled by item level and rarity. */
-const rollAffixValue = (stat: StatKey, ilvl: number, mult: number): number => {
+export const rollAffixValue = (stat: StatKey, ilvl: number, mult: number): number => {
   const r = rand(0.7, 1.15) * mult;
   switch (stat) {
     case 'maxHp':
@@ -67,7 +67,7 @@ const rollAffixValue = (stat: StatKey, ilvl: number, mult: number): number => {
 
 const round3 = (n: number) => Math.round(n * 1000) / 1000;
 
-const baseStatsFor = (slot: Slot, ilvl: number, mult: number): Affix[] => {
+export const baseStatsFor = (slot: Slot, ilvl: number, mult: number): Affix[] => {
   const r = rand(0.9, 1.1) * mult;
   switch (slot) {
     case 'weapon':
@@ -142,6 +142,33 @@ export const formatStat = (stat: StatKey, value: number, signed = true): string 
   return `${sign}${Math.round(value)}`;
 };
 
+/** Each blacksmith upgrade level adds this share to an item's base stats. */
+export const UPGRADE_STEP = 0.08;
+
+const roundStat = (stat: StatKey, v: number) => (PERCENT_STATS.includes(stat) || stat === 'attackSpeed' ? round3(v) : Math.round(v));
+
+/** An item's base stats after its blacksmith upgrades. */
+export const upgradedBase = (item: Item): Affix[] => {
+  const mult = 1 + UPGRADE_STEP * (item.upgrade ?? 0);
+  return item.base.map((a) => ({ stat: a.stat, value: roundStat(a.stat, a.value * mult) }));
+};
+
+/** Every stat line the item gives the hero: upgraded base, then affixes. */
+export const itemStats = (item: Item): Affix[] => [...upgradedBase(item), ...item.affixes];
+
+/** "+3 Keen Sword" once upgraded. */
+export const itemLabel = (item: Item) => (item.upgrade ? `+${item.upgrade} ${item.name}` : item.name);
+
+// rough worth of an enchantment line in item-score points per 1.0 of value
+const ENCHANT_SCORE: Record<string, number> = {
+  skillDamage: 120,
+  cooldownReduction: 200,
+  petDamage: 60,
+  healPower: 60,
+  goldFind: 20,
+  luck: 30,
+};
+
 /** Rough single number for comparing items. */
 export const itemScore = (item: Item): number => {
   const weights: Record<StatKey, number> = {
@@ -154,6 +181,7 @@ export const itemScore = (item: Item): number => {
     lifeSteal: 200,
   };
   return Math.round(
-    [...item.base, ...item.affixes].reduce((s, a) => s + a.value * weights[a.stat], 0),
+    itemStats(item).reduce((s, a) => s + a.value * weights[a.stat], 0) +
+      (item.enchant ? item.enchant.value * (ENCHANT_SCORE[item.enchant.effect] ?? 0) : 0),
   );
 };

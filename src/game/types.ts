@@ -33,9 +33,32 @@ export interface Item {
   base: Affix[];
   affixes: Affix[];
   sprite?: string;
+  upgrade?: number; // blacksmith level, 0-10: each level adds to the base stats
+  enchant?: Enchant; // enchanter's extra line (Epic and up)
 }
 
-export type SkillId = 'powerStrike' | 'secondWind' | 'fireball' | 'battleCry';
+/** Hero effect keys an enchantment can carry (see forge.ts). */
+export type EnchantKey = 'goldFind' | 'skillDamage' | 'cooldownReduction' | 'petDamage' | 'healPower' | 'luck';
+
+export interface Enchant {
+  effect: EnchantKey;
+  value: number;
+}
+
+export type SkillId =
+  | 'powerStrike'
+  | 'secondWind'
+  | 'fireball'
+  | 'battleCry'
+  // class skills (need points in that passive-tree class)
+  | 'shieldWall'
+  | 'bloodFrenzy'
+  | 'ambush'
+  | 'volley'
+  | 'frostNova'
+  | 'drainLife'
+  | 'boneSpear'
+  | 'holyLight';
 
 export interface SkillState {
   rank: number; // 0 = not learned
@@ -105,6 +128,8 @@ export interface Hero {
   skills: Record<SkillId, SkillState>;
   skillSlots: (SkillId | null)[]; // skills auto-cast in battle
   buff: Buff | null;
+  guard?: { cut: number; timeLeft: number } | null; // Shield Wall: share of damage taken removed
+  haste?: { speed: number; timeLeft: number } | null; // Blood Frenzy: attack speed bonus
   activeHeroId: string;
 }
 
@@ -150,6 +175,11 @@ export interface ShopState {
   restockAt: number; // epoch ms of the next free restock
 }
 
+export interface Materials {
+  iron: number;
+  dust: number;
+}
+
 /** Rarities the full-bag filter may sell. Legendary and Mythic are never auto-sold. */
 export type AutoSellRarity = 'common' | 'rare' | 'epic';
 
@@ -157,6 +187,8 @@ export interface GameState {
   version: number;
   bagUpgrades: number; // bag expansions bought (+BAG_STEP slots each)
   autoSell: AutoSellRarity | null; // when the bag is full, sell drops up to this rarity (null: never)
+  autoSalvage: boolean; // the full-bag filter salvages instead of selling
+  materials: Materials; // from salvage: iron for the blacksmith, dust for the enchanter
   shop: ShopState;
   fragments: number; // summon fragments from mini-games
   torches: number; // mini-game plays available

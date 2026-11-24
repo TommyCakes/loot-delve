@@ -103,7 +103,9 @@ button.gear-slot:active .sprite {
 }
 .bag-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--s-sm);
+  max-width: 100%;
 }
 /* full-bag sell filter and bag filters sit under the bag heading (choice pills live in ui.css) */
 .sell-filter {
@@ -202,4 +204,89 @@ button.shop-info:active {
   color: var(--text);
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+
+/* ---------- blacksmith and enchanter ---------- */
+
+.forge-links {
+  display: flex;
+  gap: var(--s-sm);
+  margin-top: var(--s-sm);
+}
+.forge-links .btn {
+  flex: 1;
+}
+.forge-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-sm);
+  padding-bottom: var(--s-md);
+  border-bottom: 1px solid var(--line);
+}
+.forge-block:last-of-type {
+  border-bottom: 0;
+}
+.forge-block small {
+  font: 600 14px var(--font-num);
+}
+.forge-affixes {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--line);
+}
+.forge-affixes li {
+  display: flex;
+  align-items: center;
+  gap: var(--s-sm);
+  padding: 8px 2px;
+  border-bottom: 1px solid var(--line);
+}
+.forge-affixes .grow {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s-sm);
+  min-width: 0;
+}
+.forge-affix-stat {
+  color: var(--muted);
+}
+.forge-affix-val {
+  font: 600 15px var(--font-num);
+}
+.forge-enchant-line {
+  font-family: var(--font-display);
+  font-size: 18px;
+}
+.forge-result {
+  min-height: 1.4em;
+  text-align: center;
+}
+.stat-list .enchant > span:last-child {
+  color: var(--text);
+}
+.forge-cost {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+  vertical-align: -2px;
+}
+.materials {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: calc(var(--s-xs) * -1) 0 0;
+}
+.materials > span:not(.t-muted) {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font: 600 14px var(--font-num);
+}
+.forge-purse {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
 }
