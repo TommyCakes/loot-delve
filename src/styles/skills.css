@@ -59,6 +59,14 @@
 .tree-scroll svg {
   display: block;
 }
+/* zoomed in: a mouse grabs and drags the wheel around */
+.tree-scroll:not(.fit) {
+  cursor: grab;
+}
+.tree-scroll.dragging {
+  cursor: grabbing;
+  user-select: none;
+}
 .tree-hint {
   text-align: center;
 }

@@ -66,10 +66,11 @@ const PATHS: Record<IconName, ReactElement> = {
   ),
   sword: (
     <>
-      <path d="M14.5 4.5 20 4l-.5 5.5-9 9" />
-      <path d="m6 14 4 4" />
-      <path d="m4.5 15.5 4 4" />
-      <path d="m3.5 20.5 2-2" />
+      {/* blade from a squared tip down to the guard, crossguard, grip, pommel */}
+      <path d="M20 4v3l-9.5 9.5-3-3L17 4h3Z" />
+      <path d="m6 12 6 6" />
+      <path d="m8 16-3 3" />
+      <circle cx="4.2" cy="19.8" r="1.1" />
     </>
   ),
   shield: <path d="M12 3.5 5 6v5.5c0 4.2 2.9 7.6 7 9 4.1-1.4 7-4.8 7-9V6l-7-2.5Z" />,

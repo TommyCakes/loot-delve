@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
+import { useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent } from 'react';
 import { allocateNode, respecTree } from '../game/engine';
 import { describeEffects } from '../game/heroes';
 import {
@@ -69,6 +69,43 @@ export const TreeView = ({ state, act }: Props) => {
     el.scrollTop = at.y + HALF - el.clientHeight / 2;
   }, [fit]);
 
+  // Drag to pan with a mouse or pen (fingers already scroll natively). A drag that
+  // moved more than a few pixels swallows the click, so it never picks a node.
+  const drag = useRef<{ x: number; y: number; left: number; top: number; moved: boolean } | null>(null);
+  const swallowClick = useRef(false);
+  const [dragging, setDragging] = useState(false);
+  const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
+    const el = scrollRef.current;
+    if (fit || !el || e.pointerType === 'touch' || e.button !== 0) return;
+    drag.current = { x: e.clientX, y: e.clientY, left: el.scrollLeft, top: el.scrollTop, moved: false };
+  };
+  const onPointerMove = (e: PointerEvent<HTMLDivElement>) => {
+    const d = drag.current;
+    const el = scrollRef.current;
+    if (!d || !el) return;
+    const dx = e.clientX - d.x;
+    const dy = e.clientY - d.y;
+    if (!d.moved && Math.abs(dx) + Math.abs(dy) > 4) {
+      d.moved = true;
+      setDragging(true);
+    }
+    if (d.moved) {
+      el.scrollLeft = d.left - dx;
+      el.scrollTop = d.top - dy;
+    }
+  };
+  const endDrag = () => {
+    if (drag.current?.moved) swallowClick.current = true;
+    drag.current = null;
+    setDragging(false);
+  };
+  const onClickCapture = (e: MouseEvent<HTMLDivElement>) => {
+    if (!swallowClick.current) return;
+    swallowClick.current = false;
+    e.stopPropagation();
+    e.preventDefault();
+  };
+
   const zoomTo = (e: MouseEvent<SVGSVGElement>) => {
     if (!fit) return;
     const svg = e.currentTarget;
@@ -106,7 +143,16 @@ export const TreeView = ({ state, act }: Props) => {
       </div>
 
       <div className="tree-frame">
-        <div className={`tree-scroll ${fit ? 'fit' : ''}`} ref={scrollRef}>
+        <div
+          className={`tree-scroll ${fit ? 'fit' : ''} ${dragging ? 'dragging' : ''}`}
+          ref={scrollRef}
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={endDrag}
+          onPointerLeave={endDrag}
+          onPointerCancel={endDrag}
+          onClickCapture={onClickCapture}
+        >
           <svg
             {...(fit ? {} : { width: CANVAS, height: CANVAS })}
             viewBox={`${-HALF} ${-HALF} ${CANVAS} ${CANVAS}`}
