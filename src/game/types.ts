@@ -52,6 +52,32 @@ export interface Monster {
   defense: number;
   attackSpeed: number;
   sprite?: string;
+  elite?: EliteId; // elites carry one modifier (see monsters.ts)
+}
+
+export type EliteId = 'armoured' | 'frenzied' | 'vampiric' | 'giant' | 'brutal';
+
+/** What a run (one descent, from camp until death or return) has done so far. */
+export interface RunStats {
+  tier: number;
+  startFloor: number;
+  deepestFloor: number; // deepest floor reached this run; floor jumps stop here
+  floorsCleared: number;
+  kills: number;
+  elites: number;
+  bosses: number;
+  gold: number;
+  xp: number;
+  levels: number;
+  loot: Partial<Record<Rarity, number>>;
+  bestDrop: { name: string; rarity: Rarity; score: number } | null;
+  startedAt: number; // epoch ms
+}
+
+export interface RunSummary extends RunStats {
+  endFloor: number;
+  endedAt: number; // epoch ms
+  killedBy: { name: string; level: number; isBoss: boolean; elite?: EliteId } | null; // null: returned to camp
 }
 
 export type LogKind = 'hit' | 'crit' | 'skill' | 'heal' | 'loot' | 'level' | 'death' | 'info' | 'pet' | 'gem';
@@ -148,6 +174,8 @@ export interface GameState {
   tiersUnlocked: number;
   killsOnFloor: number;
   autoAdvance: boolean;
+  run: RunStats | null; // null: at camp, no fighting
+  lastRun: RunSummary | null; // shown at camp
   monster: Monster;
   inventory: Item[];
   roster: Record<string, OwnedHero>;

@@ -1,4 +1,4 @@
-// Difficulty tiers. A run is FLOORS_PER_TIER floors; beating the last floor's boss
+// Difficulty tiers. A tier is FLOORS_PER_TIER floors; beating the last floor's boss
 // unlocks the next tier, which replays the floors at greater depth: Mortal floor 1
 // fights like floor 31, so monsters, gold and item levels keep climbing, and each
 // tier adds rarity luck on top.
@@ -20,7 +20,20 @@ export const TIERS: TierDef[] = [
   { id: 'mortal', name: 'Mortal', blurb: 'No blessings now. The depths fight back.', luck: 0.25 },
   { id: 'fallen', name: 'Fallen', blurb: 'Grace is gone; the monsters remember you.', luck: 0.5 },
   { id: 'demonic', name: 'Demonic', blurb: 'The pit itself wants you dead. The loot is worth it.', luck: 0.8 },
+  { id: 'voidborn', name: 'Voidborn', blurb: 'Below the pit, things that were never alive.', luck: 1.2 },
+  { id: 'oblivion', name: 'Oblivion', blurb: 'The bottom of everything. Few delvers come back.', luck: 1.7 },
 ];
+
+/** A run that ends returns to camp; the next one starts at floor 1 or a checkpoint every this many floors. */
+export const CHECKPOINT_EVERY = 15;
+
+/** Floors a new run on this tier may start from: floor 1, plus 16, 31... once reached. */
+export const checkpointsFor = (state: GameState, tier: number): number[] => {
+  const best = Math.min(state.tierBest[tier] ?? 1, FLOORS_PER_TIER);
+  const out: number[] = [];
+  for (let f = 1; f <= best; f += CHECKPOINT_EVERY) out.push(f);
+  return out;
+};
 
 export const tierDef = (state: GameState) => TIERS[Math.min(state.tier, TIERS.length - 1)];
 

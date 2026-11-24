@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { KILLS_PER_FLOOR, xpToLevel } from '../game/balance';
-import { heroStats, setAutoAdvance, setFloor, setTier } from '../game/engine';
+import { floorLimit, heroStats, returnToCamp, setAutoAdvance, setFloor } from '../game/engine';
+import { ELITES } from '../game/monsters';
 import { getHero } from '../game/heroes';
 import { PET_ATTACK_INTERVAL, getPet } from '../game/pets';
 import { ROOMS } from '../game/rooms';
@@ -12,6 +13,7 @@ import { Icon } from '../ui/Icon';
 import { Button, Stars } from '../ui/primitives';
 import { Sheet } from '../ui/Sheet';
 import { Sprite } from '../ui/Sprite';
+import { CampView } from './CampView';
 import { RoomChoice } from './RoomChoice';
 import { DepthTrack, THEME_BANDS } from './DepthTrack';
 import { ScryingRing } from './ScryingRing';
@@ -56,7 +58,10 @@ const Floaters = ({ events, target }: { events: Floater[]; target: CombatEvent['
   </div>
 );
 
-export const FightView = ({ state, act }: Props) => {
+/** The Fight tab: the battle during a run, camp between runs. */
+export const FightView = (props: Props) => (props.state.run ? <Battle {...props} /> : <CampView {...props} />);
+
+const Battle = ({ state, act }: Props) => {
   const { hero, monster } = state;
   const stats = heroStats(state);
   const heroDef = getHero(hero.activeHeroId);
@@ -113,7 +118,7 @@ export const FightView = ({ state, act }: Props) => {
     ? 'Choosing a room'
     : monster.isBoss
       ? 'Boss fight'
-      : `Fight ${state.killsOnFloor + 1} of ${KILLS_PER_FLOOR}`;
+      : `Fight ${state.killsOnFloor + 1} of ${KILLS_PER_FLOOR}${monster.elite ? ' · Elite' : ''}`;
 
   return (
     <div className="view fight">
@@ -169,7 +174,7 @@ export const FightView = ({ state, act }: Props) => {
             type="button"
             className="step-btn"
             aria-label="Next floor"
-            disabled={state.floor >= state.maxFloor}
+            disabled={state.floor >= floorLimit(state)}
             onClick={() => act((s) => setFloor(s, s.floor + 1))}
           >
             <Icon name="chevron-right" />
@@ -180,7 +185,7 @@ export const FightView = ({ state, act }: Props) => {
       {tierOpen && (
         <Sheet
           title={`${tierDef(state).name} · Floor ${state.floor}`}
-          subtitle={`Each tier is ${FLOORS_PER_TIER} floors. Beat floor ${FLOORS_PER_TIER}'s boss to open the next; deeper tiers drop better loot.`}
+          subtitle={`Each tier is ${FLOORS_PER_TIER} floors. Beat floor ${FLOORS_PER_TIER}'s boss to open the next; deeper tiers drop better loot. This run can step back to any floor it has reached, up to ${floorLimit(state)}.`}
           onClose={() => setTierOpen(false)}
         >
           <ol className="band-list" aria-label={`${tierDef(state).name} floors`}>
@@ -217,24 +222,20 @@ export const FightView = ({ state, act }: Props) => {
                         : `Locked. Beat floor ${FLOORS_PER_TIER} on ${TIERS[i - 1].name}.`}
                     </p>
                   </div>
-                  {here ? (
-                    <span className="t-caption tier-here">You are here</span>
-                  ) : (
-                    <Button
-                      size="sm"
-                      disabled={!open}
-                      onClick={() => {
-                        act((s) => setTier(s, i));
-                        setTierOpen(false);
-                      }}
-                    >
-                      Enter
-                    </Button>
-                  )}
+                  {here && <span className="t-caption tier-here">You are here</span>}
                 </li>
               );
             })}
           </ul>
+          <p className="t-caption t-muted">Change tier at camp. Leaving now ends the run, but nothing you carry is lost.</p>
+          <Button
+            onClick={() => {
+              act(returnToCamp);
+              setTierOpen(false);
+            }}
+          >
+            Return to camp
+          </Button>
         </Sheet>
       )}
 
@@ -263,6 +264,7 @@ export const FightView = ({ state, act }: Props) => {
         >
           <Sprite src={monster.sprite} label={monster.name} size={64} />
           <h2 className="ring-name">{monster.name}</h2>
+          {monster.elite && <p className="ring-elite">Elite · {ELITES[monster.elite].desc}</p>}
           <p className="ring-hp-text">
             {Math.ceil(monster.hp).toLocaleString()}
             <span> / {Math.ceil(monster.maxHp).toLocaleString()}</span>

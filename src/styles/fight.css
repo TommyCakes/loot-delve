@@ -878,3 +878,68 @@
 .view.fight {
   gap: 8px;
 }
+
+/* ---------- elites ---------- */
+
+.ring-elite {
+  margin-top: -2px;
+  color: var(--warn);
+  font-size: 12px;
+  letter-spacing: 0.02em;
+}
+
+/* ---------- camp (between runs) ---------- */
+
+.camp {
+  gap: var(--s-md);
+}
+.camp-title {
+  font-family: var(--font-display);
+  font-size: 26px;
+  letter-spacing: 0.04em;
+  text-align: center;
+}
+.camp-report,
+.camp-next {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--s-sm);
+}
+.camp-report-head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.camp-report-head > .t-caption:first-child {
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+.camp-report-title {
+  font-family: var(--font-display);
+  font-size: 21px;
+}
+.camp-report small {
+  font: 400 13px var(--font-ui);
+}
+.camp-loot {
+  display: inline-flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.camp-loot > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.camp-best {
+  font: 600 15px var(--font-ui) !important;
+}
+.camp-next .choice-group small {
+  margin-left: 4px;
+  font: 400 12px var(--font-ui);
+}
+.camp-go {
+  width: 100%;
+  min-height: var(--touch);
+}

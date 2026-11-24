@@ -32,6 +32,12 @@ export const devFullHeal = (s: GameState) => {
   s.hero.hp = heroStats(s).maxHp;
   note(s, 'full heal');
 };
+/** The current monster's next blow kills the hero, ending the run as a real death would. */
+export const devDie = (s: GameState) => {
+  s.devGod = false;
+  s.monster.attack = Number.MAX_SAFE_INTEGER;
+  note(s, 'the next blow is fatal');
+};
 export const devToggleGod = (s: GameState) => {
   s.devGod = !s.devGod;
   note(s, `god mode ${s.devGod ? 'on' : 'off'}`);

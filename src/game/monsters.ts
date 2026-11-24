@@ -1,6 +1,6 @@
 import { BOSS, monsterScale } from './balance';
 import { pick } from './rng';
-import type { Monster } from './types';
+import type { EliteId, Monster } from './types';
 
 interface MonsterType {
   name: string;
@@ -64,3 +64,45 @@ export const spawnMonster = (floor: number, isBoss: boolean, depth = floor): Mon
     sprite: type.sprite,
   };
 };
+
+// ---------- elites ----------
+// Elites are ordinary monsters with one modifier, a tougher hide and a better purse.
+// They turn up more often the deeper you go.
+
+export interface EliteDef {
+  id: EliteId;
+  name: string; // prefixed to the monster's name
+  desc: string;
+}
+
+export const ELITES: Record<EliteId, EliteDef> = {
+  armoured: { id: 'armoured', name: 'Armoured', desc: 'Triple defense.' },
+  frenzied: { id: 'frenzied', name: 'Frenzied', desc: 'Attacks 70% faster.' },
+  vampiric: { id: 'vampiric', name: 'Vampiric', desc: 'Heals for 25% of the damage it deals.' },
+  giant: { id: 'giant', name: 'Giant', desc: 'Two and a half times the health.' },
+  brutal: { id: 'brutal', name: 'Brutal', desc: 'Hits 70% harder.' },
+};
+
+export const ELITE = {
+  hp: 1.6, // on top of the modifier
+  reward: 3, // xp and gold
+  luck: 0.6, // added loot luck; elites always drop
+  vampiric: 0.25,
+};
+
+/** Chance that a non-boss fight at this depth is an elite. */
+export const eliteChance = (depth: number) => Math.min(0.3, 0.04 + depth * 0.002);
+
+/** Turn a freshly spawned monster into an elite. */
+export const makeElite = (m: Monster, id: EliteId): Monster => {
+  let hp = m.maxHp * ELITE.hp;
+  if (id === 'giant') hp *= 2.5;
+  const out: Monster = { ...m, elite: id, name: `${ELITES[id].name} ${m.name}` };
+  out.maxHp = out.hp = Math.round(hp);
+  if (id === 'armoured') out.defense = Math.round(m.defense * 3 + 20);
+  if (id === 'frenzied') out.attackSpeed = m.attackSpeed * 1.7;
+  if (id === 'brutal') out.attack = Math.round(m.attack * 1.7);
+  return out;
+};
+
+export const ELITE_IDS = Object.keys(ELITES) as EliteId[];

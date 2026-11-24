@@ -15,6 +15,7 @@ export const bagUpgradeCost = (owned: number) => Math.round(1500 * Math.pow(2, o
 export const SKILL_SLOTS = 3;
 export const MAX_SKILL_RANK = 10;
 export const RESPAWN_DELAY = 0.6;
+export const REGEN_BETWEEN_FIGHTS = 0.06; // share of max HP healed after each kill
 
 export const HERO_BASE: Stats = {
   maxHp: 100,
@@ -31,8 +32,8 @@ export const PER_LEVEL = { maxHp: 12, attack: 2, defense: 1 };
 export const xpToLevel = (level: number) => Math.floor(20 * Math.pow(1.22, level - 1));
 
 export const monsterScale = (floor: number) => ({
-  hp: 30 + 8 * floor ** 1.8 * Math.pow(1.04, floor),
-  attack: 6 + 1.2 * floor ** 1.3 * Math.pow(1.045, floor),
+  hp: 40 + 12 * floor ** 1.8 * Math.pow(1.04, floor),
+  attack: 8 + 1.7 * floor ** 1.3 * Math.pow(1.045, floor),
   defense: 2 + floor * 2,
   xp: 6 * Math.pow(1.13, floor - 1),
   gold: 3 * Math.pow(1.15, floor - 1),

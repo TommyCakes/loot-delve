@@ -12,6 +12,7 @@ import {
   devSetMaxFloor,
   devUnlockTiers,
   devSetSpeed,
+  devDie,
   devToggleGod,
   devUnlockHeroes,
   devUnlockPets,
@@ -49,6 +50,7 @@ export const DevConsole = ({ state, act, onClose }: Props) => {
 
         <span className="dev-label">Hero</span>
         {btn('Full heal', devFullHeal)}
+        {btn('Die (end the run)', devDie)}
         {btn(state.devGod ? 'God mode: on' : 'God mode: off', devToggleGod, state.devGod ? 'dev-on' : '')}
         {btn('+1 level', (s) => devAddLevels(s, 1))}
         {btn('+10 levels', (s) => devAddLevels(s, 10))}

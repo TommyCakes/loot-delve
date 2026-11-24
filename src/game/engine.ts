@@ -2,7 +2,17 @@
 // UI re-renders after each call. Keep it this way so balancing can be tested
 // without a browser.
 
-import { FLOORS_PER_TIER, canEnterTier, deepest, depth, reachFloor, tierDef, unlockNextTier } from './tiers';
+import {
+  FLOORS_PER_TIER,
+  TIERS,
+  canEnterTier,
+  checkpointsFor,
+  deepest,
+  depth,
+  reachFloor,
+  tierDef,
+  unlockNextTier,
+} from './tiers';
 import {
   BOSS,
   DROP_CHANCE,
@@ -16,6 +26,7 @@ import {
   MAX_SKILL_RANK,
   PER_LEVEL,
   RARITIES,
+  REGEN_BETWEEN_FIGHTS,
   RESPAWN_DELAY,
   SELL_VALUE,
   SKILL_SLOTS,
@@ -24,9 +35,9 @@ import {
   xpToLevel,
 } from './balance';
 import { STARTER_HERO, getHero, mergeEffects, scaledEffects, type HeroEffects } from './heroes';
-import { generateItem } from './items';
+import { generateItem, itemScore } from './items';
 import { TORCH_MAX, boostEffects } from './minigames';
-import { spawnMonster } from './monsters';
+import { ELITE, ELITE_IDS, eliteChance, makeElite, spawnMonster } from './monsters';
 import {
   BOSS_EGG_CHANCE,
   DUPE_LEVELS,
@@ -62,7 +73,18 @@ import {
   powerStrikeMult,
   secondWindHeal,
 } from './skills';
-import type { AutoSellRarity, CombatEvent, GameState, Hero, Item, LogKind, Rarity, SkillId, Stats } from './types';
+import type {
+  AutoSellRarity,
+  CombatEvent,
+  GameState,
+  Hero,
+  Item,
+  LogKind,
+  Rarity,
+  RunStats,
+  SkillId,
+  Stats,
+} from './types';
 
 const SAVE_KEY = 'loot-delve-save';
 const SAVE_VERSION = 6;
@@ -70,6 +92,22 @@ const LOG_LIMIT = 60;
 const EVENT_LIMIT = 40;
 
 // ---------- setup ----------
+
+const newRun = (tier: number, floor: number): RunStats => ({
+  tier,
+  startFloor: floor,
+  deepestFloor: floor,
+  floorsCleared: 0,
+  kills: 0,
+  elites: 0,
+  bosses: 0,
+  gold: 0,
+  xp: 0,
+  levels: 0,
+  loot: {},
+  bestDrop: null,
+  startedAt: Date.now(),
+});
 
 export const newGame = (): GameState => {
   const hero: Hero = {
@@ -110,6 +148,8 @@ export const newGame = (): GameState => {
     tiersUnlocked: 1,
     killsOnFloor: 0,
     autoAdvance: true,
+    run: newRun(0, 1),
+    lastRun: null,
     monster: spawnMonster(1, false),
     inventory: [],
     roster: { [STARTER_HERO]: { stars: 1 } },
@@ -207,7 +247,10 @@ export const log = (state: GameState, kind: LogKind, text: string, rarity?: Rari
 const isBossFight = (state: GameState) => state.killsOnFloor >= KILLS_PER_FLOOR - 1;
 
 const nextFight = (state: GameState) => {
-  const m = spawnMonster(state.floor, isBossFight(state), depth(state));
+  let m = spawnMonster(state.floor, isBossFight(state), depth(state));
+  if (!m.isBoss && Math.random() < eliteChance(depth(state))) {
+    m = makeElite(m, ELITE_IDS[Math.floor(Math.random() * ELITE_IDS.length)]);
+  }
   const mods = roomMods(state);
   m.maxHp = m.hp = Math.round(m.maxHp * (mods.monsterHp ?? 1));
   m.attack = Math.round(m.attack * (mods.monsterAttack ?? 1));
@@ -215,6 +258,7 @@ const nextFight = (state: GameState) => {
   state.heroSwing = 0.5;
   state.monsterSwing = 1 / state.monster.attackSpeed;
   if (state.monster.isBoss) log(state, 'info', `A boss appears: ${state.monster.name}!`);
+  else if (state.monster.elite) log(state, 'info', `An elite appears: ${state.monster.name}!`);
 };
 
 /** Hero deals damage and queues a floating number. Returns damage dealt. */
@@ -281,18 +325,38 @@ const onKill = (state: GameState) => {
   const hero = state.hero;
   const s = monsterScale(depth(state));
   const mods = roomMods(state);
-  const xp = Math.round(s.xp * (m.isBoss ? BOSS.xp : 1) * (mods.xpMult ?? 1));
+  const eliteMult = m.elite ? ELITE.reward : 1;
+  const xp = Math.round(s.xp * (m.isBoss ? BOSS.xp : 1) * eliteMult * (mods.xpMult ?? 1));
   const fx = totalEffects(state);
   const gold = Math.round(
-    s.gold * (m.isBoss ? BOSS.gold : 1) * (1 + (fx.goldFind ?? 0)) * (mods.goldMult ?? 1),
+    s.gold * (m.isBoss ? BOSS.gold : 1) * eliteMult * (1 + (fx.goldFind ?? 0)) * (mods.goldMult ?? 1),
   );
   hero.xp += xp;
   hero.gold += gold;
   log(state, 'info', `${m.name} defeated. +${xp} XP, +${gold} gold.`);
+  const run = state.run;
+  if (run) {
+    run.kills++;
+    if (m.elite) run.elites++;
+    if (m.isBoss) run.bosses++;
+    run.gold += gold;
+    run.xp += xp;
+  }
 
-  if (m.isBoss || Math.random() < DROP_CHANCE + (fx.dropChance ?? 0) + (mods.dropBonus ?? 0)) {
+  if (m.isBoss || m.elite || Math.random() < DROP_CHANCE + (fx.dropChance ?? 0) + (mods.dropBonus ?? 0)) {
     const minRarity = m.isBoss && mods.bossEpicPlus ? 'epic' : 'common';
-    const item = generateItem(depth(state), m.isBoss, (fx.luck ?? 0) + (mods.luck ?? 0) + tierDef(state).luck, minRarity);
+    const luck = (fx.luck ?? 0) + (mods.luck ?? 0) + tierDef(state).luck + (m.elite ? ELITE.luck : 0);
+    const item = generateItem(depth(state), m.isBoss, luck, minRarity);
+    if (run) {
+      run.loot[item.rarity] = (run.loot[item.rarity] ?? 0) + 1;
+      const score = itemScore(item);
+      const best = run.bestDrop;
+      const better =
+        !best ||
+        RARITIES.indexOf(item.rarity) > RARITIES.indexOf(best.rarity) ||
+        (item.rarity === best.rarity && score > best.score);
+      if (better) run.bestDrop = { name: item.name, rarity: item.rarity, score };
+    }
     const sold = addToBag(state, item);
     if (sold?.item === item) log(state, 'loot', `Bag full: sold ${item.name} for ${sold.gold} gold.`, item.rarity);
     else {
@@ -304,6 +368,7 @@ const onKill = (state: GameState) => {
   while (hero.xp >= xpToLevel(hero.level)) {
     hero.xp -= xpToLevel(hero.level);
     hero.level++;
+    if (run) run.levels++;
     hero.skillPoints++;
     hero.gems += LEVEL_UP_GEMS;
     hero.hp = heroStats(state).maxHp;
@@ -320,6 +385,7 @@ const onKill = (state: GameState) => {
   state.killsOnFloor++;
   if (m.isBoss) {
     state.killsOnFloor = 0;
+    if (run) run.floorsCleared++;
     let gems = Math.round(gemsPerBoss(depth(state)) * (mods.gemMult ?? 1));
     if (depth(state) > state.highestCleared) {
       state.highestCleared = depth(state);
@@ -333,10 +399,11 @@ const onKill = (state: GameState) => {
     }
     if (state.floor >= FLOORS_PER_TIER) {
       const opened = unlockNextTier(state);
-      if (opened) log(state, 'level', `${tierDef(state).name} conquered! The ${opened} tier is open. Change tier from the floor bar.`);
+      if (opened) log(state, 'level', `${tierDef(state).name} conquered! The ${opened} tier is open. Return to camp to enter it.`);
     } else if (state.autoAdvance) {
       state.floor++;
       reachFloor(state, state.floor);
+      if (run) run.deepestFloor = Math.max(run.deepestFloor, state.floor);
       state.currentRoom = null; // the old floor's room ends here
       hero.hp = heroStats(state).maxHp;
       log(state, 'info', `You descend to floor ${state.floor}. Choose a room.`);
@@ -346,26 +413,66 @@ const onKill = (state: GameState) => {
   }
   // small regen between fights
   const stats = heroStats(state);
-  hero.hp = Math.min(stats.maxHp, hero.hp + stats.maxHp * 0.1);
+  hero.hp = Math.min(stats.maxHp, hero.hp + stats.maxHp * REGEN_BETWEEN_FIGHTS);
   state.respawnTimer = RESPAWN_DELAY;
 };
 
-const onDeath = (state: GameState) => {
+/** End the current run: write its summary for the camp screen and stop fighting. */
+const endRun = (state: GameState, killedBy: GameState['monster'] | null) => {
   const hero = state.hero;
-  log(state, 'death', `You were slain by ${state.monster.name}.`);
-  state.floor = Math.max(1, state.floor - 1);
+  if (state.run) {
+    state.lastRun = {
+      ...state.run,
+      endFloor: state.floor,
+      endedAt: Date.now(),
+      killedBy: killedBy && {
+        name: killedBy.name,
+        level: killedBy.level,
+        isBoss: killedBy.isBoss,
+        elite: killedBy.elite,
+      },
+    };
+  }
+  state.run = null;
   state.killsOnFloor = 0;
-  state.autoAdvance = false;
   state.currentRoom = null;
   state.pendingRooms = null;
   hero.hp = heroStats(state).maxHp;
   hero.buff = null;
-  log(state, 'info', `Retreating to floor ${state.floor}. Auto-advance paused.`);
-  state.respawnTimer = RESPAWN_DELAY * 2;
+  for (const s of Object.values(hero.skills)) s.cooldownLeft = 0;
+};
+
+const onDeath = (state: GameState) => {
+  log(state, 'death', `You were slain by ${state.monster.name}. The run is over.`);
+  endRun(state, state.monster);
+};
+
+/** Leave the dungeon on purpose: the run ends without a death. */
+export const returnToCamp = (state: GameState) => {
+  if (!state.run) return;
+  log(state, 'info', 'You climb back to camp.');
+  endRun(state, null);
+};
+
+/** Start a run from camp on an unlocked tier, at floor 1 or a reached checkpoint. */
+export const startRun = (state: GameState, tier: number, floor: number) => {
+  if (state.run || !canEnterTier(state, tier) || !checkpointsFor(state, tier).includes(floor)) return;
+  state.tierBest[state.tier] = Math.max(state.tierBest[state.tier] ?? 0, state.maxFloor);
+  state.tier = tier;
+  state.maxFloor = Math.max(1, state.tierBest[tier] ?? 1);
+  state.tierBest[tier] = state.maxFloor;
+  state.floor = floor;
+  state.killsOnFloor = 0;
+  state.autoAdvance = true;
+  state.run = newRun(tier, floor);
+  state.hero.hp = heroStats(state).maxHp;
+  state.respawnTimer = RESPAWN_DELAY;
+  log(state, 'info', `You descend into ${TIERS[tier].name}, floor ${floor}.`);
 };
 
 export const tick = (state: GameState, dt: number) => {
   const hero = state.hero;
+  if (!state.run) return; // at camp: nothing fights until the next run starts
 
   for (const s of Object.values(hero.skills)) s.cooldownLeft = Math.max(0, s.cooldownLeft - dt);
   if (hero.buff) {
@@ -420,6 +527,9 @@ export const tick = (state: GameState, dt: number) => {
     const dmg = state.devGod ? 0 : Math.max(1, Math.round(mitigate(state.monster.attack, stats.defense)));
     hero.hp = Math.max(0, hero.hp - dmg);
     pushEvent(state, 'hero', dmg, 'hurt');
+    if (state.monster.elite === 'vampiric') {
+      state.monster.hp = Math.min(state.monster.maxHp, state.monster.hp + Math.round(dmg * ELITE.vampiric));
+    }
     if (hero.hp <= 0) onDeath(state);
   }
 };
@@ -532,8 +642,12 @@ export const toggleSkillSlot = (state: GameState, id: SkillId) => {
   if (empty >= 0) slots[empty] = id;
 };
 
+/** Deepest floor the player may step to now: within a run, only floors this run has reached. */
+export const floorLimit = (state: GameState) => (state.run ? state.run.deepestFloor : state.maxFloor);
+
 export const setFloor = (state: GameState, floor: number) => {
-  const f = Math.max(1, Math.min(state.maxFloor, floor));
+  if (!state.run) return;
+  const f = Math.max(1, Math.min(floorLimit(state), floor));
   if (f === state.floor) return;
   state.floor = f;
   state.killsOnFloor = 0;
@@ -543,23 +657,6 @@ export const setFloor = (state: GameState, floor: number) => {
   });
   state.respawnTimer = RESPAWN_DELAY;
   log(state, 'info', `Moved to floor ${f}.`);
-};
-
-/** Switch difficulty tier, resuming at that tier's best floor. */
-export const setTier = (state: GameState, tier: number) => {
-  if (!canEnterTier(state, tier) || tier === state.tier) return;
-  state.tierBest[state.tier] = Math.max(state.tierBest[state.tier] ?? 0, state.maxFloor);
-  state.tier = tier;
-  state.maxFloor = Math.max(1, state.tierBest[tier] ?? 1);
-  state.tierBest[tier] = state.maxFloor;
-  state.floor = state.maxFloor;
-  state.killsOnFloor = 0;
-  keepHpRatio(state, () => {
-    state.currentRoom = null;
-    state.pendingRooms = null;
-  });
-  state.respawnTimer = RESPAWN_DELAY;
-  log(state, 'info', `Entered the ${tierDef(state).name} tier at floor ${state.floor}.`);
 };
 
 export const setAutoAdvance = (state: GameState, on: boolean) => {
@@ -704,6 +801,10 @@ const normalizeSave = (s: GameState) => {
   s.highestCleared = Math.min(s.highestCleared, deepest(s) - 1);
   // floors were once 10 fights: a fight count past the boss would never reach it
   if (!(s.killsOnFloor >= 0 && s.killsOnFloor < KILLS_PER_FLOOR)) s.killsOnFloor = 0;
+  // saves from before runs existed: carry on as a run from where the hero stands
+  if (s.run === undefined) s.run = newRun(s.tier, s.floor);
+  if (s.run) s.run.deepestFloor = Math.max(s.run.deepestFloor, s.floor);
+  s.lastRun ??= null;
   s.pendingRooms ??= null;
   s.currentRoom ??= null;
   s.roomTimer ??= 0;
