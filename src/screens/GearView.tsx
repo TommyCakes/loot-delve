@@ -1,9 +1,9 @@
 import { useRef, useState } from 'react';
-import { BAG_STEP, bagCap } from '../game/balance';
+import { BAG_STEP, RARITIES, bagCap } from '../game/balance';
 import { equip, sell, sellUpTo, sellValue, setAutoSell } from '../game/engine';
 import { buyBagUpgrade, nextBagCost } from '../game/shop';
 import { STAT_LABEL, formatStat, itemScore } from '../game/items';
-import type { AutoSellRarity, GameState, Item, Slot } from '../game/types';
+import type { AutoSellRarity, GameState, Item, Rarity, Slot } from '../game/types';
 import { Icon } from '../ui/Icon';
 import { RARITY_LABEL, SLOT_LABEL } from '../ui/labels';
 import { Button, Delta } from '../ui/primitives';
@@ -30,22 +30,85 @@ const SELL_FILTER: { value: AutoSellRarity | null; label: string }[] = [
   { value: 'epic', label: 'Epic' },
 ];
 
+type SortId = 'new' | 'rarity' | 'upgrade';
+const SORTS: { value: SortId; label: string }[] = [
+  { value: 'new', label: 'Newest' },
+  { value: 'rarity', label: 'Rarity' },
+  { value: 'upgrade', label: 'Upgrade' },
+];
+
+interface ChoiceRowProps<T> {
+  label: string;
+  value: T;
+  options: { value: T; label: string; dot?: string }[];
+  onChange: (value: T) => void;
+  /** let the row scroll sideways on narrow phones instead of squeezing */
+  scroll?: boolean;
+}
+
+/** A labelled single-choice row of carved pills (radio group). */
+const ChoiceRow = <T,>({ label, value, options, onChange, scroll }: ChoiceRowProps<T>) => (
+  <div className={scroll ? 'choice-row scroll' : 'choice-row'} role="radiogroup" aria-label={label}>
+    <div className="choice-group">
+      {options.map((o) => (
+        <button
+          key={o.label}
+          type="button"
+          role="radio"
+          aria-checked={value === o.value}
+
+          onClick={() => onChange(o.value)}
+        >
+          {o.dot && <span className="choice-dot" style={{ background: o.dot }} aria-hidden />}
+          {o.label}
+        </button>
+      ))}
+    </div>
+  </div>
+);
+
 export const GearView = ({ state, act: rawAct }: Props) => {
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
   // Hold the list still while the tab is open: loot from combat joins at the bottom
   // instead of pushing rows down under the player's thumb. The player's own actions
   // (equip, sell, upgrade) reset it to the bag's newest-first order.
-  const order = useRef<Map<string, number> | null>(null);
-  if (!order.current) order.current = new Map(state.inventory.map((item, i) => [item.id, i]));
-  const ranks = order.current;
+  const order = useRef<{ ranks: Map<string, number>; held: number } | null>(null);
+  if (!order.current) {
+    order.current = { ranks: new Map(state.inventory.map((item, i) => [item.id, i])), held: state.inventory.length };
+  }
+  const { ranks, held } = order.current;
   for (const item of state.inventory) if (!ranks.has(item.id)) ranks.set(item.id, ranks.size);
-  const bag = [...state.inventory].sort((a, b) => ranks.get(a.id)! - ranks.get(b.id)!);
   const act = (fn: (s: GameState) => void) => {
     order.current = null;
     rawAct(fn);
   };
   const { equipped } = state.hero;
+
+  // Filters and sort only touch the view, never the bag itself. Sorted views still hold
+  // still: loot that arrives while the tab is open waits at the bottom.
+  const [slotFilter, setSlotFilter] = useState<Slot | null>(null);
+  const [rarityFilter, setRarityFilter] = useState<Rarity | null>(null);
+  const [sort, setSort] = useState<SortId>('new');
+  const upgrade = (item: Item) => {
+    const current = equipped[item.slot];
+    return itemScore(item) - (current ? itemScore(current) : 0);
+  };
+  const sortKey: Record<SortId, (a: Item, b: Item) => number> = {
+    new: () => 0,
+    rarity: (a, b) => RARITIES.indexOf(b.rarity) - RARITIES.indexOf(a.rarity) || itemScore(b) - itemScore(a),
+    upgrade: (a, b) => upgrade(b) - upgrade(a),
+  };
+  const isLate = (item: Item) => ranks.get(item.id)! >= held;
+  const bag = state.inventory
+    .filter((i) => (!slotFilter || i.slot === slotFilter) && (!rarityFilter || i.rarity === rarityFilter))
+    .sort(
+      (a, b) =>
+        Number(isLate(a)) - Number(isLate(b)) ||
+        (isLate(a) ? 0 : sortKey[sort](a, b)) ||
+        ranks.get(a.id)! - ranks.get(b.id)!,
+    );
+  const filtering = slotFilter !== null || rarityFilter !== null;
   const heroDef = getHero(state.hero.activeHeroId);
   const selected =
     state.inventory.find((i) => i.id === selectedId) ??
@@ -132,7 +195,7 @@ export const GearView = ({ state, act: rawAct }: Props) => {
         <span className="t-caption t-muted" id="sell-filter-label">
           Bag full: sell drops
         </span>
-        <div className="sell-filter-options" role="radiogroup" aria-labelledby="sell-filter-label">
+        <div className="choice-group" role="radiogroup" aria-labelledby="sell-filter-label">
           {SELL_FILTER.map((o) => (
             <button
               key={o.label}
@@ -154,13 +217,58 @@ export const GearView = ({ state, act: rawAct }: Props) => {
             : 'Nothing is sold for you. A full bag keeps filling past its cap.'}
       </p>
 
+      {state.inventory.length > 0 && (
+        <div className="bag-filters">
+          <ChoiceRow
+            label="Type"
+            value={slotFilter}
+            options={[{ value: null, label: 'All' }, ...SLOTS.map((s) => ({ value: s.slot, label: s.label }))]}
+            onChange={setSlotFilter}
+          />
+          <ChoiceRow
+            label="Rarity"
+            value={rarityFilter}
+            options={[
+              { value: null, label: 'All' },
+              ...RARITIES.map((r) => ({ value: r, label: RARITY_LABEL[r], dot: `var(--r-${r})` })),
+            ]}
+            onChange={setRarityFilter}
+            scroll
+          />
+          <div className="bag-filter-foot">
+            <span className="t-caption t-muted">
+              {filtering ? `Showing ${bag.length} of ${state.inventory.length}` : `${state.inventory.length} items`}
+            </span>
+            <ChoiceRow
+              label="Sort"
+              value={sort}
+              options={SORTS}
+              onChange={setSort}
+            />
+          </div>
+        </div>
+      )}
+
       {state.inventory.length === 0 ? (
         <p className="empty-note">Your bag is empty. Monsters drop gear as you fight.</p>
+      ) : bag.length === 0 ? (
+        <p className="empty-note">
+          Nothing in the bag matches.{' '}
+          <button
+            type="button"
+            className="link-button"
+            onClick={() => {
+              setSlotFilter(null);
+              setRarityFilter(null);
+            }}
+          >
+            Clear filters
+          </button>
+        </p>
       ) : (
         <ul className="item-list">
           {bag.map((item) => {
-            const current = equipped[item.slot];
-            const diff = itemScore(item) - (current ? itemScore(current) : 0);
+            const diff = upgrade(item);
             return (
               <li key={item.id}>
                 <button type="button" className="row" onClick={() => setSelectedId(item.id)}>

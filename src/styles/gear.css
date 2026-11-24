@@ -105,7 +105,7 @@ button.gear-slot:active .sprite {
   display: flex;
   gap: var(--s-sm);
 }
-/* full-bag sell filter: a quiet row of carved choices under the bag heading */
+/* full-bag sell filter and bag filters: quiet rows of carved choices under the bag heading */
 .sell-filter {
   display: flex;
   align-items: center;
@@ -113,13 +113,13 @@ button.gear-slot:active .sprite {
   gap: var(--s-sm);
   flex-wrap: wrap;
 }
-.sell-filter-options {
+.choice-group {
   display: flex;
   border: 1px solid var(--line);
   border-radius: var(--r-pill);
   overflow: hidden;
 }
-.sell-filter-options button {
+.choice-group button {
   min-height: 36px;
   padding: 0 12px;
   border: 0;
@@ -130,10 +130,10 @@ button.gear-slot:active .sprite {
   font-size: 15px;
   transition: color var(--t-fast) var(--ease-out), background var(--t-fast) var(--ease-out);
 }
-.sell-filter-options button:first-child {
+.choice-group button:first-child {
   border-left: 0;
 }
-.sell-filter-options button[aria-checked='true'] {
+.choice-group button[aria-checked='true'] {
   color: var(--text);
   background: var(--stone);
   box-shadow: inset 0 -2px 0 var(--ring);
@@ -202,4 +202,59 @@ button.shop-info:active {
 .row-between:has(> .bag-actions) {
   flex-wrap: wrap;
   row-gap: var(--s-sm);
+}
+
+/* ---------- bag filters ---------- */
+
+.bag-filters {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-sm);
+}
+.choice-row .choice-group {
+  width: 100%;
+}
+.choice-row .choice-group button {
+  flex: 1 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+/* the rarity row is wider than a phone: let it scroll sideways, no scrollbar */
+.choice-row.scroll {
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin: 0 calc(var(--s-md) * -1);
+  padding: 0 var(--s-md);
+}
+.choice-row.scroll::-webkit-scrollbar {
+  display: none;
+}
+.choice-row.scroll .choice-group {
+  width: max-content;
+  min-width: 100%;
+}
+.choice-dot {
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: 50%;
+}
+.bag-filter-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-sm);
+}
+.bag-filter-foot .choice-row .choice-group {
+  width: auto;
+}
+.link-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
