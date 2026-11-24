@@ -228,7 +228,7 @@ A cold, nearly colourless stone world whose few saturated colours each carry one
 
 One column, 16px side gutters, 520px maximum. Views stack with a 10px gap (8px on the Fight screen). The Fight screen fills the first viewport at 375×812: floor bar, the circle (between 272px and 340px, sized by `calc(100dvh − 506px)` so the skills stay above the tab bar), hero strip, three readouts, drop strip, three skill chips. The combat log hides behind a tap.
 
-Lists are full-width ledgers: a carved line on top, one under every row, 9–14px vertical padding. Collections are a three-column medallion grid. Mini-games sit straight on the void with no frame. The passive tree scrolls in a full-bleed band between two hairlines.
+Lists are full-width ledgers: a carved line on top, one under every row, 9–14px vertical padding. Collections are a three-column medallion grid. Mini-games sit straight on the void with no frame. The passive tree sits in a full-bleed band between two hairlines. It opens as the whole wheel fitted to the width, with branch names lettered round the ring like a dial and node labels hidden; a tap anywhere zooms to full size centred on that spot, where it pans and nodes open their sheet. A round zoom button in the corner switches back.
 
 ## Elevation & Depth
 

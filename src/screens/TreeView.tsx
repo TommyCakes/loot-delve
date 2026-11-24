@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
 import { allocateNode, respecTree } from '../game/engine';
 import { describeEffects } from '../game/heroes';
 import {
@@ -55,13 +55,30 @@ export const TreeView = ({ state, act }: Props) => {
   const selected = selectedId ? NODE_BY_ID[selectedId] : null;
   const selectedClass = selected ? CLASSES.find((c) => c.id === selected.cls) : undefined;
 
-  // open centred on the start node
+  // the whole wheel fits the screen; a tap zooms in on that spot
+  const [fit, setFit] = useState(true);
+  const zoomAt = useRef<{ x: number; y: number } | null>(null);
+
+  // after zooming in, scroll to the tapped point (or the start node)
   useLayoutEffect(() => {
     const el = scrollRef.current;
-    if (!el) return;
-    el.scrollLeft = (el.scrollWidth - el.clientWidth) / 2;
-    el.scrollTop = (el.scrollHeight - el.clientHeight) / 2;
-  }, []);
+    if (!el || fit) return;
+    const at = zoomAt.current ?? { x: 0, y: 0 };
+    zoomAt.current = null;
+    el.scrollLeft = at.x + HALF - el.clientWidth / 2;
+    el.scrollTop = at.y + HALF - el.clientHeight / 2;
+  }, [fit]);
+
+  const zoomTo = (e: MouseEvent<SVGSVGElement>) => {
+    if (!fit) return;
+    const svg = e.currentTarget;
+    const m = svg.getScreenCTM();
+    if (m) {
+      const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
+      zoomAt.current = { x: p.x, y: p.y };
+    }
+    setFit(false);
+  };
 
   const totals = describeEffects(treeEffects(state));
   const spread = Object.entries(classPoints(state))
@@ -88,89 +105,125 @@ export const TreeView = ({ state, act }: Props) => {
         </Button>
       </div>
 
-      <div className="tree-scroll" ref={scrollRef}>
-        <svg width={CANVAS} height={CANVAS} viewBox={`${-HALF} ${-HALF} ${CANVAS} ${CANVAS}`} aria-label="Passive tree">
-          {/* carved rings behind the wheel, matching the Fight screen's scrying circle */}
-          <g className="tree-carving" aria-hidden>
-            <circle r={OUTER_RADIUS + 28} className="carve-bed" />
-            <circle r={OUTER_RADIUS + 28} className="carve-line" />
-            <circle r={215} className="carve-mid" />
-            <circle r={80} className="carve-mid" />
-            {Array.from({ length: 96 }, (_, i) => {
-              const t = (i / 96) * Math.PI * 2;
-              const r0 = OUTER_RADIUS + 78;
-              const r1 = r0 + (i % 6 === 0 ? 14 : 8);
-              return <line key={i} x1={r0 * Math.cos(t)} y1={r0 * Math.sin(t)} x2={r1 * Math.cos(t)} y2={r1 * Math.sin(t)} className={i % 6 === 0 ? 'long' : ''} />;
+      <div className="tree-frame">
+        <div className={`tree-scroll ${fit ? 'fit' : ''}`} ref={scrollRef}>
+          <svg
+            {...(fit ? {} : { width: CANVAS, height: CANVAS })}
+            viewBox={`${-HALF} ${-HALF} ${CANVAS} ${CANVAS}`}
+            aria-label={fit ? 'Passive tree, whole wheel. Tap to zoom in.' : 'Passive tree'}
+            onClick={zoomTo}
+          >
+            {/* carved rings behind the wheel, matching the Fight screen's scrying circle */}
+            <g className="tree-carving" aria-hidden>
+              <circle r={OUTER_RADIUS + 28} className="carve-bed" />
+              <circle r={OUTER_RADIUS + 28} className="carve-line" />
+              <circle r={215} className="carve-mid" />
+              <circle r={80} className="carve-mid" />
+              {Array.from({ length: 96 }, (_, i) => {
+                const t = (i / 96) * Math.PI * 2;
+                const r0 = OUTER_RADIUS + 78;
+                const r1 = r0 + (i % 6 === 0 ? 14 : 8);
+                return (
+                  <line
+                    key={i}
+                    x1={r0 * Math.cos(t)}
+                    y1={r0 * Math.sin(t)}
+                    x2={r1 * Math.cos(t)}
+                    y2={r1 * Math.sin(t)}
+                    className={i % 6 === 0 ? 'long' : ''}
+                  />
+                );
+              })}
+            </g>
+            {CLASSES.map((c) => {
+              const a = (c.angle * Math.PI) / 180;
+              const x = LABEL_R * Math.cos(a);
+              const y = LABEL_R * Math.sin(a);
+              // lettered along the ring like a dial; the lower half turns so none reads upside down
+              const rot = c.angle > 0 && c.angle < 180 ? c.angle - 90 : c.angle + 90;
+              return (
+                <text
+                  key={c.id}
+                  className="branch-label"
+                  style={{ '--cls': classVar(c.id) } as CSSProperties}
+                  x={x}
+                  y={y}
+                  textAnchor="middle"
+                  dominantBaseline="central"
+                  transform={`rotate(${rot} ${x} ${y})`}
+                >
+                  {c.name.toUpperCase()}
+                </text>
+              );
             })}
-          </g>
-          {CLASSES.map((c) => {
-            const a = (c.angle * Math.PI) / 180;
-            return (
-              <text
-                key={c.id}
-                className="branch-label"
-                style={{ '--cls': classVar(c.id) } as CSSProperties}
-                x={LABEL_R * Math.cos(a)}
-                y={LABEL_R * Math.sin(a) + 4}
-                textAnchor="middle"
-              >
-                {c.name.toUpperCase()}
-              </text>
-            );
-          })}
 
-          {TREE_EDGES.map(([a, b]) => {
-            const na = NODE_BY_ID[a];
-            const nb = NODE_BY_ID[b];
-            const on = have.has(a) && have.has(b);
-            const cls = na.cls === 'root' || na.cls === 'hybrid' ? nb.cls : na.cls;
-            return (
-              <line
-                key={`${a}-${b}`}
-                x1={na.x}
-                y1={na.y}
-                x2={nb.x}
-                y2={nb.y}
-                className={`edge ${on ? 'on' : ''}`}
-                style={{ '--cls': classVar(cls) } as CSSProperties}
-              />
-            );
-          })}
+            {TREE_EDGES.map(([a, b]) => {
+              const na = NODE_BY_ID[a];
+              const nb = NODE_BY_ID[b];
+              const on = have.has(a) && have.has(b);
+              const cls = na.cls === 'root' || na.cls === 'hybrid' ? nb.cls : na.cls;
+              return (
+                <line
+                  key={`${a}-${b}`}
+                  x1={na.x}
+                  y1={na.y}
+                  x2={nb.x}
+                  y2={nb.y}
+                  className={`edge ${on ? 'on' : ''}`}
+                  style={{ '--cls': classVar(cls) } as CSSProperties}
+                />
+              );
+            })}
 
-          {TREE_NODES.map((n) => {
-            const allocated = have.has(n.id);
-            const reachable = !allocated && isReachable(state, n.id);
-            const status = allocated ? 'allocated' : reachable ? 'reachable' : 'locked';
-            return (
-              <g
-                key={n.id}
-                className={`node ${status} k-${n.kind}`}
-                style={{ '--cls': classVar(n.cls) } as CSSProperties}
-                transform={`translate(${n.x} ${n.y})`}
-                role="button"
-                tabIndex={reachable || allocated ? 0 : -1}
-                aria-label={`${n.name}, ${classLabel(n.cls)} ${KIND_LABEL[n.kind]}, ${status}`}
-                onClick={() => setSelectedId(n.id)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    setSelectedId(n.id);
-                  }
-                }}
-              >
-                <circle r={Math.max(22, RADIUS[n.kind] + 6)} className="hit" />
-                <circle r={RADIUS[n.kind]} className="dot" />
-                {(n.kind === 'notable' || n.kind === 'keystone') && (
-                  <text y={RADIUS[n.kind] + 14} textAnchor="middle" className="node-label">
-                    {n.name}
-                  </text>
-                )}
-              </g>
-            );
-          })}
-        </svg>
+            {TREE_NODES.map((n) => {
+              const allocated = have.has(n.id);
+              const reachable = !allocated && isReachable(state, n.id);
+              const status = allocated ? 'allocated' : reachable ? 'reachable' : 'locked';
+              return (
+                <g
+                  key={n.id}
+                  className={`node ${status} k-${n.kind}`}
+                  style={{ '--cls': classVar(n.cls) } as CSSProperties}
+                  transform={`translate(${n.x} ${n.y})`}
+                  role="button"
+                  tabIndex={reachable || allocated ? 0 : -1}
+                  aria-label={`${n.name}, ${classLabel(n.cls)} ${KIND_LABEL[n.kind]}, ${status}`}
+                  onClick={() => {
+                    if (!fit) setSelectedId(n.id); // in the whole-wheel view a tap zooms in instead
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      setSelectedId(n.id);
+                    }
+                  }}
+                >
+                  <circle r={Math.max(22, RADIUS[n.kind] + 6)} className="hit" />
+                  <circle r={RADIUS[n.kind]} className="dot" />
+                  {(n.kind === 'notable' || n.kind === 'keystone') && (
+                    <text y={RADIUS[n.kind] + 14} textAnchor="middle" className="node-label">
+                      {n.name}
+                    </text>
+                  )}
+                </g>
+              );
+            })}
+          </svg>
+        </div>
+        <button
+          type="button"
+          className="tree-zoom"
+          onClick={() => setFit((f) => !f)}
+          aria-label={fit ? 'Zoom in on the start' : 'Show the whole tree'}
+        >
+          <Icon name={fit ? 'zoom-in' : 'zoom-out'} size={20} />
+        </button>
       </div>
-      <p className="t-caption t-muted tree-hint">Drag to pan. Tap a node to see it. Pulsing nodes can be taken.</p>
+      <p className="t-caption t-muted tree-hint">
+        {fit
+          ? 'Tap anywhere on the wheel to zoom in there. Pulsing nodes can be taken.'
+          : 'Drag to pan. Tap a node to see it. Pulsing nodes can be taken.'}
+      </p>
 
       <h2 className="section-title">Tree bonuses</h2>
       {spread && <p className="t-caption t-muted">Build: {spread}</p>}
@@ -219,8 +272,7 @@ export const TreeView = ({ state, act }: Props) => {
         >
           {selected.id === ROOT ? (
             <p className="t-muted">
-              Every build starts here. Head toward any class, and use the hybrid nodes between neighbours to mix
-              two.
+              Every build starts here. Head toward any class, and use the hybrid nodes between neighbours to mix two.
             </p>
           ) : (
             <ul className="stat-list">

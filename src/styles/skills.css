@@ -165,3 +165,54 @@
 .node.k-root::after {
   content: none;
 }
+
+/* whole-wheel view: the tree fits the screen; a tap zooms in on that spot */
+.tree-frame {
+  position: relative;
+}
+.tree-scroll.fit {
+  height: auto;
+  overflow: hidden;
+  cursor: zoom-in;
+}
+.tree-scroll.fit svg {
+  width: 100%;
+  height: auto;
+}
+.tree-scroll.fit .node-label {
+  display: none;
+}
+.tree-scroll.fit .branch-label {
+  font-size: 30px;
+  letter-spacing: 0.08em;
+  opacity: 0.9;
+}
+.tree-scroll.fit .edge {
+  stroke-width: 6;
+}
+.tree-scroll.fit .edge.on {
+  stroke-width: 9;
+}
+.tree-scroll.fit .node .dot {
+  stroke-width: 4;
+}
+.tree-scroll.fit .node {
+  cursor: zoom-in;
+}
+.tree-zoom {
+  position: absolute;
+  top: 8px;
+  right: 0;
+  width: var(--touch);
+  height: var(--touch);
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid var(--ring);
+  background: var(--dusk);
+  color: var(--text);
+  transition: transform var(--t-fast) var(--ease-out);
+}
+.tree-zoom:active {
+  transform: scale(0.94);
+}
