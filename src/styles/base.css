@@ -14,7 +14,11 @@ body,
 }
 
 body {
-  background: radial-gradient(120% 60% at 50% 0%, #0d1220, var(--dusk) 70%) fixed, var(--dusk);
+  /* the void: a faint stone grain under a cold glow from above */
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.55 0 0 0 0 0.6 0 0 0 0 0.7 0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E"),
+    radial-gradient(120% 60% at 50% 0%, var(--void-glow), var(--dusk) 70%) fixed,
+    var(--dusk);
   color: var(--text);
   font: 400 15px/1.4 var(--font-ui);
   font-variant-numeric: tabular-nums; /* The Tabular Numbers Rule */
@@ -124,14 +128,32 @@ ol {
 .t-legendary { color: var(--r-legendary); }
 .t-mythic { color: var(--r-mythic); }
 
-/* section heading: uppercase label in ash */
+/* section heading: an inscription with a carved line running off to the right */
 .section-title {
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: var(--s-md);
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 400;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--muted);
-  margin-top: var(--s-sm);
+}
+.section-title::before {
+  content: '';
+  width: 5px;
+  height: 5px;
+  flex: none;
+  transform: rotate(45deg);
+  background: var(--ring);
+}
+.section-title::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--line);
 }
 
 .visually-hidden {
@@ -151,4 +173,13 @@ ol {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+.row-between > .section-title {
+  flex: none;
+  margin-top: 0;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+.row-between > .section-title::after {
+  content: none;
 }

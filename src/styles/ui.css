@@ -111,17 +111,30 @@
 /* ---------- card ---------- */
 
 .card {
+  --corner: var(--line-strong);
   display: flex;
   align-items: center;
   gap: var(--s-md);
-  padding: var(--s-md);
-  background: var(--stone);
+  padding: var(--s-md) 14px;
   border: 1px solid var(--line);
-  border-radius: var(--r-card);
-  box-shadow: inset 0 1px 0 rgb(227 232 239 / 0.03);
+  border-radius: var(--r-carve);
+  /* a carved slab: bracket marks cut into its four corners */
+  background:
+    linear-gradient(var(--corner) 0 0) left top / 12px 1px,
+    linear-gradient(var(--corner) 0 0) left top / 1px 12px,
+    linear-gradient(var(--corner) 0 0) right top / 12px 1px,
+    linear-gradient(var(--corner) 0 0) right top / 1px 12px,
+    linear-gradient(var(--corner) 0 0) left bottom / 12px 1px,
+    linear-gradient(var(--corner) 0 0) left bottom / 1px 12px,
+    linear-gradient(var(--corner) 0 0) right bottom / 12px 1px,
+    linear-gradient(var(--corner) 0 0) right bottom / 1px 12px,
+    var(--stone);
+  background-repeat: no-repeat;
 }
+/* the panel that holds this screen's main decision: brighter brackets, never torch */
 .card-act {
-  border-color: var(--torch);
+  --corner: var(--text);
+  border-color: var(--line-strong);
 }
 
 /* ---------- buttons ---------- */
@@ -251,8 +264,8 @@
   color: var(--mend);
 }
 .tag-active {
-  background: var(--torch);
-  color: var(--torch-ink);
+  background: var(--text);
+  color: var(--dusk);
 }
 
 .delta {
@@ -291,7 +304,7 @@
   flex: none;
   display: grid;
   place-items: center;
-  border-radius: var(--r-control);
+  border-radius: 50%;
   background: var(--stone-raised);
   border: 2px solid var(--line);
   overflow: hidden;
@@ -399,14 +412,36 @@
   flex-direction: column;
   gap: 6px;
 }
+/* a ledger: carved lines, labels left, figures right */
 .stat-list.card {
   align-items: stretch;
-  padding: var(--s-md) 14px;
+  gap: 0;
+  padding: 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  background: none;
 }
 .stat-list li {
   display: flex;
   justify-content: space-between;
   gap: var(--s-md);
+}
+.stat-list.card li {
+  align-items: baseline;
+  padding: 8px 2px;
+  border-bottom: 1px solid var(--line);
+}
+.stat-list.card li > span:first-child {
+  color: var(--muted);
+}
+.stat-list.card li > span:last-child {
+  font: 600 16px var(--font-num);
+  text-align: right;
+}
+.stat-list.card li.bonus-group > span:last-child {
+  font: 400 14px var(--font-ui);
+  text-align: left;
 }
 .stat-list li.bonus-group {
   flex-direction: column;
@@ -438,12 +473,24 @@
 }
 .tier-head {
   display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  font-size: 13px;
-  font-weight: 650;
-  letter-spacing: 0.06em;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-display);
+  font-size: 15px;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
+}
+.tier-head::after {
+  content: '';
+  order: 1;
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+.tier-head > :last-child:not(:first-child) {
+  order: 2;
+  font-family: var(--font-num);
+  letter-spacing: 0.02em;
 }
 .tile-grid {
   display: grid;
@@ -455,33 +502,44 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--s-xs);
+  gap: 5px;
   min-height: 112px;
-  padding: 10px var(--s-xs) 6px;
+  padding: 10px 2px 6px;
+  border: 0;
   border-radius: var(--r-control);
-  border: 1px solid var(--line);
-  background: var(--stone);
+  background: none;
   text-align: center;
-  transition: transform var(--t-fast) var(--ease-out), border-color var(--t-fast) var(--ease-out);
+  transition: transform var(--t-fast) var(--ease-out);
+}
+/* each tile is a medallion: the sprite's rarity ring inside a carved outer ring */
+.tile .sprite {
+  box-shadow: 0 0 0 3px var(--dusk), 0 0 0 4px var(--ring-dim);
+  transition: box-shadow var(--t-fast) var(--ease-out);
 }
 .tile:active {
   transform: scale(0.97);
 }
-.tile.unowned {
-  opacity: 0.45;
+.tile.unowned .sprite {
+  border-style: dashed;
+  background: none;
+  opacity: 0.6;
 }
-.tile.active {
-  border-color: var(--torch);
+.tile.unowned .tile-name {
+  color: var(--muted);
+}
+.tile.active .sprite {
+  box-shadow: 0 0 0 3px var(--dusk), 0 0 0 5px var(--text);
 }
 .tile-name {
-  font-size: 12px;
-  font-weight: 600;
+  font-family: var(--font-display);
+  font-size: 13px;
   line-height: 1.2;
 }
 .tile .tag {
   position: absolute;
-  top: 4px;
-  right: 4px;
+  top: 2px;
+  left: 50%;
+  translate: -50% 0;
 }
 
 /* ---------- list rows ---------- */
@@ -490,18 +548,21 @@
   width: 100%;
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: var(--s-sm) 10px;
-  border-radius: var(--r-control);
-  border: 1px solid var(--line);
-  background: var(--stone);
+  gap: 12px;
+  padding: 9px 4px;
+  border-radius: 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: none;
   text-align: left;
   transition: transform var(--t-fast) var(--ease-out), border-color var(--t-fast) var(--ease-out);
 }
 @media (hover: hover) {
-  .row:hover,
-  .tile:hover {
-    border-color: var(--line-strong);
+  .row:hover {
+    background: var(--stone);
+  }
+  .tile:hover .sprite {
+    box-shadow: 0 0 0 3px var(--dusk), 0 0 0 4px var(--ring);
   }
 }
 .row:active {
@@ -640,4 +701,12 @@
   height: 20px;
   margin: 0;
   accent-color: var(--torch);
+}
+
+/* a slab's heading is an inscription */
+.card h2.t-title {
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 400;
+  line-height: 1.2;
 }

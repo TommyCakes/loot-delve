@@ -24,6 +24,8 @@ interface Props {
   act: (fn: (s: GameState) => void) => void;
 }
 
+const GAME_ICON = { wheel: 'wheel', descent: 'shaft', vault: 'lock', fish: 'fish' } as const;
+
 const mmss = (ms: number) => {
   const s = Math.ceil(ms / 1000);
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
@@ -57,7 +59,7 @@ export const GamesView = ({ state, act }: Props) => {
     };
     return (
       <div className="view games-play">
-        <h1 className="floor-title">{def.name}</h1>
+        <h1 className="game-title">{def.name}</h1>
         {playing === 'wheel' ? (
           <Wheel state={state} act={act} onExit={exit} onCancel={cancel} />
         ) : playing === 'descent' ? (
@@ -111,13 +113,16 @@ export const GamesView = ({ state, act }: Props) => {
 
       <ul className="game-list">
         {MINIGAMES.map((g) => (
-          <li key={g.id} className={`card game-card game-${g.id}`}>
+          <li key={g.id} className={`game game-${g.id}`}>
+            <span className="game-medal" aria-hidden>
+              <Icon name={GAME_ICON[g.id]} size={24} />
+            </span>
             <div className="grow">
-              <h2 className="t-title">{g.name}</h2>
+              <h2 className="game-name">{g.name}</h2>
               <p className="skill-desc">{g.blurb}</p>
               <p className="t-caption t-muted">{g.stakes}</p>
             </div>
-            <Button variant={state.torches > 0 ? 'primary' : 'default'} disabled={state.torches <= 0} onClick={() => play(g.id)}>
+            <Button size="sm" disabled={state.torches <= 0} onClick={() => play(g.id)}>
               <Icon name="flame" size={16} />
               Play
             </Button>

@@ -39,7 +39,7 @@ export const RoomChoice = ({ state, act }: Props) => {
               className={`room ${room.risky ? 'risky' : ''}`}
               onClick={() => act((s) => chooseRoom(s, id))}
             >
-              <Sprite src={room.sprite} label={room.name} size={52} rarity={room.risky ? 'legendary' : undefined} />
+              <Sprite src={room.sprite} label={room.name} size={52} />
               <span className="grow">
                 <span className="room-name">
                   {room.name}

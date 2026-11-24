@@ -127,7 +127,7 @@ export const Vault = ({ act, onExit, onCancel }: Props) => {
           </button>
           <p className="mg-status">
             {pins === 0
-              ? 'Tap the track while the needle is in the gold zone.'
+              ? 'Tap the track while the needle is inside the marked window.'
               : `Pin ${pins + 1}: faster and narrower. Set it to reach ${RARITY_LABEL[vaultRarity(pins + 1)]}.`}
           </p>
         </>

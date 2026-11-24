@@ -115,7 +115,14 @@ export const Wheel = ({ state, act, onExit, onCancel }: Props) => {
           style={{ transform: `rotate(${angle}deg)` }}
           onTransitionEnd={onStop}
         >
-          <svg viewBox={`${-R - 6} ${-R - 6} ${2 * R + 12} ${2 * R + 12}`} aria-label="Wheel">
+          <svg viewBox={`${-R - 18} ${-R - 18} ${2 * R + 36} ${2 * R + 36}`} aria-label="Wheel">
+            <g className="wheel-runes" aria-hidden>
+              {Array.from({ length: 60 }, (_, i) => {
+                const [x0, y0] = polar(i * 6, R + 9);
+                const [x1, y1] = polar(i * 6, R + (i % 5 === 0 ? 16 : 13));
+                return <line key={i} x1={x0} y1={y0} x2={x1} y2={y1} className={i % 5 === 0 ? 'long' : ''} />;
+              })}
+            </g>
             <circle r={R + 4} className="wheel-rim" />
             {ARCS.map((a, i) => (
               <path key={a.seg.id} d={wedgePath(a.start, a.end)} className={`wheel-wedge ${tone(a.seg, i)}`} />

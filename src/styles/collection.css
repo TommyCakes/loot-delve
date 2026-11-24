@@ -36,9 +36,9 @@
   gap: 3px;
   min-width: 0;
   padding: 6px 2px;
-  border-radius: var(--r-control);
+  border-radius: var(--r-carve);
   border: 1px solid var(--line);
-  background: var(--stone-raised);
+  background: var(--dusk);
   text-align: center;
   animation: pop-in 0.32s var(--ease-out) backwards;
 }

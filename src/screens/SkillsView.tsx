@@ -14,6 +14,8 @@ export const SkillsView = ({ state, act }: Props) => {
   const { hero } = state;
   const slotsFull = !hero.skillSlots.includes(null);
   const points = hero.skillPoints;
+  // the torch marks one next action: the first skill a point can go into
+  const torchId = SKILL_ORDER.find((id) => canRankUp(hero, id));
 
   return (
     <div className="view skills">
@@ -35,7 +37,7 @@ export const SkillsView = ({ state, act }: Props) => {
           const inSlot = hero.skillSlots.includes(id);
           const canRank = canRankUp(hero, id);
           return (
-            <li key={id} className={`card skill ${locked ? 'locked' : ''} ${inSlot ? 'slotted' : ''}`}>
+            <li key={id} className={`skill ${locked ? 'locked' : ''} ${inSlot ? 'slotted' : ''}`}>
               <Sprite src={def.sprite} label={def.name} size={44} />
               <div className="grow">
                 <div className="row-between">
@@ -57,7 +59,7 @@ export const SkillsView = ({ state, act }: Props) => {
                   <div className="skill-actions">
                     <Button
                       size="sm"
-                      variant={canRank ? 'primary' : 'default'}
+                      variant={id === torchId ? 'primary' : 'default'}
                       disabled={!canRank}
                       onClick={() => act((s) => rankUpSkill(s, id))}
                     >

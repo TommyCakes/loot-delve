@@ -6,22 +6,35 @@
 .skill-list {
   display: flex;
   flex-direction: column;
-  gap: var(--s-sm);
+  border-top: 1px solid var(--line);
 }
-.skill.card {
+.skill {
+  display: flex;
   align-items: flex-start;
+  gap: var(--s-md);
+  padding: 14px 2px;
+  border-bottom: 1px solid var(--line);
 }
 .skill.locked {
   opacity: 0.5;
 }
-.skill.slotted {
-  border-color: var(--line-strong);
+/* a slotted skill wears the carved outer ring, like a socketed stone */
+.skill .sprite {
+  margin-top: 2px;
+  box-shadow: 0 0 0 3px var(--dusk), 0 0 0 4px var(--ring-dim);
+}
+.skill.slotted .sprite {
+  border-color: var(--trace-skill);
+  color: var(--trace-skill);
+  box-shadow: 0 0 0 3px var(--dusk), 0 0 0 4px var(--ring);
 }
 .skill-title {
   display: flex;
   align-items: center;
-  gap: 6px;
-  font-size: 15px;
+  gap: 8px;
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 400;
 }
 .skill-desc {
   font-size: 14px;
@@ -37,9 +50,9 @@
 .tree-scroll {
   height: min(62vh, 520px);
   overflow: auto;
-  border: 1px solid var(--line);
-  border-radius: var(--r-card);
-  background: radial-gradient(circle at center, var(--tree-glow) 0%, var(--tree-edge) 70%);
+  margin: 0 calc(var(--s-lg) * -1);
+  border-block: 1px solid var(--line);
+  background: radial-gradient(circle at center, var(--tree-glow) 0%, var(--dusk) 70%);
   touch-action: pan-x pan-y;
   -webkit-overflow-scrolling: touch;
 }
@@ -50,11 +63,11 @@
   text-align: center;
 }
 .branch-label {
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.15em;
+  font-family: var(--font-display);
+  font-size: 15px;
+  letter-spacing: 0.18em;
   fill: var(--cls);
-  opacity: 0.6;
+  opacity: 0.75;
 }
 .edge {
   stroke: var(--line);
@@ -100,8 +113,8 @@
   stroke-width: 2;
 }
 .node-label {
-  font-size: 11px;
-  font-weight: 600;
+  font-family: var(--font-display);
+  font-size: 12px;
   fill: var(--muted);
   pointer-events: none;
 }
@@ -140,4 +153,15 @@
 .tree-carving line.long {
   stroke-width: 3;
   opacity: 0.85;
+}
+
+/* the start node is a carved disc, not a lamp */
+.node.k-root .dot,
+.node.allocated.k-root .dot {
+  fill: var(--stone);
+  stroke: var(--text);
+  stroke-width: 3;
+}
+.node.k-root::after {
+  content: none;
 }

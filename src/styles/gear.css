@@ -99,7 +99,7 @@ button.gear-slot:active .sprite {
 .item-list {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  border-top: 1px solid var(--line);
 }
 .bag-actions {
   display: flex;
@@ -121,10 +121,8 @@ button.gear-slot:active .sprite {
   display: flex;
   align-items: center;
   gap: var(--s-sm);
-  padding: var(--s-sm) 10px;
-  border-radius: var(--r-control);
-  border: 1px solid var(--line);
-  background: var(--stone);
+  padding: 10px 2px;
+  border-bottom: 1px solid var(--line);
 }
 .shop-row.sold {
   opacity: 0.55;
@@ -154,13 +152,18 @@ button.shop-info:active {
   flex: none;
   display: grid;
   place-items: center;
-  border-radius: var(--r-control);
-  border: 1px solid var(--line);
-  background: var(--stone-raised);
+  border-radius: 50%;
+  border: 1px solid var(--ring);
+  background: var(--stone);
 }
 .shop-blocked {
   color: var(--warn);
 }
 .shop-soldout {
   padding: 0 var(--s-sm);
+}
+/* the bag heading and its two actions wrap onto two lines on narrow phones */
+.row-between:has(> .bag-actions) {
+  flex-wrap: wrap;
+  row-gap: var(--s-sm);
 }

@@ -27,10 +27,41 @@
 .game-list {
   display: flex;
   flex-direction: column;
-  gap: var(--s-sm);
+  border-top: 1px solid var(--line);
 }
-.game-card {
+.game {
+  display: flex;
   align-items: center;
+  gap: var(--s-md);
+  padding: 14px 2px;
+  border-bottom: 1px solid var(--line);
+}
+/* each game sits in a carved medallion */
+.game-medal {
+  width: 52px;
+  height: 52px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid var(--ring);
+  background: var(--stone);
+  box-shadow: 0 0 0 3px var(--dusk), 0 0 0 4px var(--ring-dim);
+  color: var(--text);
+}
+.game-name {
+  font-family: var(--font-display);
+  font-size: 18px;
+  line-height: 1.2;
+}
+.game .btn {
+  align-self: center;
+}
+.game-title {
+  font-family: var(--font-display);
+  font-size: 22px;
+  text-align: center;
+  letter-spacing: 0.02em;
 }
 
 /* shared frame */
@@ -38,10 +69,6 @@
   display: flex;
   flex-direction: column;
   gap: var(--s-md);
-  padding: var(--s-md);
-  border-radius: var(--r-card);
-  border: 1px solid var(--line);
-  background: var(--stone);
 }
 .mg-status {
   min-height: 2.8em;
@@ -93,15 +120,25 @@
 }
 .wheel-rim {
   fill: var(--track);
-  stroke: var(--line-strong);
+  stroke: var(--ring);
   stroke-width: 2;
+}
+.wheel-runes line {
+  stroke: var(--rune);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  opacity: 0.55;
+}
+.wheel-runes line.long {
+  stroke-width: 2.5;
+  opacity: 0.9;
 }
 .wheel-wedge {
   stroke: var(--track);
   stroke-width: 2;
 }
 .w-mult-a { fill: var(--stone-raised); }
-.w-mult-b { fill: #302a39; }
+.w-mult-b { fill: var(--ring-dim); }
 .w-bust { fill: #4a1d22; }
 .w-jackpot { fill: var(--gold); }
 .w-frag { fill: #4d5a22; }
@@ -109,8 +146,9 @@
 .w-gems { fill: #184750; }
 .wheel-label {
   fill: var(--text);
-  font-size: 15px;
-  font-weight: 800;
+  font-family: var(--font-num);
+  font-size: 16px;
+  font-weight: 700;
   letter-spacing: 0.02em;
   pointer-events: none;
 }
@@ -122,8 +160,8 @@
   fill: var(--torch-ink);
 }
 .wheel-hub {
-  fill: var(--stone);
-  stroke: var(--line-strong);
+  fill: var(--dusk);
+  stroke: var(--ring);
   stroke-width: 3;
 }
 
@@ -145,14 +183,14 @@
   transition: border-color var(--t-fast) var(--ease-out), transform var(--t-fast) var(--ease-out);
 }
 .stake.on {
-  border-color: var(--gold);
-  box-shadow: inset 0 0 0 1px var(--gold);
+  border-color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--text);
 }
 .stake:not(:disabled):active {
   transform: scale(0.97);
 }
 .stake-pct {
-  font-weight: 700;
+  font: 700 18px/1.1 var(--font-num);
 }
 
 /* ---------- descent ---------- */
@@ -163,16 +201,18 @@
   align-items: center;
   gap: 4px;
   padding: var(--s-md);
-  border-radius: var(--r-control);
-  background: var(--track);
-  border: 1px solid var(--line);
+  border-radius: 50% / 40%;
+  background: radial-gradient(ellipse at center, var(--stone) 0%, var(--track) 75%);
+  border: 1px solid var(--ring-dim);
+  box-shadow: 0 0 0 4px var(--dusk), 0 0 0 5px var(--ring-dim);
 }
 .pot-main {
   gap: 8px;
 }
 .pot-num {
-  font-size: 28px;
-  font-weight: 800;
+  font-family: var(--font-num);
+  font-size: 32px;
+  font-weight: 700;
   letter-spacing: -0.01em;
 }
 .pot-side {
@@ -196,9 +236,10 @@
   gap: 8px;
   min-height: 34px;
   padding: 0 12px;
-  border-radius: var(--r-bar);
+  border-radius: 2px;
   border: 1px solid var(--line);
-  background: var(--stone-raised);
+  border-width: 0 1px;
+  background: linear-gradient(var(--ring-dim) 0 0) center bottom / 100% 1px no-repeat, var(--stone);
   color: var(--muted);
   font-size: 13px;
 }
@@ -206,6 +247,7 @@
   opacity: 0.45;
 }
 .shaft-level.here {
+  border-width: 1px;
   border-color: var(--text);
   color: var(--text);
   font-weight: 650;
@@ -334,9 +376,9 @@
   position: absolute;
   top: 0;
   bottom: 0;
-  background: rgb(242 201 76 / 0.28);
-  border-left: 2px solid var(--gold);
-  border-right: 2px solid var(--gold);
+  background: rgb(232 225 208 / 0.14);
+  border-left: 2px solid var(--trace-hit);
+  border-right: 2px solid var(--trace-hit);
 }
 .lock-needle {
   position: absolute;
@@ -345,7 +387,8 @@
   width: 4px;
   margin-left: -2px;
   border-radius: var(--r-pill);
-  background: var(--text);
+  background: var(--trace-crit);
+  box-shadow: 0 0 6px rgb(255 255 255 / 0.7);
 }
 
 /* ---------- rewards ---------- */
@@ -357,14 +400,16 @@
   animation: sheet-up var(--t-sheet) var(--ease-out);
 }
 .reward-card.won {
-  border-color: var(--gold);
+  --corner: var(--text);
+  border-color: var(--line-strong);
 }
 .reward-card.lost {
-  border-color: var(--warn);
+  --corner: var(--warn);
 }
 .reward-headline {
-  font-size: 18px;
-  font-weight: 800;
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 400;
   text-align: center;
 }
 .reward-list {
@@ -378,8 +423,9 @@
   gap: 8px;
 }
 .reward-num {
-  font-size: 22px;
-  font-weight: 800;
+  font-family: var(--font-num);
+  font-size: 26px;
+  font-weight: 700;
 }
 .reward-unit {
   font-weight: 500;
@@ -435,15 +481,16 @@
   left: 50%;
   top: 18px;
   transform: translateX(-50%);
-  font-weight: 800;
-  font-size: 15px;
+  font-family: var(--font-num);
+  font-weight: 700;
+  font-size: 16px;
   white-space: nowrap;
   text-shadow: 0 1px 0 rgb(0 0 0 / 0.9), 0 0 6px rgb(0 0 0 / 0.6);
   animation: float-up 0.9s var(--ease-out) forwards;
 }
 .floater-hit { color: var(--text); }
 .floater-skill { color: var(--log-skill); }
-.floater-crit { color: var(--log-crit); font-size: 19px; }
+.floater-crit { color: var(--trace-crit); font-size: 20px; text-shadow: 0 1px 0 rgb(0 0 0 / 0.9), 0 0 8px rgb(255 255 255 / 0.55); }
 .floater-pet { color: var(--mend); font-size: 13px; }
 .floater-heal { color: var(--mend); }
 .floater-hurt { color: var(--warn); }
@@ -466,24 +513,6 @@
 
 /* ---------- speed button ---------- */
 
-.speed-btn {
-  min-width: var(--touch);
-  height: var(--touch);
-  padding: 0 8px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  border-radius: var(--r-control);
-  border: 1px solid var(--line);
-  background: var(--stone-raised);
-  font-size: 13px;
-  font-weight: 700;
-}
-.speed-btn.fast {
-  border-color: var(--line-strong);
-  color: var(--text);
-}
 
 /* ---------- dev console ---------- */
 
@@ -530,7 +559,8 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-weight: 750;
+  font-family: var(--font-display);
+  font-size: 17px;
   animation: chest-bump 0.42s var(--ease-out);
 }
 .fish-rarity {
@@ -557,8 +587,8 @@
 .water {
   position: relative;
   overflow: hidden;
-  border-radius: var(--r-control);
-  border: 1px solid var(--line);
+  border-radius: var(--r-carve);
+  border: 1px solid var(--ring-dim);
   background: linear-gradient(var(--water-top), var(--water-deep));
 }
 .catch-bar {
