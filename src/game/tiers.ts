@@ -1,11 +1,11 @@
 // Difficulty tiers. A run is FLOORS_PER_TIER floors; beating the last floor's boss
 // unlocks the next tier, which replays the floors at greater depth: Mortal floor 1
-// fights like floor 101, so monsters, gold and item levels keep climbing, and each
+// fights like floor 31, so monsters, gold and item levels keep climbing, and each
 // tier adds rarity luck on top.
 
 import type { GameState } from './types';
 
-export const FLOORS_PER_TIER = 100;
+export const FLOORS_PER_TIER = 30;
 
 export interface TierDef {
   id: string;

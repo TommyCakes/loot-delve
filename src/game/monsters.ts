@@ -7,12 +7,12 @@ interface MonsterType {
   sprite?: string; // e.g. 'sprites/monsters/rat.png'
 }
 
-// Five themes of 20 floors cover a tier's 100 floors; each difficulty tier replays them deeper.
+// Five themes of 6 floors cover a tier's 30 floors; each difficulty tier replays them deeper.
 // Sprites are 64x64 tiles cut from the RLTiles pack (see public/sprites/CREDITS.md).
 const m = (name: string, file: string): MonsterType => ({ name, sprite: `sprites/monsters/${file}.png` });
 
-// One theme per 20 floors. No humans: brutes, undead, reptiles, demons, abyss things.
-export const FLOORS_PER_THEME = 20;
+// One theme per 6 floors. No humans: brutes, undead, reptiles, demons, abyss things.
+export const FLOORS_PER_THEME = 6;
 const THEMES: { theme: string; monsters: MonsterType[]; boss: MonsterType }[] = [
   {
     theme: 'Troll Warrens',
@@ -46,7 +46,7 @@ const themeAt = (floor: number) => THEMES[Math.min(Math.floor((floor - 1) / FLOO
 
 export const floorTheme = (floor: number) => themeAt(floor).theme;
 
-/** A monster for a floor (1-100, picks the theme) at a depth (tier-adjusted, sets the numbers). */
+/** A monster for a floor (1-30, picks the theme) at a depth (tier-adjusted, sets the numbers). */
 export const spawnMonster = (floor: number, isBoss: boolean, depth = floor): Monster => {
   const theme = themeAt(floor);
   const type = isBoss ? theme.boss : pick(theme.monsters);

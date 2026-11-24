@@ -2,7 +2,7 @@
 // UI re-renders after each call. Keep it this way so balancing can be tested
 // without a browser.
 
-import { FLOORS_PER_TIER, canEnterTier, depth, reachFloor, tierDef, unlockNextTier } from './tiers';
+import { FLOORS_PER_TIER, canEnterTier, deepest, depth, reachFloor, tierDef, unlockNextTier } from './tiers';
 import {
   BOSS,
   DROP_CHANCE,
@@ -62,7 +62,7 @@ import {
   powerStrikeMult,
   secondWindHeal,
 } from './skills';
-import type { CombatEvent, GameState, Hero, Item, LogKind, Rarity, SkillId, Stats } from './types';
+import type { AutoSellRarity, CombatEvent, GameState, Hero, Item, LogKind, Rarity, SkillId, Stats } from './types';
 
 const SAVE_KEY = 'loot-delve-save';
 const SAVE_VERSION = 6;
@@ -93,6 +93,7 @@ export const newGame = (): GameState => {
   const state: GameState = {
     version: SAVE_VERSION,
     bagUpgrades: 0,
+    autoSell: null,
     shop: { offers: [], restockAt: 0 },
     fragments: 0,
     torches: TORCH_MAX,
@@ -202,7 +203,8 @@ export const log = (state: GameState, kind: LogKind, text: string, rarity?: Rari
 
 // ---------- combat ----------
 
-const isBossFight = (state: GameState) => state.killsOnFloor === KILLS_PER_FLOOR - 1;
+// >= so a fight count left over from longer floors (an old save or a hot reload) still reaches the boss
+const isBossFight = (state: GameState) => state.killsOnFloor >= KILLS_PER_FLOOR - 1;
 
 const nextFight = (state: GameState) => {
   const m = spawnMonster(state.floor, isBossFight(state), depth(state));
@@ -292,8 +294,11 @@ const onKill = (state: GameState) => {
     const minRarity = m.isBoss && mods.bossEpicPlus ? 'epic' : 'common';
     const item = generateItem(depth(state), m.isBoss, (fx.luck ?? 0) + (mods.luck ?? 0) + tierDef(state).luck, minRarity);
     const sold = addToBag(state, item);
-    if (sold) log(state, 'loot', `Bag full: sold ${item.name} for ${sold} gold.`, item.rarity);
-    else log(state, 'loot', `Found ${item.name}!`, item.rarity);
+    if (sold?.item === item) log(state, 'loot', `Bag full: sold ${item.name} for ${sold.gold} gold.`, item.rarity);
+    else {
+      log(state, 'loot', `Found ${item.name}!`, item.rarity);
+      if (sold) log(state, 'loot', `Bag full: sold ${sold.item.name} for ${sold.gold} gold.`, sold.item.rarity);
+    }
   }
 
   while (hero.xp >= xpToLevel(hero.level)) {
@@ -424,15 +429,42 @@ export const tick = (state: GameState, dt: number) => {
 export const sellValue = (rarity: Rarity, ilvl: number) =>
   Math.round(SELL_VALUE[rarity] * (1 + ilvl * 0.5));
 
-/** Put an item in the bag, or sell it if the bag is full. Returns the gold paid if it was sold, else 0. */
-export const addToBag = (state: GameState, item: Item): number => {
+/** Does the player's full-bag filter allow selling this item? Never Legendary or Mythic. */
+const autoSellable = (state: GameState, item: Item) =>
+  state.autoSell !== null && RARITIES.indexOf(item.rarity) <= RARITIES.indexOf(state.autoSell);
+
+/**
+ * Put an item in the bag. Nothing is ever lost: when the bag is full, the player's
+ * sell filter (if set) sells the new item, or makes room by selling the weakest
+ * filtered item already in the bag; otherwise the bag goes over its cap.
+ * Returns what was sold to make room, if anything.
+ */
+export const addToBag = (state: GameState, item: Item): { item: Item; gold: number } | null => {
   if (state.inventory.length < bagCap(state)) {
     state.inventory.unshift(item);
-    return 0;
+    return null;
   }
-  const value = sellValue(item.rarity, item.itemLevel);
-  state.hero.gold += value;
-  return value;
+  let victim: Item | null = autoSellable(state, item) ? item : null;
+  if (!victim) {
+    for (const it of state.inventory) {
+      if (!autoSellable(state, it)) continue;
+      const worse =
+        !victim ||
+        RARITIES.indexOf(it.rarity) < RARITIES.indexOf(victim.rarity) ||
+        (it.rarity === victim.rarity && it.itemLevel <= victim.itemLevel);
+      if (worse) victim = it;
+    }
+  }
+  if (victim !== item) state.inventory.unshift(item); // kept, even past the cap
+  if (!victim) return null;
+  if (victim !== item) state.inventory = state.inventory.filter((it) => it !== victim);
+  const gold = sellValue(victim.rarity, victim.itemLevel);
+  state.hero.gold += gold;
+  return { item: victim, gold };
+};
+
+export const setAutoSell = (state: GameState, rarity: AutoSellRarity | null) => {
+  state.autoSell = rarity;
 };
 
 export const equip = (state: GameState, itemId: string) => {
@@ -666,12 +698,18 @@ const normalizeSave = (s: GameState) => {
   s.floor = Math.min(s.floor, FLOORS_PER_TIER);
   s.maxFloor = Math.min(s.maxFloor, FLOORS_PER_TIER);
   s.tierBest ??= [];
+  // tiers were once 100 floors long: pull old bests (and the depth record) back inside the tier
+  s.tierBest = s.tierBest.map((b) => Math.min(b ?? 0, FLOORS_PER_TIER));
   s.tierBest[s.tier] = Math.max(s.tierBest[s.tier] ?? 0, s.maxFloor);
+  s.highestCleared = Math.min(s.highestCleared, deepest(s) - 1);
+  // floors were once 10 fights: a fight count past the boss would never reach it
+  if (!(s.killsOnFloor >= 0 && s.killsOnFloor < KILLS_PER_FLOOR)) s.killsOnFloor = 0;
   s.pendingRooms ??= null;
   s.currentRoom ??= null;
   s.roomTimer ??= 0;
   s.fragments ??= 0;
   s.bagUpgrades ??= 0;
+  if (!['common', 'rare', 'epic'].includes(s.autoSell as string)) s.autoSell = null; // never Legendary+
   s.shop ??= { offers: [], restockAt: 0 };
   s.torches ??= TORCH_MAX;
   s.torchTime ??= Date.now();

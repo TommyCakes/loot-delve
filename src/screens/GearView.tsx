@@ -1,9 +1,9 @@
 import { useRef, useState } from 'react';
 import { BAG_STEP, bagCap } from '../game/balance';
-import { equip, sell, sellUpTo, sellValue } from '../game/engine';
+import { equip, sell, sellUpTo, sellValue, setAutoSell } from '../game/engine';
 import { buyBagUpgrade, nextBagCost } from '../game/shop';
 import { STAT_LABEL, formatStat, itemScore } from '../game/items';
-import type { GameState, Item, Slot } from '../game/types';
+import type { AutoSellRarity, GameState, Item, Slot } from '../game/types';
 import { Icon } from '../ui/Icon';
 import { RARITY_LABEL, SLOT_LABEL } from '../ui/labels';
 import { Button, Delta } from '../ui/primitives';
@@ -21,6 +21,13 @@ const SLOTS: { slot: Slot; label: string }[] = [
   { slot: 'helm', label: 'Helm' },
   { slot: 'chest', label: 'Chest' },
   { slot: 'ring', label: 'Ring' },
+];
+
+const SELL_FILTER: { value: AutoSellRarity | null; label: string }[] = [
+  { value: null, label: 'Never' },
+  { value: 'common', label: 'Common' },
+  { value: 'rare', label: 'Rare' },
+  { value: 'epic', label: 'Epic' },
 ];
 
 export const GearView = ({ state, act: rawAct }: Props) => {
@@ -101,7 +108,7 @@ export const GearView = ({ state, act: rawAct }: Props) => {
 
       <div className="row-between">
         <h2 className="section-title">
-          Bag {state.inventory.length}/{cap}
+          Bag <span className={state.inventory.length > cap ? 't-warn' : undefined}>{state.inventory.length}/{cap}</span>
         </h2>
         <div className="bag-actions">
           {bagCost !== null && (
@@ -120,6 +127,32 @@ export const GearView = ({ state, act: rawAct }: Props) => {
           </Button>
         </div>
       </div>
+
+      <div className="sell-filter">
+        <span className="t-caption t-muted" id="sell-filter-label">
+          Bag full: sell drops
+        </span>
+        <div className="sell-filter-options" role="radiogroup" aria-labelledby="sell-filter-label">
+          {SELL_FILTER.map((o) => (
+            <button
+              key={o.label}
+              type="button"
+              role="radio"
+              aria-checked={state.autoSell === o.value}
+              onClick={() => rawAct((s) => setAutoSell(s, o.value))}
+            >
+              {o.label}
+            </button>
+          ))}
+        </div>
+      </div>
+      <p className="t-caption t-muted sell-filter-note">
+        {state.inventory.length > cap
+          ? 'Over capacity. Nothing is lost; sell or add slots to make room.'
+          : state.autoSell
+            ? 'When the bag is full, drops of this rarity or lower are sold. Legendary and Mythic never are.'
+            : 'Nothing is sold for you. A full bag keeps filling past its cap.'}
+      </p>
 
       {state.inventory.length === 0 ? (
         <p className="empty-note">Your bag is empty. Monsters drop gear as you fight.</p>

@@ -32,7 +32,7 @@ npm run build
 
 ## Status
 
-v1 playable: auto-battle, floors with bosses every 10th fight, loot with 5 rarities and random affixes, equip/sell, 4 skills with ranks and 3 auto-cast slots, levelling, autosave.
+v1 playable: auto-battle, floors with bosses every 5th fight, loot with 5 rarities and random affixes, equip/sell, 4 skills with ranks and 3 auto-cast slots, levelling, autosave.
 
 Hero gacha: spend **gems** (premium currency, earned from bosses, first floor clears and level-ups; no real-money purchases) to summon from 13 heroes across the same 5 rarities as gear. A summoning-circle animation tints to the best rarity pulled. One active hero gives stat bonuses and a perk. Duplicates add stars (max ★5, +10% bonuses each). Pity: Epic+ every 10 pulls, Legendary+ within 60. Heroes are in `src/game/heroes.ts`, rates and costs in `src/game/gacha.ts`.
 
@@ -40,7 +40,7 @@ Pets: hatch eggs with gold (bosses sometimes drop one). The active pet attacks e
 
 Passive tree: a wheel of 8 classes (Warrior, Berserker, Thief, Ranger, Mage, Warlock, Necromancer, Paladin) around a shared start. Each branch has small nodes, a notable and a keystone with a drawback; hybrid nodes join neighbouring classes. One point per level, full reset for gold. Defined in `src/game/tree.ts`.
 
-Monsters: one theme per 5 floors (Troll Warrens, Crypts, Serpent Depths, Infernal Forge, The Abyss), boss on every 10th fight. No humans.
+Monsters: one theme per 6 floors (Troll Warrens, Crypts, Serpent Depths, Infernal Forge, The Abyss), boss on every 5th fight. No humans.
 
 Room choice: after each boss (with auto-advance on), pick one of 3 rooms for the next floor: Treasure Vault, Elite Den, Shrine of Might, Shrine of Warding, Training Grounds, Gem Cache, Wyrm Nest, Cursed Altar. Risky rooms make monsters tougher for bigger rewards. Effects last until you leave the floor. If you don't choose within 12s, the first safe room is picked. Defined in `src/game/rooms.ts`.
 

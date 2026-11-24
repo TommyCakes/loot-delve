@@ -4,7 +4,7 @@ import type { GameState, Rarity, Stats } from './types';
 
 export const TICK_SECONDS = 0.1;
 
-export const KILLS_PER_FLOOR = 10; // the 10th fight on a floor is a boss
+export const KILLS_PER_FLOOR = 5; // the 5th fight on a floor is a boss
 // Bag: starts at 80 slots; each upgrade bought adds 10.
 export const BAG_BASE = 80;
 export const BAG_STEP = 10;
@@ -31,9 +31,9 @@ export const PER_LEVEL = { maxHp: 12, attack: 2, defense: 1 };
 export const xpToLevel = (level: number) => Math.floor(20 * Math.pow(1.22, level - 1));
 
 export const monsterScale = (floor: number) => ({
-  hp: 30 * Math.pow(1.16, floor - 1),
-  attack: 5 * Math.pow(1.14, floor - 1),
-  defense: 2 + floor * 1.5,
+  hp: 30 + 8 * floor ** 1.8 * Math.pow(1.04, floor),
+  attack: 6 + 1.2 * floor ** 1.3 * Math.pow(1.045, floor),
+  defense: 2 + floor * 2,
   xp: 6 * Math.pow(1.13, floor - 1),
   gold: 3 * Math.pow(1.15, floor - 1),
 });

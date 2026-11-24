@@ -272,7 +272,7 @@ Small diamonds (a 5–6px square rotated 45°) mark a heading, the current theme
 
 ### Floor bar and depth arc (signature)
 - One inscription: tier in rune caps, a diamond, "Floor 12" in display, a chevron to open the floor map. Below it the fight status, the Auto slot (a sliding stone in a carved groove) and the speed stud.
-- The depth arc spans the tier's 100 floors: five theme bands of 20 cut by gaps, one rune tick per floor (long every tenth), reached floors in ring slate (the current band in rune), a bone needle and pip on the current floor, a bone notch at the best floor when ahead, and a carved gate at floor 100 that fills once the tier is cleared. The current band's name sits under its stretch. Step chevrons flank it. Tapping the arc or the title opens the floor map: the five bands with ranges and progress, then the tier list.
+- The depth arc spans the tier's 30 floors: five theme bands of 6 cut by gaps, one rune tick per floor (long every tenth), reached floors in ring slate (the current band in rune), a bone needle and pip on the current floor, a bone notch at the best floor when ahead, and a carved gate at floor 30 that fills once the tier is cleared. The current band's name sits under its stretch. Step chevrons flank it. Tapping the arc or the title opens the floor map: the five bands with ranges and progress, then the tier list.
 
 ### Scrying circle (signature)
 - Rim: enemy HP in blood red, draining anticlockwise from 12 o'clock; boss rims are thicker and their rune ticks turn red. Inner ring: the floor's fights as notches (done in ring slate, current in bone). Tracks curl in from the rim (bone, white-hot, frost; the pet's dotted green). Drops fly out through the top as rarity flares; Legendary and Mythic light the whole ring.

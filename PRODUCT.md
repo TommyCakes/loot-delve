@@ -33,7 +33,7 @@ Not a copy of Just Loot or LOOTFALL (mechanics are borrowed in spirit, never nam
 
 Built (as of 2026-11-18):
 
-- Auto-battle with floors, a boss every 10th fight, retreat on death, auto-advance toggle.
+- Auto-battle with floors, a boss every 5th fight, retreat on death, auto-advance toggle.
 - Loot: 4 gear slots, 5 rarities (Common, Rare, Epic, Legendary, Mythic) with random affixes; equip, sell, sell commons.
 - 4 active skills with ranks and 3 auto-cast slots; 1 skill point and 1 passive point per level.
 - Passive tree: 8-class wheel with notables, keystones with drawbacks, hybrid nodes; gold reset.

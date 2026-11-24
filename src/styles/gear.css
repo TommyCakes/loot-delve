@@ -105,6 +105,42 @@ button.gear-slot:active .sprite {
   display: flex;
   gap: var(--s-sm);
 }
+/* full-bag sell filter: a quiet row of carved choices under the bag heading */
+.sell-filter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-sm);
+  flex-wrap: wrap;
+}
+.sell-filter-options {
+  display: flex;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  overflow: hidden;
+}
+.sell-filter-options button {
+  min-height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-left: 1px solid var(--line);
+  background: none;
+  color: var(--muted);
+  font-family: var(--font-display);
+  font-size: 15px;
+  transition: color var(--t-fast) var(--ease-out), background var(--t-fast) var(--ease-out);
+}
+.sell-filter-options button:first-child {
+  border-left: 0;
+}
+.sell-filter-options button[aria-checked='true'] {
+  color: var(--text);
+  background: var(--stone);
+  box-shadow: inset 0 -2px 0 var(--ring);
+}
+.sell-filter-note {
+  margin: calc(var(--s-xs) * -1) 0 0;
+}
 
 /* ---------- shop ---------- */
 

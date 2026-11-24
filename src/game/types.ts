@@ -124,9 +124,13 @@ export interface ShopState {
   restockAt: number; // epoch ms of the next free restock
 }
 
+/** Rarities the full-bag filter may sell. Legendary and Mythic are never auto-sold. */
+export type AutoSellRarity = 'common' | 'rare' | 'epic';
+
 export interface GameState {
   version: number;
   bagUpgrades: number; // bag expansions bought (+BAG_STEP slots each)
+  autoSell: AutoSellRarity | null; // when the bag is full, sell drops up to this rarity (null: never)
   shop: ShopState;
   fragments: number; // summon fragments from mini-games
   torches: number; // mini-game plays available
@@ -137,7 +141,7 @@ export interface GameState {
   events: CombatEvent[]; // transient, stripped from saves
   nextEventId: number;
   hero: Hero;
-  floor: number; // 1..100 within the current tier
+  floor: number; // 1..30 within the current tier
   maxFloor: number; // best floor on the current tier
   tier: number; // difficulty tier index (see tiers.ts)
   tierBest: number[]; // best floor reached on each tier

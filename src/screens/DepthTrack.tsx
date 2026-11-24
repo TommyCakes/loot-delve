@@ -1,9 +1,9 @@
 import { FLOORS_PER_THEME, floorTheme } from '../game/monsters';
 import { FLOORS_PER_TIER } from '../game/tiers';
 
-// The tier's 100 floors as a carved arc: five theme bands of 20 floors, filled up to
-// the best floor reached, a bone needle on the floor being fought and a carved gate
-// at floor 100. It bows the same way as the scrying circle under it.
+// The tier's floors as a carved arc: five theme bands, filled up to the best floor
+// reached, a bone needle on the floor being fought and a carved gate at the last
+// floor. It bows the same way as the scrying circle under it.
 
 const W = 264;
 const H = 50;
@@ -11,7 +11,7 @@ const CX = W / 2;
 const R = 560; // a shallow slice of a large circle
 const CY = 16 + R; // top of the arc sits at y = 16
 const SPAN = 0.212; // half the arc's angle (radians)
-const GOAL = 0.018; // angle kept at the end for the floor-100 gate
+const GOAL = 0.018; // angle kept at the end for the last floor's gate
 const BAND_GAP = 0.012;
 const BANDS = FLOORS_PER_TIER / FLOORS_PER_THEME;
 
@@ -87,7 +87,7 @@ export const DepthTrack = ({ floor, best }: Props) => {
       })}
       {/* best floor, when ahead of the needle */}
       {best > floor && <line x1={f1(bx0)} y1={f1(by0)} x2={f1(bx1)} y2={f1(by1)} className="dt-best" />}
-      {/* floor 100: the gate to the next tier */}
+      {/* last floor: the gate to the next tier */}
       <circle cx={f1(gx)} cy={f1(gy)} r={5.5} className={cleared ? 'dt-gate open' : 'dt-gate'} />
       <circle cx={f1(gx)} cy={f1(gy)} r={1.8} className="dt-gate-eye" />
       {/* the floor being fought */}
