@@ -13,11 +13,6 @@
   align-items: center;
   text-align: center;
 }
-.floor-title {
-  font-size: 16px;
-  font-weight: 700;
-  line-height: 1.2;
-}
 .floor-sub {
   max-width: 100%;
   white-space: nowrap;
@@ -25,35 +20,284 @@
   text-overflow: ellipsis;
 }
 
-.combatant h2 {
-  font-size: 15px;
+.floor-title {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: 0.02em;
 }
-.monster.boss {
-  border-color: var(--r-legendary);
+
+/* ---------- the scrying circle ---------- */
+
+.ring {
+  position: relative;
+  width: min(100%, 340px);
+  aspect-ratio: 1;
+  margin: 2px auto 0;
+  transition: opacity 0.3s var(--ease-out);
 }
-.monster.resting {
-  opacity: 0.5;
-  transition: opacity var(--t-fast) var(--ease-out);
+.ring.resting {
+  opacity: 0.45;
+}
+.ring-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.ring-bed {
+  fill: none;
+  stroke: var(--ring-dim);
+  stroke-width: 12;
+}
+.ring-runes line {
+  stroke: var(--rune);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  opacity: 0.55;
+}
+.ring-runes line.long {
+  stroke-width: 2.5;
+  opacity: 0.9;
+}
+.ring-hp {
+  fill: none;
+  stroke: var(--hp);
+  stroke-width: 12;
+  transition: d 0.25s var(--ease-out);
+}
+.ring.boss .ring-hp {
+  stroke-width: 16;
+}
+.ring.boss .ring-runes line {
+  stroke: var(--hp);
+}
+.ring-notch {
+  fill: none;
+  stroke: var(--ring-dim);
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+.ring-notch.done {
+  stroke: var(--ring);
+}
+.ring-notch.now {
+  stroke: var(--text);
+}
+.ring-inner {
+  fill: none;
+  stroke: var(--ring);
+  stroke-width: 1;
+  stroke-dasharray: 2 5;
+}
+.ring-disc {
+  fill: var(--stone);
+  stroke: var(--ring);
+  stroke-width: 2;
+}
+
+/* hits curl in, then fade */
+.trace {
+  fill: none;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: trace-in 0.76s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.trace-hit {
+  stroke: var(--trace-hit);
+  stroke-width: 1.5;
+}
+.trace-skill {
+  stroke: var(--trace-hit);
+  stroke-width: 3.5;
+}
+.trace-crit {
+  stroke: var(--trace-crit);
+  stroke-width: 3;
+  filter: drop-shadow(0 0 4px rgb(255 246 214 / 0.8));
+}
+.trace-pet {
+  stroke: var(--trace-pet);
+  stroke-width: 1.5;
+  stroke-dasharray: 0.02 0.03;
+  stroke-dashoffset: 0;
+  animation: trace-fade 0.76s ease-out forwards;
+}
+@keyframes trace-in {
+  35% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+@keyframes trace-fade {
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* loot flies out in its rarity colour (The Light Means Loot Rule) */
+.flare {
+  --flare: var(--r-common);
+}
+.flare.r-rare { --flare: var(--r-rare); }
+.flare.r-epic { --flare: var(--r-epic); }
+.flare.r-legendary { --flare: var(--r-legendary); }
+.flare.r-mythic { --flare: var(--r-mythic); }
+.flare-path {
+  fill: none;
+  stroke: var(--flare);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  filter: drop-shadow(0 0 5px var(--flare));
+  animation: flare-out 1.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.flare-burst {
+  fill: var(--flare);
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  filter: drop-shadow(0 0 8px var(--flare));
+  animation: flare-burst 1.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.flare.r-legendary .flare-path,
+.flare.r-mythic .flare-path {
+  stroke-width: 5;
+}
+@keyframes flare-out {
+  30% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+@keyframes flare-burst {
+  0%,
+  22% {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  34% {
+    opacity: 1;
+    transform: scale(1.6);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+/* a Legendary or Mythic drop lights the whole ring for a moment */
+.ring.flaring.r-legendary { --flare: var(--r-legendary); }
+.ring.flaring.r-mythic { --flare: var(--r-mythic); }
+.ring.flaring .ring-bed {
+  animation: ring-glow 1.4s ease-out;
+}
+@keyframes ring-glow {
+  15% {
+    stroke: var(--flare);
+    filter: drop-shadow(0 0 14px var(--flare));
+  }
+}
+
+.ring-centre {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 40%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 2px;
+}
+.ring-centre .sprite {
+  border: 0;
+  background: none;
+}
+.ring-name {
+  font-family: var(--font-display);
+  font-size: 19px;
+  line-height: 1.1;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ring-hp-text {
+  font: 700 18px/1 var(--font-num);
+  color: var(--hp);
+}
+.ring-hp-text span {
+  font-weight: 500;
+  font-size: 14px;
+  color: var(--muted);
+}
+.ring-meta {
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.ring-centre .floaters {
+  top: -10px;
+  left: 50%;
+  margin-left: -32px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trace,
+  .flare-path,
+  .flare-burst,
+  .ring.flaring .ring-bed {
+    animation-duration: 0.01s;
+  }
+}
+
+/* ---------- hero strip, readouts, drop strip ---------- */
+
+.hero-strip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 .hero-line {
   display: flex;
   align-items: center;
   gap: 6px;
+  margin-bottom: 4px;
 }
-
-.pet-line {
+.hero-name {
+  font-family: var(--font-display);
+  font-size: 17px;
+}
+.pet-chip {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 6px;
-  margin-top: 2px;
+  gap: 3px;
+  width: 40px;
 }
-.pet-line .sprite {
+.pet-chip .sprite {
   border-width: 1px;
   border-radius: var(--r-bar);
 }
 .pet-swing {
-  flex: 1;
-  height: 4px;
+  width: 100%;
+  height: 3px;
   border-radius: var(--r-pill);
   background: var(--track);
   overflow: hidden;
@@ -61,6 +305,107 @@
 .pet-swing > div {
   height: 100%;
   background: var(--mend);
+}
+
+.readouts {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.3fr;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.readout {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+}
+.readout + .readout {
+  border-left: 1px solid var(--line);
+}
+.readout-num {
+  font: 700 26px/1 var(--font-num);
+  letter-spacing: -0.01em;
+}
+.readout-num.crit {
+  color: var(--trace-crit);
+  text-shadow: 0 0 10px rgb(255 246 214 / 0.35);
+}
+.readout-num small {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.readout-label {
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.readout-bar {
+  height: 4px;
+  border-radius: var(--r-pill);
+  background: var(--track);
+  overflow: hidden;
+}
+.readout-bar span {
+  display: block;
+  height: 100%;
+  background: var(--hp);
+  transition: width 0.2s var(--ease-out);
+}
+.readout.hp .floaters {
+  top: -8px;
+  left: auto;
+  right: 18px;
+}
+
+.drop-strip {
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  border-radius: var(--r-control);
+  background: var(--stone);
+  font-weight: 650;
+  font-size: 14px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.drop-strip > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  animation: drop-in 0.5s var(--ease-out);
+}
+.drop-strip.empty {
+  font-weight: 400;
+}
+.drop-strip.r-legendary,
+.drop-strip.r-mythic {
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+.drop-strip.r-legendary { color: var(--r-legendary); }
+.drop-strip.r-mythic { color: var(--r-mythic); }
+@keyframes drop-in {
+  from {
+    transform: translateY(8px);
+    opacity: 0;
+  }
+}
+
+.log-toggle {
+  align-self: center;
+  min-height: var(--touch);
+  padding: 0 14px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--line-strong);
 }
 
 .skill-row {

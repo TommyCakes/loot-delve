@@ -4,7 +4,7 @@ Read this first on any machine (PC, Mac, phone/cloud session). It is the handoff
 
 ## What it is
 
-A mobile-first, number-driven dungeon grinder (auto-battle, loot, builds, gacha) in the spirit of Just Loot and LOOTFALL, but original. Product truth: `PRODUCT.md`. Visual system: `DESIGN.md` ("The Torchlit Tally"). Plan: web first, then iOS via TestFlight.
+A mobile-first, number-driven dungeon grinder (auto-battle, loot, builds, gacha) in the spirit of Just Loot and LOOTFALL, but original. Product truth: `PRODUCT.md`. Visual system: being redesigned as "Scrying Ring" (direction contract in `.impeccable/surfaces/src-screens-fightview-tsx.md`); `DESIGN.md` still describes the old "Torchlit Tally" until the redesign finishes. Plan: web first, then iOS via TestFlight.
 
 ## Run it
 
@@ -21,8 +21,8 @@ On Tommy's Windows PC, Node lives in WSL2 via nvm: run npm through `wsl -e bash 
 
 - `src/game/`: all rules as plain TypeScript, no React. Simulate balance headless with `npx tsx` scripts.
   - `balance.ts` every tunable number; `engine.ts` tick, combat, kills, actions, save/load
-  - `items.ts`, `monsters.ts`, `skills.ts`, `heroes.ts` + `gacha.ts`, `pets.ts`, `tree.ts` (8-class passive wheel), `rooms.ts` (room choice after bosses), `minigames.ts` (torches, boosts, game list), `arcade.ts` (wheel, descent and vault rules and payouts), `dev.ts` (developer console actions)
-- `src/screens/`: one component per screen; `games/` holds the three mini-games
+  - `items.ts`, `monsters.ts`, `skills.ts`, `heroes.ts` + `gacha.ts`, `pets.ts`, `tree.ts` (8-class passive wheel), `rooms.ts` (room choice after bosses), `minigames.ts` (torches, boosts, game list), `arcade.ts` (wheel, descent, vault and fishing rules and payouts), `dev.ts` (developer console actions)
+- `src/screens/`: one component per screen; `games/` holds the four mini-games
 - `src/ui/`: shared primitives (Button, Sheet dialog, Gold/Gems, Stars, Tag, Delta, Icon set, Sprite, Bar, Segmented)
 - `src/styles/`: `tokens.css` (all colours/sizes; names match DESIGN.md), `base.css`, `ui.css`, per-screen files
 - `public/sprites/`: RLTiles monster/pet/room tiles + owner-supplied hero portraits (see `CREDITS.md`)
@@ -46,7 +46,9 @@ Next, in Tommy's order:
 2. Enchantments
 3. Salvage
 4. Mythic hero portrait (Mythic heroes use the text fallback)
-5. Balance pass (progress is fast early, gold piles up, pets max quickly)
-6. Then a real visual redesign: Tommy finds v0.1 "a little soulless". Treat it as a new visual direction, not a polish.
+5. Balance pass (progress is fast early, gold piles up, pets max quickly), plus more gold sinks
+6. Visual redesign "Scrying Ring" (chosen 2026-11-24 over Lit Glass and Foil Pull; Tommy wanted loot to feel good and less generic, and will supply some art). Phase 1 done: new tokens (void and slate), Marcellus + Barlow Semi Condensed via @fontsource, Fight screen as a carved circle (`ScryingRing.tsx`: enemy HP rim, floor notches, hit tracks, rarity drop flares; readouts; log behind a tap). Phase 2: shared components, then tree/gear/summon as circles. Phase 3: other screens and mini-games, check at 375px, rewrite DESIGN.md from the built world. Open: track colours must avoid rarity, gold and gem hues; art wanted from Tommy: monster portraits, a rune-ring texture.
 
-Undecided: monetization (gems are earn-only), Android, cloud saves/accounts.
+Before an App Store release: confirm the RLTiles sprite licence (the zip had none), then iOS via TestFlight.
+
+Undecided: monetization (gems are earn-only), Android, cloud saves/accounts (saves are per-browser, so PC and phone progress are separate).

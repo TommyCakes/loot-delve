@@ -1,18 +1,26 @@
 /*
- * Design tokens for "The Torchlit Tally" (see DESIGN.md).
- * Names map 1:1 to the DESIGN.md frontmatter; components use only these.
+ * Design tokens for "Scrying Ring" (redesign in progress; DESIGN.md is rewritten
+ * at the end of the redesign). Components use only these.
  */
 :root {
-  /* neutrals: stone surfaces */
-  --dusk: #121016; /* dungeon-dusk: page background */
-  --stone: #1d1a23; /* crypt-stone: cards, rows, bars, sheets */
-  --stone-raised: #26222e; /* raised-stone: secondary buttons, frames on cards */
-  --line: #3a3444; /* chisel-line: 1px borders and dividers */
-  --line-strong: #544b62; /* hover border on chiselled edges */
-  --text: #ece8f1; /* parchment-text */
-  --muted: #9a92a6; /* ash-muted */
-  --track: #0c0a10; /* empty bar track */
-  --scrim: rgb(5 4 8 / 0.62);
+  /* neutrals: a near-black void and slate-blue carving */
+  --dusk: #07080c; /* void: page background */
+  --stone: #0e1118; /* void-stone: cards, rows, bars, sheets */
+  --stone-raised: #161b25; /* raised-stone: secondary buttons, frames on cards */
+  --line: #222b3a; /* carved-line: 1px borders and dividers */
+  --line-strong: #3d5470; /* ring-slate: hover border, carved rings */
+  --text: #e3e8ef; /* bone-text */
+  --muted: #8796aa; /* slate-muted */
+  --track: #04050a; /* empty bar track */
+  --scrim: rgb(3 4 8 / 0.66);
+
+  /* the scrying circle */
+  --ring: #3d5470; /* carved ring stroke */
+  --ring-dim: #182131; /* ring bed and empty arcs */
+  --rune: #5c7896; /* rune ticks */
+  --trace-hit: #e8e1d0; /* bone: a normal hit's track */
+  --trace-crit: #fff6d6; /* white-hot: a crit's track */
+  --trace-pet: #5cc98a; /* the pet's track (mend family) */
 
   /* the one torch */
   --torch: #e0a84a; /* torch-amber: next action only */
@@ -39,10 +47,10 @@
   --shade: rgb(0 0 0 / 0.45); /* cooldown overlay */
   --bar-text: #ffffff;
   --bar-text-shadow: rgb(0 0 0 / 0.9);
-  --node-fill: #1a1720;
-  --node-stroke: #4a4356;
-  --tree-glow: #211c29;
-  --tree-edge: #141118;
+  --node-fill: #10141c;
+  --node-stroke: #33445c;
+  --tree-glow: #141b27;
+  --tree-edge: #0b0e14;
   --summon-glow: #1f1530;
   --summon-dark: #07050b;
   --flash: #ffffff;
@@ -68,6 +76,8 @@
   --c-hybrid: #c9a2ff;
 
   /* type */
+  --font-display: 'Marcellus', 'Iowan Old Style', Georgia, serif; /* carved inscription: names, titles */
+  --font-num: 'Barlow Semi Condensed', var(--font-ui); /* readouts and big numbers */
   --font-ui: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-log: ui-monospace, 'Cascadia Mono', Menlo, monospace;
 

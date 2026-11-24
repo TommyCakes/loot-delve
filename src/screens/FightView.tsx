@@ -12,6 +12,7 @@ import { Icon } from '../ui/Icon';
 import { Stars } from '../ui/primitives';
 import { Sprite } from '../ui/Sprite';
 import { RoomChoice } from './RoomChoice';
+import { ScryingRing } from './ScryingRing';
 
 interface Props {
   state: GameState;
@@ -46,10 +47,11 @@ export const FightView = ({ state, act }: Props) => {
   const room = state.currentRoom ? ROOMS[state.currentRoom] : undefined;
   const logRef = useRef<HTMLOListElement>(null);
   const lastId = state.log[state.log.length - 1]?.id;
+  const [logOpen, setLogOpen] = useState(false);
 
   useEffect(() => {
-    logRef.current?.scrollTo({ top: logRef.current.scrollHeight });
-  }, [lastId]);
+    if (logOpen) logRef.current?.scrollTo({ top: logRef.current.scrollHeight });
+  }, [lastId, logOpen]);
 
   // floating damage numbers: collect new combat events, drop them after their animation
   const [floaters, setFloaters] = useState<Floater[]>([]);
@@ -65,6 +67,21 @@ export const FightView = ({ state, act }: Props) => {
       return [...alive, ...added].slice(-14);
     });
   }, [lastEventId, state.events]);
+
+  // readouts: the last blow landed, the last crit, and loot as it drops
+  const [lastHit, setLastHit] = useState<number | null>(null);
+  const [lastCrit, setLastCrit] = useState<number | null>(null);
+  useEffect(() => {
+    for (const e of state.events) {
+      if (e.target !== 'monster' || e.amount <= 0) continue;
+      if (e.kind === 'crit') setLastCrit(e.amount);
+      else setLastHit(e.amount);
+    }
+  }, [lastEventId, state.events]);
+  const drops = state.log
+    .filter((e) => e.kind === 'loot' && e.rarity)
+    .map((e) => ({ id: e.id, rarity: e.rarity!, text: e.text }));
+  const lastDrop = drops[drops.length - 1];
 
   const fighting = state.respawnTimer <= 0;
   const status = state.pendingRooms
@@ -130,52 +147,80 @@ export const FightView = ({ state, act }: Props) => {
       {state.pendingRooms ? (
         <RoomChoice state={state} act={act} />
       ) : (
-        <section className={`card combatant monster ${monster.isBoss ? 'boss' : ''} ${fighting ? '' : 'resting'}`}>
+        <ScryingRing
+          hp={monster.hp}
+          maxHp={monster.maxHp}
+          boss={monster.isBoss}
+          resting={!fighting}
+          kills={state.killsOnFloor}
+          killsPerFloor={KILLS_PER_FLOOR}
+          events={state.events}
+          drops={drops}
+        >
           <Floaters events={floaters} target="monster" />
-          <Sprite
-            src={monster.sprite}
-            label={monster.name}
-            size={64}
-            rarity={monster.isBoss ? 'legendary' : undefined}
-          />
-          <div className="grow">
-            <div className="row-between">
-              <h2 className="t-title">{monster.name}</h2>
-              <span className="t-caption t-muted">Lv {monster.level}</span>
-            </div>
-            <Bar value={monster.hp} max={monster.maxHp} kind="enemy" />
-            <p className="t-caption t-muted">
-              Attack {monster.attack} · Defense {monster.defense}
-            </p>
-          </div>
-        </section>
+          <Sprite src={monster.sprite} label={monster.name} size={64} />
+          <h2 className="ring-name">{monster.name}</h2>
+          <p className="ring-hp-text">
+            {Math.ceil(monster.hp).toLocaleString()}
+            <span> / {Math.ceil(monster.maxHp).toLocaleString()}</span>
+          </p>
+          <p className="ring-meta">
+            {monster.isBoss ? 'Boss · ' : ''}Lv {monster.level} · Atk {monster.attack} · Def {monster.defense}
+          </p>
+        </ScryingRing>
       )}
 
-      <section className="card combatant">
-        <Floaters events={floaters} target="hero" />
-        <Sprite src={heroDef.sprite} label={heroDef.name} size={56} rarity={heroDef.rarity} smooth />
+      <section className="hero-strip" aria-label="Your hero">
+        <Sprite src={heroDef.sprite} label={heroDef.name} size={44} rarity={heroDef.rarity} smooth />
         <div className="grow">
           <div className="hero-line">
-            <h2 className={`t-title t-${heroDef.rarity}`}>{heroDef.name}</h2>
+            <h2 className={`hero-name t-${heroDef.rarity}`}>{heroDef.name}</h2>
             <span className="t-caption t-muted">Lv {hero.level}</span>
             <Stars count={stars} />
           </div>
-          <Bar value={hero.hp} max={stats.maxHp} kind="hp" />
           <Bar value={hero.xp} max={xpToLevel(hero.level)} kind="xp" label={`XP ${hero.xp} / ${xpToLevel(hero.level)}`} />
-          {pet && (
-            <div className="pet-line">
-              <Sprite src={pet.sprite} label={pet.name} size={24} rarity={pet.rarity} />
-              <span className="t-caption">
-                <span className={`t-${pet.rarity}`}>{pet.name}</span>
-                <span className="t-muted"> · Lv {state.pets[pet.id]?.level}</span>
-              </span>
-              <div className="pet-swing" aria-hidden>
-                <div style={{ width: `${(1 - state.petSwing / PET_ATTACK_INTERVAL) * 100}%` }} />
-              </div>
+        </div>
+        {pet && (
+          <div className="pet-chip" aria-label={`${pet.name}, level ${state.pets[pet.id]?.level}`}>
+            <Sprite src={pet.sprite} label={pet.name} size={32} rarity={pet.rarity} />
+            <div className="pet-swing" aria-hidden>
+              <div style={{ width: `${(1 - state.petSwing / PET_ATTACK_INTERVAL) * 100}%` }} />
             </div>
-          )}
+          </div>
+        )}
+      </section>
+
+      <section className="readouts" aria-label="Fight readouts">
+        <div className="readout">
+          <span className="readout-num">{lastHit?.toLocaleString() ?? '–'}</span>
+          <span className="readout-label">Last hit</span>
+        </div>
+        <div className="readout">
+          <span className="readout-num crit">{lastCrit?.toLocaleString() ?? '–'}</span>
+          <span className="readout-label">Last crit</span>
+        </div>
+        <div className="readout hp">
+          <Floaters events={floaters} target="hero" />
+          <span className="readout-num">
+            {Math.ceil(hero.hp).toLocaleString()}
+            <small> / {Math.ceil(stats.maxHp).toLocaleString()}</small>
+          </span>
+          <span className="readout-bar" aria-hidden>
+            <span style={{ width: `${Math.max(0, Math.min(100, (hero.hp / stats.maxHp) * 100))}%` }} />
+          </span>
+          <span className="readout-label">Your HP</span>
         </div>
       </section>
+
+      <p className={`drop-strip ${lastDrop ? `r-${lastDrop.rarity}` : 'empty'}`} aria-live="polite">
+        {lastDrop ? (
+          <span className={`t-${lastDrop.rarity}`} key={lastDrop.id}>
+            {lastDrop.text}
+          </span>
+        ) : (
+          <span className="t-muted">Loot flies out of the circle as it drops.</span>
+        )}
+      </p>
 
       <section className="skill-row" aria-label="Equipped skills">
         {hero.skillSlots.map((id, i) => {
@@ -202,13 +247,24 @@ export const FightView = ({ state, act }: Props) => {
       </section>
       {hero.buff && <p className="buff t-caption">Battle Cry active · {hero.buff.timeLeft.toFixed(1)}s</p>}
 
-      <ol className="log" ref={logRef} aria-live="polite" aria-label="Combat log">
-        {state.log.map((e) => (
-          <li key={e.id} className={`log-${e.kind} ${e.rarity ? `t-${e.rarity}` : ''}`}>
-            {e.text}
-          </li>
-        ))}
-      </ol>
+      <button
+        type="button"
+        className="log-toggle"
+        aria-expanded={logOpen}
+        aria-controls="combat-log"
+        onClick={() => setLogOpen((o) => !o)}
+      >
+        {logOpen ? 'Hide combat log' : 'Show combat log'}
+      </button>
+      {logOpen && (
+        <ol className="log" id="combat-log" ref={logRef} aria-live="polite" aria-label="Combat log">
+          {state.log.map((e) => (
+            <li key={e.id} className={`log-${e.kind} ${e.rarity ? `t-${e.rarity}` : ''}`}>
+              {e.text}
+            </li>
+          ))}
+        </ol>
+      )}
     </div>
   );
 };
