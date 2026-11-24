@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { BAG_STEP, bagCap } from '../game/balance';
 import { equip, sell, sellUpTo, sellValue } from '../game/engine';
 import { buyBagUpgrade, nextBagCost } from '../game/shop';
@@ -22,8 +22,21 @@ const SLOTS: { slot: Slot; label: string }[] = [
   { slot: 'ring', label: 'Ring' },
 ];
 
-export const GearView = ({ state, act }: Props) => {
+export const GearView = ({ state, act: rawAct }: Props) => {
   const [selectedId, setSelectedId] = useState<string | null>(null);
+
+  // Hold the list still while the tab is open: loot from combat joins at the bottom
+  // instead of pushing rows down under the player's thumb. The player's own actions
+  // (equip, sell, upgrade) reset it to the bag's newest-first order.
+  const order = useRef<Map<string, number> | null>(null);
+  if (!order.current) order.current = new Map(state.inventory.map((item, i) => [item.id, i]));
+  const ranks = order.current;
+  for (const item of state.inventory) if (!ranks.has(item.id)) ranks.set(item.id, ranks.size);
+  const bag = [...state.inventory].sort((a, b) => ranks.get(a.id)! - ranks.get(b.id)!);
+  const act = (fn: (s: GameState) => void) => {
+    order.current = null;
+    rawAct(fn);
+  };
   const { equipped } = state.hero;
   const selected =
     state.inventory.find((i) => i.id === selectedId) ??
@@ -82,7 +95,7 @@ export const GearView = ({ state, act }: Props) => {
         <p className="empty-note">Your bag is empty. Monsters drop gear as you fight.</p>
       ) : (
         <ul className="item-list">
-          {state.inventory.map((item) => {
+          {bag.map((item) => {
             const current = equipped[item.slot];
             const diff = itemScore(item) - (current ? itemScore(current) : 0);
             return (
