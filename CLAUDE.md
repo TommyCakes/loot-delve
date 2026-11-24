@@ -49,6 +49,11 @@ Next, in Tommy's order:
 5. Balance pass (progress is fast early, gold piles up, pets max quickly), plus more gold sinks
 6. Visual redesign "Scrying Ring" (chosen 2026-11-24 over Lit Glass and Foil Pull; Tommy wanted loot to feel good and less generic, and will supply some art). Phase 1 done: new tokens (void and slate), Marcellus + Barlow Semi Condensed via @fontsource, Fight screen as a carved circle (`ScryingRing.tsx`: enemy HP rim, floor notches, hit tracks, rarity drop flares; readouts; log behind a tap). Phase 2: shared components, then tree/gear/summon as circles. Phase 3: other screens and mini-games, check at 375px, rewrite DESIGN.md from the built world. Open: track colours must avoid rarity, gold and gem hues; art wanted from Tommy: monster portraits, a rune-ring texture.
 
+Ideas to plan (Tommy, 2026-11-24, not yet designed):
+- Difficulty tiers: a full run is 100 floors, replayed on harder tiers with better loot. Give the tiers flavourful names instead of easy/medium/hard (Tommy floated angelic, demonic). Today there are 5 floor themes of 5 floors each, so 100 floors needs more themes or tier variants of the existing ones (keep the one-theme-per-5-floors rule).
+- Dungeons: separate runs alongside the main floors (shape undecided: themed, timed, or keyed).
+- Endless mode: floors past the cap that keep scaling, for leaderboards or bragging.
+
 Before an App Store release: confirm the RLTiles sprite licence (the zip had none), then iOS via TestFlight.
 
 Undecided: monetization (gems are earn-only), Android, cloud saves/accounts (saves are per-browser, so PC and phone progress are separate).
