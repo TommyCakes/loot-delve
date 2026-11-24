@@ -1,80 +1,92 @@
 ---
 name: Loot Delve
-description: A number-driven dungeon grinder for phones, lit like a tally sheet by torchlight.
+description: A number-driven dungeon grinder for phones, read through a carved scrying circle on a near-black void.
 colors:
-  dungeon-dusk: "#121016"
-  crypt-stone: "#1d1a23"
-  raised-stone: "#26222e"
-  chisel-line: "#3a3444"
-  parchment-text: "#ece8f1"
-  ash-muted: "#9a92a6"
+  void: "#07080c"
+  void-glow: "#0d1220"
+  void-stone: "#0e1118"
+  raised-stone: "#161b25"
+  carved-line: "#222b3a"
+  ring-slate: "#3d5470"
+  ring-bed: "#182131"
+  rune: "#5c7896"
+  bone-text: "#e3e8ef"
+  slate-muted: "#8796aa"
+  empty-track: "#04050a"
+  trace-bone: "#e8e1d0"
+  trace-white-hot: "#ffffff"
+  trace-frost: "#c4f2df"
   torch-amber: "#e0a84a"
   torch-ink: "#1a1206"
   coin-gold: "#f2c94c"
   gem-cyan: "#5fd4e8"
+  shard-lime: "#c4e05a"
   blood-hp: "#d9534f"
   foe-crimson: "#b23a48"
   rune-xp: "#5b8def"
   mend-green: "#5cc98a"
   warn-red: "#e06c6c"
+  risk-ember: "#ffb08a"
   rarity-common: "#b8b4bf"
   rarity-rare: "#4fa3ff"
   rarity-epic: "#b57bff"
   rarity-legendary: "#ff9a3c"
   rarity-mythic: "#ff4f7b"
 typography:
+  display:
+    fontFamily: "Marcellus, 'Iowan Old Style', Georgia, serif"
+    fontSize: "22px"
+    fontWeight: 400
+    lineHeight: 1.1
+    letterSpacing: "0.02em"
   headline:
-    fontFamily: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
-    fontSize: "16px"
-    fontWeight: 700
-    lineHeight: 1.3
+    fontFamily: "Marcellus, 'Iowan Old Style', Georgia, serif"
+    fontSize: "19px"
+    fontWeight: 400
+    lineHeight: 1.2
   title:
-    fontFamily: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
+    fontFamily: "Marcellus, 'Iowan Old Style', Georgia, serif"
+    fontSize: "17px"
+    fontWeight: 400
+    lineHeight: 1.2
+  inscription:
+    fontFamily: "Marcellus, 'Iowan Old Style', Georgia, serif"
     fontSize: "15px"
+    fontWeight: 400
+    letterSpacing: "0.1em"
+  readout:
+    fontFamily: "'Barlow Semi Condensed', system-ui, sans-serif"
+    fontSize: "26px"
+    fontWeight: 700
+    lineHeight: 1
+    letterSpacing: "-0.01em"
+  figure:
+    fontFamily: "'Barlow Semi Condensed', system-ui, sans-serif"
+    fontSize: "16px"
     fontWeight: 600
-    lineHeight: 1.4
   body:
     fontFamily: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
     fontSize: "15px"
     fontWeight: 400
     lineHeight: 1.4
-  title-small:
-    fontFamily: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
-    fontSize: "14px"
-    fontWeight: 600
-    lineHeight: 1.3
-  label:
-    fontFamily: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
-    fontSize: "13px"
-    fontWeight: 600
-    letterSpacing: "0.08em"
   caption:
     fontFamily: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
     fontSize: "12px"
     fontWeight: 400
     lineHeight: 1.3
-  micro:
+  label:
     fontFamily: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
     fontSize: "11px"
     fontWeight: 650
-    lineHeight: 1.3
-  tag:
-    fontFamily: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
-    fontSize: "10px"
-    fontWeight: 700
-    letterSpacing: "0.04em"
-  log:
-    fontFamily: "ui-monospace, 'Cascadia Mono', Menlo, monospace"
-    fontSize: "13px"
-    fontWeight: 400
-    lineHeight: 1.4
+    letterSpacing: "0.12em"
 rounded:
+  carve: "3px"
   tag: "4px"
   bar: "6px"
   control: "10px"
-  card: "12px"
   sheet: "16px"
   pill: "999px"
+  ring: "50%"
 spacing:
   xs: "4px"
   sm: "8px"
@@ -89,210 +101,206 @@ components:
     padding: "0 16px"
     height: "44px"
   button-default:
-    backgroundColor: "{colors.raised-stone}"
-    textColor: "{colors.parchment-text}"
+    backgroundColor: "{colors.void-stone}"
+    textColor: "{colors.bone-text}"
     rounded: "{rounded.control}"
     padding: "0 16px"
     height: "44px"
   button-small:
-    backgroundColor: "{colors.raised-stone}"
-    textColor: "{colors.parchment-text}"
+    backgroundColor: "{colors.void-stone}"
+    textColor: "{colors.bone-text}"
     rounded: "{rounded.control}"
     padding: "0 12px"
     height: "36px"
-  card:
-    backgroundColor: "{colors.crypt-stone}"
-    textColor: "{colors.parchment-text}"
-    rounded: "{rounded.card}"
-    padding: "12px"
-  list-row:
-    backgroundColor: "{colors.crypt-stone}"
-    textColor: "{colors.parchment-text}"
-    rounded: "{rounded.control}"
-    padding: "8px 10px"
-  tab-bar:
-    backgroundColor: "{colors.crypt-stone}"
-    textColor: "{colors.ash-muted}"
-    height: "64px"
-  tab-bar-active:
-    textColor: "{colors.torch-amber}"
-  pill:
+  slab:
+    backgroundColor: "{colors.void-stone}"
+    textColor: "{colors.bone-text}"
+    rounded: "{rounded.carve}"
+    padding: "12px 14px"
+  ledger-row:
+    textColor: "{colors.bone-text}"
+    padding: "9px 4px"
+  medallion:
     backgroundColor: "{colors.raised-stone}"
-    textColor: "{colors.torch-amber}"
+    rounded: "{rounded.ring}"
+    size: "56px"
+  tag-active:
+    backgroundColor: "{colors.bone-text}"
+    textColor: "{colors.void}"
+    rounded: "{rounded.tag}"
+    padding: "1px 6px"
+  speed-stud:
+    backgroundColor: "{colors.empty-track}"
+    textColor: "{colors.slate-muted}"
     rounded: "{rounded.pill}"
-    padding: "4px 12px"
-  bottom-sheet:
-    backgroundColor: "{colors.crypt-stone}"
-    textColor: "{colors.parchment-text}"
+    height: "32px"
+  sheet:
+    backgroundColor: "{colors.void-stone}"
+    textColor: "{colors.bone-text}"
     rounded: "{rounded.sheet}"
-    padding: "16px"
+    padding: "22px 16px 16px"
 ---
 
 # Design System: Loot Delve
 
 ## Overview
 
-**Creative North Star: "The Torchlit Tally"**
+**Creative North Star: "The Scrying Ring"**
 
-Loot Delve looks like a dungeon tally sheet read by torchlight. The page is dark stone with a faint violet tint, the numbers are written in plain, tough, legible type, and light falls only on what matters: the next action in Torch Amber, the currencies, and above all the rarity of loot. A two-minute check-in on a phone should read at a glance; the tally is the game.
+Every fight is one frozen event inside a carved scrying circle. The monster sits at the centre, hits curl in as tracks, the enemy's life drains around the rim, and loot flares outward in its rarity colour. The rest of the game is cut from the same stone: rings, rune ticks and carved lines on a near-black void with a faint grain, lit by a cold glow from above. It refuses the category default of stacked dark cards with gold trim.
 
-Everything is built for a thumb in portrait. Surfaces are flat panels separated by thin chiselled lines, controls are chunky with generous touch targets and a small press response, and the layout is a single centred column. Spectacle is rationed: glows, pulses and the summoning circle are reserved for loot, rarity and rewards, so when something does light up it means something.
+The world is quiet so that loot can be loud. Neutrals are cold slate, almost colourless; type is a carved inscription face for names and a condensed figure face for numbers. The only warm, saturated colours on screen are the ones that mean something: rarity on gear, heroes and pets; coin gold and gem cyan on currency; one torch on the next thing to do. Everything a player owns or collects sits inside a ring: hero portraits, pets, item sprites, game medallions, gear slots on the Gear ring.
 
-The world is fantasy, but the interface is not ornate. There are no framed parchment borders or embossed metal; flavour comes from sprites, names and rarity colour, while the chrome stays sturdy and plain. It must never drift toward a generic SaaS dashboard: no corporate blues as the main accent, no light theme, no tidy stat cards with icons in coloured circles.
+Phone portrait, one-handed, 375px wide; a 520px column on larger screens. Animation is light enough to run at 4x speed.
 
 **Key Characteristics:**
-- Dark, violet-tinted stone surfaces; no light mode.
-- One warm accent (Torch Amber) for primary actions and "something to do" signals.
-- A fixed five-step rarity ladder whose colours mean the same thing on gear, heroes and pets.
-- Flat at rest; glow only for loot, rarity and summons.
-- Chunky, tactile controls with 44px touch targets in a single mobile column.
-- Every entity reads with or without a sprite.
+- Rings, not cards: the scrying circle, the Gear ring, the passive wheel's carved rings, circular medallions for every sprite.
+- Lists are ledgers: carved hairlines between rows, not boxed cards.
+- Panels are slabs: nearly square corners with bracket marks cut into each corner.
+- Inscriptions in Marcellus; numbers in Barlow Semi Condensed with tabular digits.
+- Colour is reserved for meaning; the stone itself stays slate and bone.
 
 ## Colors
 
-A near-black violet stone base, one warm torchlight accent, a small set of functional status colours, and the rarity ladder.
+A cold, nearly colourless stone world whose few saturated colours each carry one meaning.
 
 ### Primary
-- **Torch Amber** (#e0a84a): the only action colour. Primary buttons (filled, with Torch Ink text), the active tab, the "points to spend" badges and dots, reachable-node pulses, the room-choice frame and the summon panel border.
-- **Torch Ink** (#1a1206): text and icons on Torch Amber fills only.
+- **Torch Amber** (#e0a84a): the one next action per view: the primary button, unspent-points pill, the tab dot for something to spend, the room-choice timer. Text on it is **Torch Ink** (#1a1206).
 
-### Secondary
-- **Coin Gold** (#f2c94c): gold amounts and hero stars. Never used for actions.
-- **Gem Cyan** (#5fd4e8): gem amounts and gem log lines; the premium currency's only colour.
+### Secondary (signal colours)
+- **Bone Trace** (#e8e1d0): a normal hit's track in the circle, the floor needle on the depth arc, the Vault's marked window.
+- **White-hot Trace** (#ffffff): a crit's track and the Last crit readout, always with a white glow, never gold.
+- **Frost Trace** (#c4f2df): skills: a skill's track, a ready skill chip's edge, a slotted skill's ring, skill damage numbers and log lines. Pale mint so it stays clear of gem cyan and rare blue.
+- **Blood HP** (#d9534f): the enemy rim and every HP figure. **Foe Crimson** (#b23a48) on enemy bars.
+- **Mend Green** (#5cc98a): healing, the pet's track and swing bar, "Ready" text.
+- **Rune XP** (#5b8def): the XP bar only.
+- **Warn Red** (#e06c6c), **Risk Ember** (#ffb08a on #4a2418): danger text and risky rooms.
 
-### Tertiary (functional status)
-- **Blood HP** (#d9534f): the hero's HP bar.
-- **Foe Crimson** (#b23a48): the enemy's HP bar.
-- **Rune XP** (#5b8def): the XP bar.
-- **Mend Green** (#5cc98a): healing, pet attacks, upgrade arrows (▲), "NEW" tags.
-- **Warn Red** (#e06c6c): deaths, downgrade arrows (▼), penalties on keystones, destructive actions.
+### Tertiary (currencies)
+- **Coin Gold** (#f2c94c): gold amounts and the coin icon only. The wheel's jackpot slice, because it pays gold.
+- **Gem Cyan** (#5fd4e8): gem amounts and the gem icon only.
+- **Shard Lime** (#c4e05a): summon fragments.
 
-### Rarity
-- **Common** (#b8b4bf), **Rare** (#4fa3ff), **Epic** (#b57bff), **Legendary** (#ff9a3c), **Mythic** (#ff4f7b): item names, sprite frames, hero and pet tiles, sheet top borders, summon-circle tint and log lines for drops. Mythic frames add a soft glow in their own colour.
+### Rarity (sacred)
+- **Common** (#b8b4bf), **Rare** (#4fa3ff), **Epic** (#b57bff), **Legendary** (#ff9a3c), **Mythic** (#ff4f7b): gear, heroes, pets, drop flares, chest and fish rarity, and their names. Nothing else.
 
 ### Neutral
-- **Dungeon Dusk** (#121016): the page background.
-- **Crypt Stone** (#1d1a23): cards, list rows, the tab bar, the currency bar, bottom sheets, the combat log.
-- **Raised Stone** (#26222e): secondary buttons, pills, sprite-frame fill and anything that sits on a card.
-- **Chisel Line** (#3a3444): every 1px border, divider and empty-state dashed outline; locked tree edges.
-- **Parchment Text** (#ece8f1): primary text and numbers.
-- **Ash Muted** (#9a92a6): secondary text, inactive tabs, labels, hit lines in the log.
-
-### Effects
-Small supporting values live in `src/styles/tokens.css` and are not palette colours: the cooldown shade (45% black), bar text (white on a 90% black shadow), passive-tree node fill and stroke, the tree's radial backdrop, and the summoning overlay's glow, dark and white flash. Log lines use two extra tints: crit gold (#ffd479) and skill blue (#9fd0ff). Risky rooms use a muted rust (line #6b3b2a, tag #4a2418 with #ffb08a text).
+- **Void** (#07080c): page background, top and tab bars, the face of chips and frames. Under it, **Void Glow** (#0d1220) falls from the top of the screen and a 5% fractal grain gives the stone its tooth.
+- **Void Stone** (#0e1118): slabs, sheets, default buttons, the circle's centre disc.
+- **Raised Stone** (#161b25): sprite frame fill.
+- **Carved Line** (#222b3a): every 1px hairline: ledger rows, slab edges, dividers, the inscription rule.
+- **Ring Slate** (#3d5470): carved rings, bracket corners, reached floors, the selected-tab underline, button borders.
+- **Ring Bed** (#182131): the groove a ring is cut into: empty arcs, unreached floors, the outer ring of a medallion.
+- **Rune** (#5c7896): rune ticks, the tier name, the current theme band.
+- **Bone Text** (#e3e8ef) for text; **Slate Muted** (#8796aa) for secondary text and labels. **Empty Track** (#04050a) inside bars and studs.
 
 ### Named Rules
-**The One Torch Rule.** Torch Amber marks the next thing to do and nothing else. Never use it for decoration, headings or currency.
+**The Light Means Loot Rule.** Rarity colours appear only on gear, heroes and pets, and only those things glow. A risky room, a selection or a win never borrows a rarity colour.
 
-**The Rarity Is Sacred Rule.** The five rarity colours belong to the rarity ladder. Never reuse them for status, classes or UI chrome, and never show a rarity without its colour.
+**The One Torch Rule.** Torch Amber marks the single next action on a view. When several things could be done (four games, four skills), they are default buttons and at most one is the torch.
 
-**The Currency Has One Colour Rule.** Gold is always Coin Gold, gems are always Gem Cyan, wherever they appear.
+**The Coin Is Gold Rule.** Gold and gem colours mean those currencies. A selected stake, a sweet spot or a winning panel uses bone, not gold.
 
 ## Typography
 
-**Body Font:** the platform system UI stack (system-ui, -apple-system, Segoe UI, Roboto, sans-serif)
-**Log Font:** the platform monospace (ui-monospace, Cascadia Mono, Menlo, monospace)
+**Display Font:** Marcellus (self-hosted via @fontsource), falling back to Iowan Old Style and Georgia.
+**Figure Font:** Barlow Semi Condensed 500 and 700 (self-hosted), for every readout and figure.
+**Body Font:** the system UI stack.
 
-**Character:** Native, plain and fast to read, so numbers feel trustworthy on any phone. The monospace combat log is the one place the tally-sheet idea shows in the type itself.
+**Character:** Marcellus reads as letters cut into stone: names, titles and headings are inscriptions. Barlow Semi Condensed is narrow and upright, so big numbers fit the readouts and the circle. Body copy stays native and quiet.
 
 ### Hierarchy
-- **Headline** (700, 16px, 1.3): the floor heading and sheet titles. The largest text in the game.
-- **Title** (600, 15px, 1.4): card, monster, skill and room names.
-- **Title small** (600, 14px, 1.3): item names in rows and slots, segmented control labels, small buttons.
-- **Body** (400, 15px, 1.4): default text and descriptions.
-- **Label** (600, 13px, 0.08em, uppercase, Ash Muted): section headings such as EQUIPPED, ROSTER, TREE BONUSES, and rarity tier headers.
-- **Caption** (400, 12px, 1.3): secondary lines and tab labels.
-- **Micro** (650, 11px): text on stat bars, with a dark text shadow.
-- **Tag** (700, 10px, 0.04em, uppercase): RISKY, AUTO, NEW, ACTIVE tags.
-- **Log** (400, 13px monospace): the scrolling combat log only.
+- **Display** (Marcellus 400, 22px, 1.1): the floor number, mini-game titles, reward headlines.
+- **Headline** (Marcellus 400, 19–20px, 1.2): monster name at the circle's centre, slab and sheet titles.
+- **Title** (Marcellus 400, 17–18px, 1.2): skill and game names, hero name, room names, tier names.
+- **Inscription** (Marcellus 400, 15px, uppercase, 0.1em): section headings with their carved rule, rarity group heads, the tier word before the floor.
+- **Readout** (Barlow 700, 26px, 1, −0.01em): Last hit, Last crit, Your HP; pot and reward figures run 26–32px.
+- **Figure** (Barlow 600–700, 14–18px): ledger values, HP text, stakes, speed, band ranges.
+- **Body** (system 400, 15px, 1.4): descriptions; **Caption** (12px, 1.3) for secondary lines.
+- **Label** (system 650, 11px, uppercase, 0.12em): readout labels, the Auto switch, depth-arc band names.
 
 ### Named Rules
-**The Tabular Numbers Rule.** Any column or bar of changing numbers uses tabular figures (`font-variant-numeric: tabular-nums`) so values don't jitter as they tick.
+**The Tabular Numbers Rule.** Every number uses tabular digits (`font-variant-numeric: tabular-nums` on body), so ticking values never jitter.
 
-**The No Display Type Rule.** There is no large display size. Hierarchy comes from weight, colour and position, not big headlines.
+**The Inscription Rule.** A heading is an inscription in Marcellus at weight 400, never bolded and never preceded by a kicker label.
 
 ## Layout
 
-A single centred column, max 520px wide, filling the viewport height: a currency bar on top, a scrolling content area, and a fixed bottom tab bar (64px plus the safe-area inset). Content gutters are 16px; vertical gaps between blocks are 10–12px, tighter (4–8px) inside cards. Grids are small and fixed: 2 columns for equipment slots, 3 columns for skill chips and hero/pet tiles, 5 for ×10 summon results. Above 720px nothing reflows; the column simply stays centred. Safe-area insets are respected at the top and bottom for an iOS wrapper.
+One column, 16px side gutters, 520px maximum. Views stack with a 10px gap (8px on the Fight screen). The Fight screen fills the first viewport at 375×812: floor bar, the circle (between 272px and 340px, sized by `calc(100dvh − 506px)` so the skills stay above the tab bar), hero strip, three readouts, drop strip, three skill chips. The combat log hides behind a tap.
 
-Detail opens in bottom sheets that rise from the bottom edge, never centred modals. Large canvases (the passive tree) scroll inside their own framed area and open centred on the starting node.
+Lists are full-width ledgers: a carved line on top, one under every row, 9–14px vertical padding. Collections are a three-column medallion grid. Mini-games sit straight on the void with no frame. The passive tree scrolls in a full-bleed band between two hairlines.
 
 ## Elevation & Depth
 
-Flat. Depth comes from tone, not shadow: Dungeon Dusk background, Crypt Stone surfaces, Raised Stone elements on top, each edged with a 1px Chisel Line. The only shadows are coloured glows that mean "valuable": Mythic sprite frames (10px glow in Rarity Mythic), Legendary and Mythic summon reveal cards, and the summoning circle. Sheets use a dark scrim (60% black), not a shadow.
-
-### Shadow Vocabulary
-- **Mythic glow** (`box-shadow: 0 0 10px #ff4f7b`): Mythic sprite frames.
-- **Legendary reveal** (`box-shadow: 0 0 8px #ff9a3c`): Legendary summon result cards.
-- **Mythic reveal** (`box-shadow: 0 0 12px #ff4f7b`): Mythic summon result cards.
-- **Summon aura** (`filter: drop-shadow(0 0 8px <rarity colour>)`): the summoning circle.
+Depth is carving, not lifting. Surfaces sit flat on the void and read as cut into it: hairline edges, rings sunk into a darker bed, inset shadow inside the Auto slot. The only cast shadow is the sheet's (`0 -12px 32px rgb(0 0 0 / 0.5)`). Glow is reserved: crits glow white, Legendary and Mythic loot glows in its colour, lit torches glow amber.
 
 ### Named Rules
-**The Light Means Loot Rule.** Glows, pulses and flashes are earned by rarity or reward. Ordinary panels never glow.
+**The Carved Not Raised Rule.** Never lift a panel with a drop shadow. Separate with a hairline or a ring bed.
 
 ## Shapes
 
-Soft, sturdy corners with no sharp edges and no fully round cards. Tags are 4px, bars and small chips 6px, controls and rows 10px, cards 12px, bottom sheets 16px on the top corners only, and pills and thin tracks fully round. Borders are 1px Chisel Line by default; empty slots use a dashed Chisel Line; rarity raises a sprite frame to a 2px border in its colour. Sheets show their rarity or class colour on a 40×4px grab handle at the top centre, never as a thick border. Sprite frames are rounded squares that clip pixel art, rendered crisp (`image-rendering: pixelated`) except smooth-scaled portraits.
+Two shapes do all the work. Things a player owns or collects are **circles**: sprites (50%), medallions with a 3px void gap and a 1px ring-bed outer ring, the Gear ring, the scrying circle, the depth arc (a shallow slice of a large circle that bows like the ring under it). Panels and chips are **slabs**: nearly square (3px), 1px carved line, with 12px bracket marks in ring slate cut into all four corners. Controls keep a 10px radius; pills and studs are fully round; sheets are 16px at the top.
 
-**Icons** are an authored set on a 24px grid with a 1.75 stroke and round caps (sword, shield, sparkles, crown, scroll for the tabs; coin, gem, star and carets as filled glyphs). Never use emoji or Unicode symbols as icons.
+Small diamonds (a 5–6px square rotated 45°) mark a heading, the current theme band and the separator between tier and floor.
 
 ## Components
 
 ### Buttons
-Sturdy and tactile: solid fills, 44px tall, clear labels.
-- **Shape:** gently rounded (10px).
-- **Primary:** Torch Amber fill, Torch Ink text, 600 weight, 0 16px padding. One per view or sheet.
-- **Default:** Raised Stone fill, 1px Chisel Line border, Parchment Text.
-- **Small:** 36px tall, 14px text, for inline actions (Sell commons, Rank up, Reset).
-- **Danger:** Default style with Warn Red text (Reset save).
-- **Disabled:** 40% opacity, no pointer.
-- **Press:** room and choice cards scale to 98% on press.
+- **Shape:** gently rounded (10px); 44px tall, 36px small.
+- **Primary:** Torch Amber fill, Torch Ink text, weight 650. One per view.
+- **Default:** void stone with a ring-slate border, bone text, weight 600.
+- **Press:** scale 0.97; disabled at 40% opacity.
 
-### Cards / Containers
-- **Corner Style:** 12px.
-- **Background:** Crypt Stone.
-- **Shadow Strategy:** none (see Elevation & Depth).
-- **Border:** 1px Chisel Line; Torch Amber for "act now" cards (summon panel, room choice); Legendary orange for boss monsters.
-- **Internal Padding:** 12px, with a 12px gap between a sprite and its content.
+### Slabs (`.card`)
+- **Corner Style:** 3px, with ring-slate bracket corners (`--corner`).
+- **Background:** void stone; 1px carved line.
+- **Decision slab** (`.card-act`): bone brackets and a ring-slate edge for the panel that holds the screen's main decision (summon, hatch, room choice). Never a torch border.
+- **Heading:** Marcellus 19px.
 
-### List Rows and Tiles
-- **Item rows:** full-width Crypt Stone rows (10px corners, 8px 10px padding) with a sprite, a rarity-coloured name, a caption, and a compare score (▲ Mend Green / ▼ Warn Red).
-- **Hero and pet tiles:** 3-column grid, centred sprite, name and stars or level; unowned shows "???" at 45% opacity; the active one gets a Torch Amber border and an ACTIVE tag.
+### Ledgers
+- **Rows** (`.row`, skills, games, shop, stats): no box; carved line beneath; hover lifts the row to void stone.
+- **Stat ledger** (`.stat-list.card`): slate label left, Barlow figure right.
+
+### Medallions and tiles
+- Sprite in its rarity ring, a 3px void gap, a ring-bed outer ring. Active: the outer ring turns bone with a bone "Active" tag. Unowned: dashed, 60%.
+
+### Section headings
+- Inscription with a ring-slate diamond before it and a carved line running to the right edge. When a heading shares a row with actions, the line drops.
 
 ### Navigation
-- **Tab bar:** five equal tabs (Fight, Gear, Skills, Heroes, Stats) with a glyph over a 12px label; Ash Muted inactive, Torch Amber active; an 8px Torch Amber dot marks tabs with something to spend.
-- **Segmented control:** inside a tab (Active skills / Passive tree, Heroes / Pets); Crypt Stone track, Raised Stone selected segment, optional amber dot.
-- **Currency bar:** right-aligned gold (●) and gems (◆) in their currency colours, tabular figures.
+- Void top bar and tab bar with hairline edges. The active tab is bone with a 2px ring-slate underline; a torch dot marks a tab with something to spend. Inner tabs are carved underline tabs in Marcellus.
 
-### Bottom Sheets
-Rise from the bottom over a dark scrim with a short exponential ease-out slide (0.22s). 16px top corners, a grab handle in the rarity or class colour, a headline-size title in the same colour, and a two-button action row (default + primary) or one full-width button. They are real dialogs: Escape or a tap on the scrim closes them, focus is trapped inside and restored on close.
+### Floor bar and depth arc (signature)
+- One inscription: tier in rune caps, a diamond, "Floor 12" in display, a chevron to open the floor map. Below it the fight status, the Auto slot (a sliding stone in a carved groove) and the speed stud.
+- The depth arc spans the tier's 100 floors: five theme bands of 20 cut by gaps, one rune tick per floor (long every tenth), reached floors in ring slate (the current band in rune), a bone needle and pip on the current floor, a bone notch at the best floor when ahead, and a carved gate at floor 100 that fills once the tier is cleared. The current band's name sits under its stretch. Step chevrons flank it. Tapping the arc or the title opens the floor map: the five bands with ranges and progress, then the tier list.
 
-### Stat Bars
-18px tall (12px for XP), 6px corners, a near-black track, the fill in its status colour, and the value centred on top in 11px bold text with a dark shadow. Fill widths ease over 0.12s.
+### Scrying circle (signature)
+- Rim: enemy HP in blood red, draining anticlockwise from 12 o'clock; boss rims are thicker and their rune ticks turn red. Inner ring: the floor's fights as notches (done in ring slate, current in bone). Tracks curl in from the rim (bone, white-hot, frost; the pet's dotted green). Drops fly out through the top as rarity flares; Legendary and Mythic light the whole ring.
+- Damage numbers pop in the band between the centre disc and the notches, placed by the golden angle so successive numbers land far apart, and drift outward.
 
-### Sprite Frame (signature)
-A rounded square in Raised Stone with a 2px border in the rarity colour, holding a sprite or, when there is none, the entity's initials in the rarity colour. This is how art stays optional everywhere.
+### Bottom sheets
+- Void stone, ring-slate top edge, 16px top corners, a grab handle in the subject's rarity or class colour, Marcellus title.
 
-### Room Choice (signature)
-An amber-framed card that replaces the monster card after a boss: a draining amber timer bar, then three tappable room rows with an icon, name, description, and RISKY or AUTO tags.
-
-### Summoning Circle (signature)
-A full-screen dark overlay with a spinning rune ring, a counter-rotating hexagram and a charging core, all tinted to the best rarity pulled; Legendary and Mythic add light beams and a shake before a flash. Tap to skip; skipped entirely under reduced motion.
+### Mini-games
+- **Wheel:** stone and ring-bed slices, a carved rim with rune studs, bone pointer, bone-ringed stake selection.
+- **Descent:** the pot in a carved oval; shaft levels as rungs between two carved walls; the current level boxed in bone.
+- **Vault:** chest in its rarity colour; the marked window in bone, a white-hot needle.
+- **Angling:** underlake water in a carved frame; the catch bar turns mend green on the fish.
 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** keep every touch target at least 44px (36px only for inline small buttons).
-- **Do** colour every rarity mention with its rarity colour, and every currency amount with its currency colour.
-- **Do** show numbers with tabular figures and keep them the most legible thing on screen.
-- **Do** give every sprite slot a framed initials fallback so a missing image never breaks the layout.
-- **Do** open details in bottom sheets and keep the main column single and centred at 520px max.
-- **Do** respect safe-area insets and `prefers-reduced-motion`.
+- **Do** put anything owned or collected in a ring: a 50% sprite inside a void gap and a ring-bed outer ring.
+- **Do** separate list items with 1px carved lines (#222b3a), not boxes.
+- **Do** give exactly one control per view the torch (#e0a84a); make the rest default buttons.
+- **Do** set every name and heading in Marcellus at 400 and every figure in Barlow Semi Condensed.
+- **Do** keep combat signals off the rarity, coin-gold and gem-cyan hues: bone, white-hot, frost, mend green, blood red.
+- **Do** check every screen at 375px with no horizontal scroll.
 
 ### Don't:
-- **Don't** make it look like a generic SaaS dashboard: no corporate-blue primary, no light theme, no icon-in-a-circle stat cards, no tidy KPI grids.
-- **Don't** use Torch Amber for anything that isn't the next action or a "something to spend" signal.
-- **Don't** add drop shadows to ordinary panels; glow is reserved for loot and summons.
-- **Don't** reuse rarity colours for classes, status or decoration.
-- **Don't** add ornate fantasy chrome (parchment textures, metal frames, embossed borders); flavour comes from sprites, names and rarity.
-- **Don't** introduce large display headlines; hierarchy comes from weight, colour and placement.
+- **Don't** use rarity colours for anything but gear, heroes and pets (a risky room is ember, not Legendary).
+- **Don't** mark selections, sweet spots or wins in coin gold.
+- **Don't** stack rounded dark cards with gold or amber borders.
+- **Don't** lift surfaces with drop shadows; carve them.
+- **Don't** add emoji or Unicode glyphs as icons: author 24px, 1.75-stroke SVGs in `src/ui/Icon.tsx`.
+- **Don't** put a kicker label above a heading.
