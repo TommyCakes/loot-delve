@@ -1,5 +1,6 @@
 // Developer console actions for testing. Not part of normal play.
 
+import { TIERS, deepest, depth, reachFloor } from './tiers';
 import { RARITIES, bagCap, xpToLevel } from './balance';
 import { heroStats, log } from './engine';
 import { HEROES, MAX_STARS } from './heroes';
@@ -51,8 +52,8 @@ export const devAddSkillPoints = (s: GameState, n: number) => {
 export const devGiveItem = (s: GameState, rarity: Rarity): void => {
   if (s.inventory.length >= bagCap(s)) s.inventory.pop();
   // generateItem treats rarity as a minimum; reroll until it's exact
-  let item = generateItem(Math.max(1, s.maxFloor), false, 0, rarity);
-  for (let i = 0; i < 50 && item.rarity !== rarity; i++) item = generateItem(Math.max(1, s.maxFloor), false, 0, rarity);
+  let item = generateItem(deepest(s), false, 0, rarity);
+  for (let i = 0; i < 50 && item.rarity !== rarity; i++) item = generateItem(deepest(s), false, 0, rarity);
   item.rarity = rarity;
   s.inventory.unshift(item);
   note(s, `gave ${item.name}`);
@@ -67,9 +68,13 @@ export const devUnlockPets = (s: GameState) => {
   note(s, 'all pets at max level');
 };
 export const devSetMaxFloor = (s: GameState, floor: number) => {
-  s.maxFloor = Math.max(s.maxFloor, floor);
-  s.highestCleared = Math.max(s.highestCleared, floor - 1);
-  note(s, `deepest floor set to ${s.maxFloor}`);
+  reachFloor(s, floor);
+  s.highestCleared = Math.max(s.highestCleared, depth(s) - 1);
+  note(s, `best floor on this tier set to ${s.maxFloor}`);
+};
+export const devUnlockTiers = (s: GameState) => {
+  s.tiersUnlocked = TIERS.length;
+  note(s, 'all difficulty tiers unlocked');
 };
 export const devClearBoosts = (s: GameState) => {
   s.boosts = {};

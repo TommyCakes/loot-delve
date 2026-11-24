@@ -10,6 +10,7 @@ import {
   devGiveItem,
   devRefillTorches,
   devSetMaxFloor,
+  devUnlockTiers,
   devSetSpeed,
   devToggleGod,
   devUnlockHeroes,
@@ -52,7 +53,8 @@ export const DevConsole = ({ state, act, onClose }: Props) => {
         {btn('+1 level', (s) => devAddLevels(s, 1))}
         {btn('+10 levels', (s) => devAddLevels(s, 10))}
         {btn('+10 skill points', (s) => devAddSkillPoints(s, 10))}
-        {btn('Deepest floor +10', (s) => devSetMaxFloor(s, s.maxFloor + 10))}
+        {btn('Best floor +10', (s) => devSetMaxFloor(s, s.maxFloor + 10))}
+        {btn('Unlock all tiers', devUnlockTiers)}
 
         <span className="dev-label">Collection</span>
         {btn('All heroes, max stars', devUnlockHeroes)}

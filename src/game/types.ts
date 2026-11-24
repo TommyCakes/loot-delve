@@ -137,8 +137,11 @@ export interface GameState {
   events: CombatEvent[]; // transient, stripped from saves
   nextEventId: number;
   hero: Hero;
-  floor: number;
-  maxFloor: number;
+  floor: number; // 1..100 within the current tier
+  maxFloor: number; // best floor on the current tier
+  tier: number; // difficulty tier index (see tiers.ts)
+  tierBest: number[]; // best floor reached on each tier
+  tiersUnlocked: number;
   killsOnFloor: number;
   autoAdvance: boolean;
   monster: Monster;

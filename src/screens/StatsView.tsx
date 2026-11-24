@@ -1,6 +1,7 @@
 import { heroEffects, heroStats, petEffects, roomEffects } from '../game/engine';
 import { describeEffects, getHero } from '../game/heroes';
 import { STAT_LABEL, formatStat } from '../game/items';
+import { tierDef } from '../game/tiers';
 import { treeEffects } from '../game/tree';
 import type { GameState, StatKey } from '../game/types';
 import { Button, Gems, Gold } from '../ui/primitives';
@@ -35,7 +36,11 @@ export const StatsView = ({ state, onReset }: Props) => {
           <span>{state.hero.level}</span>
         </li>
         <li>
-          <span>Deepest floor</span>
+          <span>Difficulty</span>
+          <span>{tierDef(state).name}</span>
+        </li>
+        <li>
+          <span>Best floor on this tier</span>
           <span>{state.maxFloor}</span>
         </li>
         <li>

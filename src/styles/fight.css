@@ -28,6 +28,53 @@
   letter-spacing: 0.02em;
 }
 
+/* ---------- difficulty tiers ---------- */
+
+.tier-btn {
+  min-height: 28px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--r-control);
+  background: none;
+  color: var(--muted);
+  font-size: 13px;
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 3px;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tier-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-sm);
+}
+.tier-row {
+  display: flex;
+  align-items: center;
+  gap: var(--s-md);
+  padding: 10px 12px;
+  border-radius: var(--r-control);
+  border: 1px solid var(--line);
+  background: var(--stone-raised);
+}
+.tier-row.here {
+  border-color: var(--line-strong);
+}
+.tier-row.locked {
+  opacity: 0.55;
+}
+.tier-name {
+  font-family: var(--font-display);
+  font-size: 18px;
+}
+.tier-here {
+  color: var(--muted);
+  white-space: nowrap;
+}
+
 /* ---------- the scrying circle ---------- */
 
 .ring {

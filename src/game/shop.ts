@@ -1,6 +1,7 @@
 // The shop: a rotating stock of gear and supplies, plus permanent bag upgrades.
 // Stock restocks for free every few hours, or early for gems.
 
+import { deepest } from './tiers';
 import { BAG_MAX_UPGRADES, bagCap, bagUpgradeCost } from './balance';
 import { exactItem, floorGold } from './arcade';
 import { addToBag, hatchEgg, log } from './engine';
@@ -23,7 +24,7 @@ const atLeast = (n: number, min: number) => Math.max(min, Math.round(n));
 
 const gearOffer = (state: GameState): ShopOffer => {
   const rarity = weighted(GEAR_WEIGHT);
-  const item = exactItem(state, rarity, Math.max(1, state.maxFloor) + SHOP_ILVL_BONUS);
+  const item = exactItem(state, rarity, deepest(state) + SHOP_ILVL_BONUS);
   const mythic = rarity === 'mythic';
   return {
     id: uid(),

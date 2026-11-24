@@ -7,12 +7,13 @@ interface MonsterType {
   sprite?: string; // e.g. 'sprites/monsters/rat.png'
 }
 
-// A new set of monsters every 5 floors; the last tier repeats with bigger numbers.
+// Five themes of 20 floors cover a tier's 100 floors; each difficulty tier replays them deeper.
 // Sprites are 64x64 tiles cut from the RLTiles pack (see public/sprites/CREDITS.md).
 const m = (name: string, file: string): MonsterType => ({ name, sprite: `sprites/monsters/${file}.png` });
 
-// One theme per 5 floors. No humans: brutes, undead, reptiles, demons, abyss things.
-const TIERS: { theme: string; monsters: MonsterType[]; boss: MonsterType }[] = [
+// One theme per 20 floors. No humans: brutes, undead, reptiles, demons, abyss things.
+export const FLOORS_PER_THEME = 20;
+const THEMES: { theme: string; monsters: MonsterType[]; boss: MonsterType }[] = [
   {
     theme: 'Troll Warrens',
     monsters: [m('Bog Troll', 'bog-troll'), m('Stone Troll', 'stone-troll'), m('Horned Brute', 'horned-brute')],
@@ -41,18 +42,20 @@ const TIERS: { theme: string; monsters: MonsterType[]; boss: MonsterType }[] = [
 ];
 
 /** Theme name for a floor, e.g. "Crypts". */
-export const floorTheme = (floor: number) =>
-  TIERS[Math.min(Math.floor((floor - 1) / 5), TIERS.length - 1)].theme;
+const themeAt = (floor: number) => THEMES[Math.min(Math.floor((floor - 1) / FLOORS_PER_THEME), THEMES.length - 1)];
 
-export const spawnMonster = (floor: number, isBoss: boolean): Monster => {
-  const tier = TIERS[Math.min(Math.floor((floor - 1) / 5), TIERS.length - 1)];
-  const type = isBoss ? tier.boss : pick(tier.monsters);
-  const s = monsterScale(floor);
+export const floorTheme = (floor: number) => themeAt(floor).theme;
+
+/** A monster for a floor (1-100, picks the theme) at a depth (tier-adjusted, sets the numbers). */
+export const spawnMonster = (floor: number, isBoss: boolean, depth = floor): Monster => {
+  const theme = themeAt(floor);
+  const type = isBoss ? theme.boss : pick(theme.monsters);
+  const s = monsterScale(depth);
   const hp = Math.round(s.hp * (isBoss ? BOSS.hp : 1));
   return {
     name: type.name,
     isBoss,
-    level: floor,
+    level: depth,
     hp,
     maxHp: hp,
     attack: Math.round(s.attack * (isBoss ? BOSS.attack : 1)),

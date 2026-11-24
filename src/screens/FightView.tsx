@@ -1,15 +1,17 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { KILLS_PER_FLOOR, xpToLevel } from '../game/balance';
-import { heroStats, setAutoAdvance, setFloor } from '../game/engine';
+import { heroStats, setAutoAdvance, setFloor, setTier } from '../game/engine';
 import { getHero } from '../game/heroes';
 import { floorTheme } from '../game/monsters';
 import { PET_ATTACK_INTERVAL, getPet } from '../game/pets';
 import { ROOMS } from '../game/rooms';
 import { SKILLS } from '../game/skills';
+import { FLOORS_PER_TIER, TIERS, tierDef } from '../game/tiers';
 import type { CombatEvent, GameState } from '../game/types';
 import { Bar } from '../ui/Bar';
 import { Icon } from '../ui/Icon';
-import { Stars } from '../ui/primitives';
+import { Button, Stars } from '../ui/primitives';
+import { Sheet } from '../ui/Sheet';
 import { Sprite } from '../ui/Sprite';
 import { RoomChoice } from './RoomChoice';
 import { ScryingRing } from './ScryingRing';
@@ -48,6 +50,7 @@ export const FightView = ({ state, act }: Props) => {
   const logRef = useRef<HTMLOListElement>(null);
   const lastId = state.log[state.log.length - 1]?.id;
   const [logOpen, setLogOpen] = useState(false);
+  const [tierOpen, setTierOpen] = useState(false);
 
   useEffect(() => {
     if (logOpen) logRef.current?.scrollTo({ top: logRef.current.scrollHeight });
@@ -103,7 +106,9 @@ export const FightView = ({ state, act }: Props) => {
         </button>
         <div className="floor-info">
           <h1 className="floor-title">Floor {state.floor}</h1>
-          <p className="t-caption t-muted floor-sub">{floorTheme(state.floor)}</p>
+          <button type="button" className="tier-btn" onClick={() => setTierOpen(true)} aria-haspopup="dialog">
+            {tierDef(state).name} · {floorTheme(state.floor)}
+          </button>
           <p className="t-caption t-muted floor-sub">
             {status} · best {state.maxFloor}
           </p>
@@ -134,6 +139,47 @@ export const FightView = ({ state, act }: Props) => {
           {state.speed}×
         </button>
       </section>
+
+      {tierOpen && (
+        <Sheet
+          title="Difficulty"
+          subtitle={`Each tier is ${FLOORS_PER_TIER} floors. Beat floor ${FLOORS_PER_TIER}'s boss to open the next; deeper tiers drop better loot.`}
+          onClose={() => setTierOpen(false)}
+        >
+          <ul className="tier-list">
+            {TIERS.map((t, i) => {
+              const open = i < state.tiersUnlocked;
+              const here = i === state.tier;
+              return (
+                <li key={t.id} className={`tier-row ${here ? 'here' : ''} ${open ? '' : 'locked'}`}>
+                  <div className="grow">
+                    <h3 className="tier-name">{t.name}</h3>
+                    <p className="t-caption t-muted">
+                      {open
+                        ? `${t.blurb} Best floor ${state.tierBest[i] ?? 1} of ${FLOORS_PER_TIER}.`
+                        : `Locked. Beat floor ${FLOORS_PER_TIER} on ${TIERS[i - 1].name}.`}
+                    </p>
+                  </div>
+                  {here ? (
+                    <span className="t-caption tier-here">You are here</span>
+                  ) : (
+                    <Button
+                      size="sm"
+                      disabled={!open}
+                      onClick={() => {
+                        act((s) => setTier(s, i));
+                        setTierOpen(false);
+                      }}
+                    >
+                      Enter
+                    </Button>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </Sheet>
+      )}
 
       {room && (
         <div className={`room-badge ${room.risky ? 'risky' : ''}`}>

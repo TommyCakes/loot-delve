@@ -7,13 +7,14 @@ import { generateItem } from './items';
 import { grantBoost } from './minigames';
 import { getPet } from './pets';
 import { weighted } from './rng';
+import { deepest } from './tiers';
 import type { GameState, Item, Rarity } from './types';
 
 /** Gold that a typical regular kill pays on the player's deepest floor. */
-export const floorGold = (state: GameState) => monsterScale(Math.max(1, state.maxFloor)).gold;
+export const floorGold = (state: GameState) => monsterScale(deepest(state)).gold;
 
 /** An item of exactly this rarity, by default at the player's deepest floor. */
-export const exactItem = (state: GameState, rarity: Rarity, ilvl = Math.max(1, state.maxFloor)): Item => {
+export const exactItem = (state: GameState, rarity: Rarity, ilvl = deepest(state)): Item => {
   let item = generateItem(ilvl, false, 0, rarity);
   for (let i = 0; i < 40 && item.rarity !== rarity; i++) item = generateItem(ilvl, false, 0, rarity);
   item.rarity = rarity;

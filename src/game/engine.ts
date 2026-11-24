@@ -2,6 +2,7 @@
 // UI re-renders after each call. Keep it this way so balancing can be tested
 // without a browser.
 
+import { FLOORS_PER_TIER, canEnterTier, depth, reachFloor, tierDef, unlockNextTier } from './tiers';
 import {
   BOSS,
   DROP_CHANCE,
@@ -103,6 +104,9 @@ export const newGame = (): GameState => {
     hero,
     floor: 1,
     maxFloor: 1,
+    tier: 0,
+    tierBest: [1],
+    tiersUnlocked: 1,
     killsOnFloor: 0,
     autoAdvance: true,
     monster: spawnMonster(1, false),
@@ -201,7 +205,7 @@ export const log = (state: GameState, kind: LogKind, text: string, rarity?: Rari
 const isBossFight = (state: GameState) => state.killsOnFloor === KILLS_PER_FLOOR - 1;
 
 const nextFight = (state: GameState) => {
-  const m = spawnMonster(state.floor, isBossFight(state));
+  const m = spawnMonster(state.floor, isBossFight(state), depth(state));
   const mods = roomMods(state);
   m.maxHp = m.hp = Math.round(m.maxHp * (mods.monsterHp ?? 1));
   m.attack = Math.round(m.attack * (mods.monsterAttack ?? 1));
@@ -273,7 +277,7 @@ const tryCastSkill = (state: GameState): boolean => {
 const onKill = (state: GameState) => {
   const m = state.monster;
   const hero = state.hero;
-  const s = monsterScale(state.floor);
+  const s = monsterScale(depth(state));
   const mods = roomMods(state);
   const xp = Math.round(s.xp * (m.isBoss ? BOSS.xp : 1) * (mods.xpMult ?? 1));
   const fx = totalEffects(state);
@@ -286,7 +290,7 @@ const onKill = (state: GameState) => {
 
   if (m.isBoss || Math.random() < DROP_CHANCE + (fx.dropChance ?? 0) + (mods.dropBonus ?? 0)) {
     const minRarity = m.isBoss && mods.bossEpicPlus ? 'epic' : 'common';
-    const item = generateItem(state.floor, m.isBoss, (fx.luck ?? 0) + (mods.luck ?? 0), minRarity);
+    const item = generateItem(depth(state), m.isBoss, (fx.luck ?? 0) + (mods.luck ?? 0) + tierDef(state).luck, minRarity);
     const sold = addToBag(state, item);
     if (sold) log(state, 'loot', `Bag full: sold ${item.name} for ${sold} gold.`, item.rarity);
     else log(state, 'loot', `Found ${item.name}!`, item.rarity);
@@ -311,9 +315,9 @@ const onKill = (state: GameState) => {
   state.killsOnFloor++;
   if (m.isBoss) {
     state.killsOnFloor = 0;
-    let gems = Math.round(gemsPerBoss(state.floor) * (mods.gemMult ?? 1));
-    if (state.floor > state.highestCleared) {
-      state.highestCleared = state.floor;
+    let gems = Math.round(gemsPerBoss(depth(state)) * (mods.gemMult ?? 1));
+    if (depth(state) > state.highestCleared) {
+      state.highestCleared = depth(state);
       gems += FIRST_CLEAR_GEMS;
     }
     hero.gems += gems;
@@ -322,9 +326,12 @@ const onKill = (state: GameState) => {
       const r = hatchEgg(state);
       log(state, 'pet', `The boss dropped an egg: ${getPet(r.petId)!.name} hatched!`, r.rarity);
     }
-    if (state.autoAdvance) {
+    if (state.floor >= FLOORS_PER_TIER) {
+      const opened = unlockNextTier(state);
+      if (opened) log(state, 'level', `${tierDef(state).name} conquered! The ${opened} tier is open. Change tier from the floor bar.`);
+    } else if (state.autoAdvance) {
       state.floor++;
-      state.maxFloor = Math.max(state.maxFloor, state.floor);
+      reachFloor(state, state.floor);
       state.currentRoom = null; // the old floor's room ends here
       hero.hp = heroStats(state).maxHp;
       log(state, 'info', `You descend to floor ${state.floor}. Choose a room.`);
@@ -506,6 +513,23 @@ export const setFloor = (state: GameState, floor: number) => {
   log(state, 'info', `Moved to floor ${f}.`);
 };
 
+/** Switch difficulty tier, resuming at that tier's best floor. */
+export const setTier = (state: GameState, tier: number) => {
+  if (!canEnterTier(state, tier) || tier === state.tier) return;
+  state.tierBest[state.tier] = Math.max(state.tierBest[state.tier] ?? 0, state.maxFloor);
+  state.tier = tier;
+  state.maxFloor = Math.max(1, state.tierBest[tier] ?? 1);
+  state.tierBest[tier] = state.maxFloor;
+  state.floor = state.maxFloor;
+  state.killsOnFloor = 0;
+  keepHpRatio(state, () => {
+    state.currentRoom = null;
+    state.pendingRooms = null;
+  });
+  state.respawnTimer = RESPAWN_DELAY;
+  log(state, 'info', `Entered the ${tierDef(state).name} tier at floor ${state.floor}.`);
+};
+
 export const setAutoAdvance = (state: GameState, on: boolean) => {
   state.autoAdvance = on;
 };
@@ -527,9 +551,9 @@ export const chooseRoom = (state: GameState, id: RoomId, auto = false) => {
   keepHpRatio(state, () => (state.currentRoom = id));
   log(state, 'info', `${auto ? 'Auto-picked' : 'Entered'}: ${room.name}.`);
   if (id === 'treasure') {
-    const gold = Math.round(monsterScale(state.floor).gold * BOSS.gold * TREASURE_GOLD_BOSSES);
+    const gold = Math.round(monsterScale(depth(state)).gold * BOSS.gold * TREASURE_GOLD_BOSSES);
     state.hero.gold += gold;
-    const item = generateItem(state.floor, false, (totalEffects(state).luck ?? 0) + TREASURE_LUCK, 'rare');
+    const item = generateItem(depth(state), false, (totalEffects(state).luck ?? 0) + TREASURE_LUCK + tierDef(state).luck, 'rare');
     addToBag(state, item);
     log(state, 'loot', `The chest holds ${item.name} and ${gold} gold!`, item.rarity);
   }
@@ -607,7 +631,13 @@ export const respecTree = (state: GameState) => {
 
 // ---------- save / load ----------
 
+/** True when the numbers a save can't recover from are all real numbers. */
+const saneNumbers = (s: GameState) =>
+  [s.hero.gold, s.hero.gems, s.hero.xp, s.hero.hp, s.hero.level, s.floor, s.monster.hp].every(Number.isFinite);
+
 export const saveGame = (state: GameState) => {
+  // never overwrite a good save with a broken one (a NaN serialises as null)
+  if (!saneNumbers(state)) return;
   try {
     // combat events are transient: never persist them
     localStorage.setItem(SAVE_KEY, JSON.stringify({ ...state, events: [] }));
@@ -631,6 +661,12 @@ const normalizeSave = (s: GameState) => {
   s.petSwing ??= PET_ATTACK_INTERVAL;
   s.tree ??= [];
   s.highestCleared ??= Math.max(0, s.maxFloor - 1);
+  s.tier ??= 0;
+  s.tiersUnlocked ??= 1;
+  s.floor = Math.min(s.floor, FLOORS_PER_TIER);
+  s.maxFloor = Math.min(s.maxFloor, FLOORS_PER_TIER);
+  s.tierBest ??= [];
+  s.tierBest[s.tier] = Math.max(s.tierBest[s.tier] ?? 0, s.maxFloor);
   s.pendingRooms ??= null;
   s.currentRoom ??= null;
   s.roomTimer ??= 0;
@@ -643,6 +679,16 @@ const normalizeSave = (s: GameState) => {
   s.speed ??= 1;
   s.events = [];
   s.nextEventId ??= 1;
+  // repair numbers a past bug turned into null/NaN rather than refusing the save
+  const fix = (v: unknown, fallback: number) => (typeof v === 'number' && Number.isFinite(v) ? v : fallback);
+  s.hero.gold = fix(s.hero.gold, 0);
+  s.hero.gems = fix(s.hero.gems, START_GEMS);
+  s.hero.xp = fix(s.hero.xp, 0);
+  s.hero.level = fix(s.hero.level, 1);
+  s.floor = fix(s.floor, 1);
+  s.maxFloor = fix(s.maxFloor, s.floor);
+  if (!Number.isFinite(s.monster?.hp) || !Number.isFinite(s.monster?.maxHp)) s.monster = spawnMonster(s.floor, false, depth(s));
+  if (!Number.isFinite(s.hero.hp)) s.hero.hp = heroStats(s).maxHp;
   pruneTree(s); // nodes removed by a tree redesign refund their points
   s.version = Math.max(s.version ?? 1, SAVE_VERSION);
 };
