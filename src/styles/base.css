@@ -14,7 +14,7 @@ body,
 }
 
 body {
-  background: var(--dusk);
+  background: radial-gradient(120% 60% at 50% 0%, #0d1220, var(--dusk) 70%) fixed, var(--dusk);
   color: var(--text);
   font: 400 15px/1.4 var(--font-ui);
   font-variant-numeric: tabular-nums; /* The Tabular Numbers Rule */

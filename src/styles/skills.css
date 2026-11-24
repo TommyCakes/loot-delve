@@ -113,3 +113,31 @@
     stroke-opacity: 0.35;
   }
 }
+
+/* carved rings behind the passive wheel */
+.tree-carving .carve-bed {
+  fill: none;
+  stroke: var(--ring-dim);
+  stroke-width: 14;
+}
+.tree-carving .carve-line {
+  fill: none;
+  stroke: var(--ring);
+  stroke-width: 1;
+}
+.tree-carving .carve-mid {
+  fill: none;
+  stroke: var(--ring-dim);
+  stroke-width: 2;
+  stroke-dasharray: 3 7;
+}
+.tree-carving line {
+  stroke: var(--rune);
+  stroke-width: 2;
+  stroke-linecap: round;
+  opacity: 0.5;
+}
+.tree-carving line.long {
+  stroke-width: 3;
+  opacity: 0.85;
+}

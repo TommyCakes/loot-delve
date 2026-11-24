@@ -9,6 +9,7 @@ import { RARITY_LABEL, SLOT_LABEL } from '../ui/labels';
 import { Button, Delta } from '../ui/primitives';
 import { Sheet } from '../ui/Sheet';
 import { Sprite } from '../ui/Sprite';
+import { getHero } from '../game/heroes';
 
 interface Props {
   state: GameState;
@@ -38,6 +39,7 @@ export const GearView = ({ state, act: rawAct }: Props) => {
     rawAct(fn);
   };
   const { equipped } = state.hero;
+  const heroDef = getHero(state.hero.activeHeroId);
   const selected =
     state.inventory.find((i) => i.id === selectedId) ??
     Object.values(equipped).find((i) => i?.id === selectedId) ??
@@ -49,21 +51,49 @@ export const GearView = ({ state, act: rawAct }: Props) => {
 
   return (
     <div className="view gear">
-      <h2 className="section-title">Equipped</h2>
-      <div className="slot-grid">
+      <h2 className="visually-hidden">Equipped</h2>
+      <div className="gear-ring">
+        <svg viewBox="0 0 300 300" className="gear-ring-svg" aria-hidden>
+          <circle cx="150" cy="150" r="104" className="gear-ring-bed" />
+          <circle cx="150" cy="150" r="104" className="gear-ring-line" />
+          <circle cx="150" cy="150" r="58" className="gear-ring-inner" />
+          {Array.from({ length: 48 }, (_, i) => {
+            const a = (i / 48) * Math.PI * 2;
+            const r0 = 112;
+            const r1 = i % 4 === 0 ? 120 : 116;
+            return (
+              <line
+                key={i}
+                x1={150 + r0 * Math.sin(a)}
+                y1={150 - r0 * Math.cos(a)}
+                x2={150 + r1 * Math.sin(a)}
+                y2={150 - r1 * Math.cos(a)}
+                className="gear-ring-tick"
+              />
+            );
+          })}
+        </svg>
+        <div className="gear-hero">
+          <Sprite src={heroDef.sprite} label={heroDef.name} size={72} rarity={heroDef.rarity} smooth />
+          <span className={`gear-hero-name t-${heroDef.rarity}`}>{heroDef.name}</span>
+        </div>
         {SLOTS.map(({ slot, label }) => {
           const item = equipped[slot];
           return item ? (
-            <button key={slot} type="button" className="slot" onClick={() => setSelectedId(item.id)}>
-              <Sprite src={item.sprite} label={item.name} rarity={item.rarity} size={40} />
-              <span className="slot-text">
-                <span className="t-caption t-muted">{label}</span>
-                <span className={`slot-name t-${item.rarity}`}>{item.name}</span>
-              </span>
+            <button
+              key={slot}
+              type="button"
+              className={`gear-slot at-${slot}`}
+              onClick={() => setSelectedId(item.id)}
+              aria-label={`${label}: ${item.name}`}
+            >
+              <Sprite src={item.sprite} label={item.name} rarity={item.rarity} size={52} />
+              <span className={`gear-slot-name t-${item.rarity}`}>{item.name}</span>
             </button>
           ) : (
-            <div key={slot} className="slot empty">
-              <span className="t-muted">{label}</span>
+            <div key={slot} className={`gear-slot empty at-${slot}`}>
+              <span className="gear-slot-empty" aria-hidden />
+              <span className="gear-slot-name t-muted">{label}</span>
             </div>
           );
         })}

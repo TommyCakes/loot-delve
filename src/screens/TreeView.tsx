@@ -90,6 +90,19 @@ export const TreeView = ({ state, act }: Props) => {
 
       <div className="tree-scroll" ref={scrollRef}>
         <svg width={CANVAS} height={CANVAS} viewBox={`${-HALF} ${-HALF} ${CANVAS} ${CANVAS}`} aria-label="Passive tree">
+          {/* carved rings behind the wheel, matching the Fight screen's scrying circle */}
+          <g className="tree-carving" aria-hidden>
+            <circle r={OUTER_RADIUS + 28} className="carve-bed" />
+            <circle r={OUTER_RADIUS + 28} className="carve-line" />
+            <circle r={215} className="carve-mid" />
+            <circle r={80} className="carve-mid" />
+            {Array.from({ length: 96 }, (_, i) => {
+              const t = (i / 96) * Math.PI * 2;
+              const r0 = OUTER_RADIUS + 78;
+              const r1 = r0 + (i % 6 === 0 ? 14 : 8);
+              return <line key={i} x1={r0 * Math.cos(t)} y1={r0 * Math.sin(t)} x2={r1 * Math.cos(t)} y2={r1 * Math.sin(t)} className={i % 6 === 0 ? 'long' : ''} />;
+            })}
+          </g>
           {CLASSES.map((c) => {
             const a = (c.angle * Math.PI) / 180;
             return (
