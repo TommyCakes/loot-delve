@@ -4,7 +4,7 @@ import { summonCost } from './game/gacha';
 import { FRAGMENTS_PER_SUMMON, TORCH_MAX } from './game/minigames';
 import { DevConsole } from './screens/DevConsole';
 import { GamesView } from './screens/GamesView';
-import { EGG_COST } from './game/pets';
+import { currentEggCost } from './game/engine';
 import { SKILL_ORDER } from './game/skills';
 import { passivePoints } from './game/tree';
 import { FightView } from './screens/FightView';
@@ -72,7 +72,7 @@ export default function App() {
   const activeBadge = SKILL_ORDER.some((id) => canRankUp(state, id));
   const treeBadge = passivePoints(state) > 0;
   const summonBadge = state.hero.gems >= summonCost(1) || state.fragments >= FRAGMENTS_PER_SUMMON;
-  const eggBadge = state.hero.gold >= EGG_COST;
+  const eggBadge = state.hero.gold >= currentEggCost(state);
 
   const badges: Partial<Record<Tab, boolean>> = {
     skills: activeBadge || treeBadge,

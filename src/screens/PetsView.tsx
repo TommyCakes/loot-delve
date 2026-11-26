@@ -1,9 +1,8 @@
 import { useState } from 'react';
 import { RARITIES } from '../game/balance';
-import { buyEgg, setActivePet, upgradePet, type HatchResult } from '../game/engine';
+import { buyEgg, currentEggCost, petGold, setActivePet, upgradePet, type HatchResult } from '../game/engine';
 import { describeEffects } from '../game/heroes';
 import {
-  EGG_COST,
   EGG_RATES,
   PETS,
   PET_ATTACK_INTERVAL,
@@ -59,10 +58,10 @@ export const PetsView = ({ state, act }: Props) => {
           <p className="t-caption t-muted">
             Pets fight beside you and give a passive bonus. Bosses sometimes drop eggs too.
           </p>
-          <Button variant="primary" disabled={gold < EGG_COST} onClick={hatch}>
+          <Button variant="primary" disabled={gold < currentEggCost(state)} onClick={hatch}>
             <Icon name="egg" size={18} />
             Hatch for <Icon name="coin" size={14} />
-            {EGG_COST.toLocaleString()}
+            {currentEggCost(state).toLocaleString()}
           </Button>
           <button type="button" className="link-btn" aria-expanded={showRates} onClick={() => setShowRates((v) => !v)}>
             {showRates ? 'Hide rates' : 'Show rates'}
@@ -175,7 +174,7 @@ const PetSheet = ({
   const level = owned?.level ?? 1;
   const active = state.activePetId === def.id;
   const maxed = level >= PET_MAX_LEVEL;
-  const cost = petUpgradeCost(def, level);
+  const cost = petUpgradeCost(def, level, petGold(state));
   return (
     <Sheet
       title={def.name}

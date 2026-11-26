@@ -12,11 +12,9 @@ import type { EnchantKey, GameState, Item, Materials, Rarity } from './types';
 
 export const MAX_UPGRADE = 10;
 
-// materials from salvage: iron for upgrades from +6, dust for replacing affixes and enchanting
-export const upgradeIron = (item: Item) => {
-  const target = (item.upgrade ?? 0) + 1;
-  return target >= 6 ? target - 4 : 0; // +6 needs 2 ... +10 needs 6
-};
+// materials from salvage: iron for upgrades and reforging, dust for replacing affixes and enchanting
+export const upgradeIron = (item: Item) => 2 * ((item.upgrade ?? 0) + 1); // +1 needs 2 ... +10 needs 20
+export const REFORGE_IRON = 10;
 const DUST_STEP: Record<Rarity, number> = { common: 0, rare: 1, epic: 2, legendary: 3, mythic: 5 };
 export const replaceDust = (item: Item) => DUST_STEP[item.rarity];
 export const enchantDust = (item: Item) => DUST_STEP[item.rarity] + 1 + (item.rarity === 'mythic' ? 2 : 0); // epic 3, legendary 4, mythic 8
@@ -93,7 +91,7 @@ export const upgradeItem = (state: GameState, id: string): ForgeResult | null =>
 export const reforgeItem = (state: GameState, id: string): ForgeResult | null => {
   const item = findItem(state, id);
   if (!item || !canReforge(state, item)) return null;
-  if (!pay(state, reforgeCost(state, item))) return NOT_ENOUGH;
+  if (!pay(state, reforgeCost(state, item), { iron: REFORGE_IRON })) return NOT_ENOUGH;
   const ilvl = deepest(state);
   const mult = RARITY_MULT[item.rarity];
   item.itemLevel = ilvl;

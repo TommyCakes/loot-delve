@@ -63,5 +63,17 @@ export const petEffectsAt = (def: PetDef, level: number): HeroEffects => {
   return out;
 };
 
-export const petUpgradeCost = (def: PetDef, level: number) =>
-  Math.round(150 * Math.pow(1.22, level - 1) * COST_MULT[def.rarity]);
+// Pet prices follow the gold a regular kill pays on the player's deepest floor
+// (`refGold`), like forge and shop prices, so pets stay a sink instead of maxing
+// out once gold income outgrows fixed prices. The fixed numbers are the floors.
+
+/** Gold for one egg. */
+export const eggCost = (refGold: number) => Math.max(EGG_COST, Math.round(refGold * 40));
+
+/** Gold to take a pet from `level` to the next. */
+export const petUpgradeCost = (def: PetDef, level: number, refGold: number) =>
+  Math.round(Math.max(150, refGold * 5) * Math.pow(1.15, level - 1) * COST_MULT[def.rarity]);
+
+/** Gold back for a duplicate of a maxed pet. */
+export const petMaxedRefund = (rarity: Rarity, refGold: number) =>
+  Math.max(PET_MAXED_REFUND[rarity], Math.round(eggCost(refGold) * (PET_MAXED_REFUND[rarity] / EGG_COST)));

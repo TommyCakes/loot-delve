@@ -41,15 +41,15 @@ import { ELITE, ELITE_IDS, eliteChance, makeElite, spawnMonster } from './monste
 import {
   BOSS_EGG_CHANCE,
   DUPE_LEVELS,
-  EGG_COST,
   EGG_RATES,
   PETS,
   PET_ATTACK_INTERVAL,
-  PET_MAXED_REFUND,
   PET_MAX_LEVEL,
+  eggCost,
   getPet,
   petAttackPct,
   petEffectsAt,
+  petMaxedRefund,
   petUpgradeCost,
 } from './pets';
 import { weighted } from './rng';
@@ -871,7 +871,7 @@ export const hatchEgg = (state: GameState): HatchResult => {
     keepHpRatio(state, () => (owned.level = Math.min(PET_MAX_LEVEL, owned.level + DUPE_LEVELS)));
     result = { petId: def.id, rarity, isNew: false, level: owned.level, refund: 0 };
   } else {
-    const refund = PET_MAXED_REFUND[rarity];
+    const refund = petMaxedRefund(rarity, petGold(state));
     state.hero.gold += refund;
     result = { petId: def.id, rarity, isNew: false, level: owned.level, refund };
   }
@@ -879,9 +879,18 @@ export const hatchEgg = (state: GameState): HatchResult => {
   return result;
 };
 
+/** The yardstick pet prices scale with: a regular kill's gold on the deepest floor. */
+export const petGold = (state: GameState) => monsterScale(deepest(state)).gold;
+export const currentEggCost = (state: GameState) => eggCost(petGold(state));
+export const currentPetCost = (state: GameState, petId: string) => {
+  const def = getPet(petId);
+  return def ? petUpgradeCost(def, state.pets[petId]?.level ?? 1, petGold(state)) : Infinity;
+};
+
 export const buyEgg = (state: GameState): HatchResult | null => {
-  if (state.hero.gold < EGG_COST) return null;
-  state.hero.gold -= EGG_COST;
+  const cost = currentEggCost(state);
+  if (state.hero.gold < cost) return null;
+  state.hero.gold -= cost;
   return hatchEgg(state);
 };
 
@@ -895,7 +904,7 @@ export const upgradePet = (state: GameState, petId: string) => {
   const def = getPet(petId);
   const owned = state.pets[petId];
   if (!def || !owned || owned.level >= PET_MAX_LEVEL) return;
-  const cost = petUpgradeCost(def, owned.level);
+  const cost = petUpgradeCost(def, owned.level, petGold(state));
   if (state.hero.gold < cost) return;
   state.hero.gold -= cost;
   keepHpRatio(state, () => owned.level++);

@@ -32,8 +32,8 @@ export const PER_LEVEL = { maxHp: 12, attack: 2, defense: 1 };
 export const xpToLevel = (level: number) => Math.floor(20 * Math.pow(1.22, level - 1));
 
 export const monsterScale = (floor: number) => ({
-  hp: 40 + 12 * floor ** 1.8 * Math.pow(1.04, floor),
-  attack: 8 + 1.7 * floor ** 1.3 * Math.pow(1.045, floor),
+  hp: 40 + 16 * floor ** 1.8 * Math.pow(1.035, floor),
+  attack: 8 + 2.6 * floor ** 1.3 * Math.pow(1.035, floor),
   defense: 2 + floor * 2,
   xp: 6 * Math.pow(1.13, floor - 1),
   gold: 3 * Math.pow(1.15, floor - 1),

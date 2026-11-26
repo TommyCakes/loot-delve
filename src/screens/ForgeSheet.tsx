@@ -6,6 +6,7 @@ import {
   replaceDust,
   upgradeIron,
   MAX_UPGRADE,
+  REFORGE_IRON,
   canEnchant,
   canReforge,
   enchantCost,
@@ -141,10 +142,10 @@ export const ForgeSheet = ({ mode, item, state, act, onClose }: Props) => {
                   stats, upgrades and enchantment stay.
                 </p>
                 <Button
-                  disabled={gold < reforgeCost(state, item)}
+                  disabled={!affordable(state, reforgeCost(state, item), { iron: REFORGE_IRON })}
                   onClick={() => run((s) => reforgeItem(s, item.id))}
                 >
-                  Reforge · <Cost gold={reforgeCost(state, item)} />
+                  Reforge · <Cost gold={reforgeCost(state, item)} iron={REFORGE_IRON} />
                 </Button>
               </>
             ) : (

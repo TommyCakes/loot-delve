@@ -6,7 +6,7 @@ import { BAG_MAX_UPGRADES, bagCap, bagUpgradeCost } from './balance';
 import { exactItem, floorGold } from './arcade';
 import { addToBag, hatchEgg, log } from './engine';
 import { BOOSTS, TORCH_MAX, grantBoost } from './minigames';
-import { EGG_COST, getPet } from './pets';
+import { eggCost, getPet } from './pets';
 import { uid, weighted } from './rng';
 import type { BoostId, GameState, Rarity, ShopOffer } from './types';
 
@@ -50,7 +50,7 @@ export const rollShop = (state: GameState): ShopOffer[] => {
       currency: 'gold',
       price: atLeast(fg * 40, 200),
     },
-    { id: uid(), kind: 'egg', left: 1, currency: 'gold', price: Math.round(EGG_COST * 0.6) },
+    { id: uid(), kind: 'egg', left: 1, currency: 'gold', price: Math.round(eggCost(fg) * 0.6) },
   ];
   // shuffle and keep two
   for (let i = supplies.length - 1; i > 0; i--) {
