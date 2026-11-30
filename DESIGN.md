@@ -278,6 +278,11 @@ Small diamonds (a 5–6px square rotated 45°) mark a heading, the current theme
 - Rim: enemy HP in blood red, draining anticlockwise from 12 o'clock; boss rims are thicker and their rune ticks turn red. Inner ring: the floor's fights as notches (done in ring slate, current in bone). Tracks curl in from the rim (bone, white-hot, frost; the pet's dotted green). Drops fly out through the top as rarity flares; Legendary and Mythic light the whole ring.
 - Damage numbers pop in the band between the centre disc and the notches, placed by the golden angle so successive numbers land far apart, and drift outward.
 
+### Dungeons
+- **Camp ledger:** a slab below Next descent with the key count (key glyph, Barlow figure, "/ 10" in slate) on the heading row; one ledger row per dungeon: the boss in its medallion, the name in Marcellus, the reward line in bone, the blurb in slate, a default "Enter" button (never torch: the descent keeps the one torch). Locked: a lock glyph and one slate line.
+- **Floor bar in a dungeon:** the dungeon name in rune caps, a diamond, "Level 19" in display; the status line ends with the reward. No Auto slot and no depth arc; the scrying circle's notches count the dungeon's 11 fights. The title opens a sheet with the boss medallion and "Leave the dungeon".
+- **Run report:** "Cleared", "Fallen" or "Returned" over "Iron Mine · Level 19"; "Fights won n of 11" replaces floors cleared; a "Found" row lists iron, dust and eggs with their glyphs.
+
 ### Bottom sheets
 - Void stone, ring-slate top edge, 16px top corners, a grab handle in the subject's rarity or class colour, Marcellus title.
 

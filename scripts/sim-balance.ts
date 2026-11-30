@@ -17,6 +17,7 @@ import {
   salvageUpTo,
   sellUpTo,
   setActivePet,
+  startDungeon,
   startRun,
   tick,
   upgradePet,
@@ -111,7 +112,20 @@ const manage = () => {
   if (s.run && s.tiersUnlocked > s.tier + 1) returnToCamp(s);
 };
 
+const dng = { runs: 0, cleared: 0, keys: 0 };
+/** At camp with a key, a strong player runs the dungeon it needs most. */
+const pickDungeon = () => {
+  if (Object.keys(s.pets).length < 4) return 'beastDen' as const;
+  if (s.materials.iron < 80) return 'ironMine' as const;
+  if (s.materials.dust < 20) return 'arcaneVault' as const;
+  return 'gildedHoard' as const;
+};
+
 const begin = () => {
+  if (STRONG && s.keys > 0) {
+    startDungeon(s, pickDungeon());
+    if (s.run) { dng.runs++; return; }
+  }
   const tier = s.tiersUnlocked - 1;
   const cps = checkpointsFor(s, tier);
   startRun(s, tier, cps[cps.length - 1]);
@@ -120,7 +134,8 @@ const begin = () => {
 const snapshots: string[] = [];
 while (t < HOURS * 3600) {
   if (!s.run) {
-    if (s.lastRun?.killedBy) deaths++;
+    if (s.lastRun?.dungeon) { if (s.lastRun.cleared) dng.cleared++; }
+    else if (s.lastRun?.killedBy) deaths++;
     begin();
   }
   const before = depth(s);
@@ -143,6 +158,7 @@ while (t < HOURS * 3600) {
     );
   }
 }
+console.log(`dungeons: ${dng.runs} runs, ${dng.cleared} cleared, ${s.keys} keys left`);
 const rows = [...reached.entries()].sort((a, b) => a[0] - b[0]);
 for (const [d, r] of rows) {
   if (d % 10 !== 0 && d !== rows.at(-1)![0]) continue;

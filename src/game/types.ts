@@ -95,9 +95,15 @@ export interface RunStats {
   loot: Partial<Record<Rarity, number>>;
   bestDrop: { name: string; rarity: Rarity; score: number } | null;
   startedAt: number; // epoch ms
+  dungeon?: DungeonId; // a dungeon run (see dungeons.ts) instead of the main floors
+  dungeonLevel?: number; // the depth its monsters fight at
+  found?: { iron: number; dust: number; eggs: number }; // dungeon rewards so far
 }
 
+export type DungeonId = 'ironMine' | 'arcaneVault' | 'gildedHoard' | 'beastDen';
+
 export interface RunSummary extends RunStats {
+  cleared?: boolean; // a dungeon whose boss fell
   endFloor: number;
   endedAt: number; // epoch ms
   killedBy: { name: string; level: number; isBoss: boolean; elite?: EliteId } | null; // null: returned to camp
@@ -189,6 +195,7 @@ export interface GameState {
   autoSell: AutoSellRarity | null; // when the bag is full, sell drops up to this rarity (null: never)
   autoSalvage: boolean; // the full-bag filter salvages instead of selling
   materials: Materials; // from salvage: iron for the blacksmith, dust for the enchanter
+  keys: number; // dungeon keys from bosses and elites
   shop: ShopState;
   fragments: number; // summon fragments from mini-games
   torches: number; // mini-game plays available

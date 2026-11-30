@@ -34,6 +34,7 @@ export type IconName =
   | 'wheel'
   | 'shaft'
   | 'lock'
+  | 'key'
   | 'zoom-in'
   | 'zoom-out';
 
@@ -58,6 +59,12 @@ const PATHS: Record<IconName, ReactElement> = {
     </>
   ),
   shaft: <path d="M8 3.5v17M16 3.5v17M8 7.5h8M8 12h8M8 16.5h8" />,
+  key: (
+    <>
+      <circle cx="7.5" cy="12" r="3.5" />
+      <path d="M11 12h9.5M17.5 12v3M20.5 12v2.5" />
+    </>
+  ),
   lock: (
     <>
       <rect x="5" y="10.5" width="14" height="10" rx="2" />

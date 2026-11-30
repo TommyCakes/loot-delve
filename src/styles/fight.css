@@ -943,3 +943,47 @@
   width: 100%;
   min-height: var(--touch);
 }
+
+/* ---------- dungeons (camp ledger and the run's floor bar) ---------- */
+
+.camp-dungeons {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--s-sm);
+}
+.camp-dungeons-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.camp-keys {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font: 600 16px var(--font-num);
+}
+.camp-keys small {
+  font: 400 13px var(--font-num);
+}
+.dungeon-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+.dungeon-row {
+  display: flex;
+  align-items: center;
+  gap: var(--s-sm);
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+.dungeon-row:first-child {
+  border-top: 0;
+}
+.dungeon-name {
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 400;
+}

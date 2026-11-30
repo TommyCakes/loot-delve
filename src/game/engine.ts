@@ -39,6 +39,16 @@ import { generateItem, itemScore, itemStats } from './items';
 import { TORCH_MAX, boostEffects } from './minigames';
 import { ELITE, ELITE_IDS, eliteChance, makeElite, spawnMonster } from './monsters';
 import {
+  DUNGEONS,
+  DUNGEON_BOSS_LUCK,
+  DUNGEON_FIGHTS,
+  DUNGEON_UNLOCK,
+  KEY_CHANCE,
+  KEY_MAX,
+  dungeonLevel,
+  spawnDungeonMonster,
+} from './dungeons';
+import {
   BOSS_EGG_CHANCE,
   DUPE_LEVELS,
   EGG_RATES,
@@ -101,6 +111,7 @@ import type {
   Rarity,
   RunStats,
   SkillId,
+  DungeonId,
   Stats,
 } from './types';
 
@@ -149,6 +160,7 @@ export const newGame = (): GameState => {
     autoSell: null,
     autoSalvage: false,
     materials: { iron: 0, dust: 0 },
+    keys: 0,
     shop: { offers: [], restockAt: 0 },
     fragments: 0,
     torches: TORCH_MAX,
@@ -278,11 +290,17 @@ export const log = (state: GameState, kind: LogKind, text: string, rarity?: Rari
 // ---------- combat ----------
 
 // >= so a fight count left over from longer floors (an old save or a hot reload) still reaches the boss
-const isBossFight = (state: GameState) => state.killsOnFloor >= KILLS_PER_FLOOR - 1;
+const isBossFight = (state: GameState) =>
+  state.killsOnFloor >= (state.run?.dungeon ? DUNGEON_FIGHTS : KILLS_PER_FLOOR - 1);
+
+/** Depth the current fight scales with: the floor's depth, or a dungeon's fixed level. */
+export const fightDepth = (state: GameState) => state.run?.dungeonLevel ?? depth(state);
 
 const nextFight = (state: GameState) => {
-  let m = spawnMonster(state.floor, isBossFight(state), depth(state));
-  if (!m.isBoss && Math.random() < eliteChance(depth(state))) {
+  const d = fightDepth(state);
+  const dungeon = state.run?.dungeon;
+  let m = dungeon ? spawnDungeonMonster(dungeon, isBossFight(state), d) : spawnMonster(state.floor, isBossFight(state), d);
+  if (!m.isBoss && Math.random() < eliteChance(d)) {
     m = makeElite(m, ELITE_IDS[Math.floor(Math.random() * ELITE_IDS.length)]);
   }
   const mods = roomMods(state);
@@ -410,9 +428,11 @@ const tryCastSkill = (state: GameState): boolean => {
 const onKill = (state: GameState) => {
   const m = state.monster;
   const hero = state.hero;
-  const s = monsterScale(depth(state));
+  const d = fightDepth(state);
+  const dungeon = state.run?.dungeon ? DUNGEONS[state.run.dungeon] : undefined;
+  const s = monsterScale(d);
   const mods = roomMods(state);
-  const eliteMult = m.elite ? ELITE.reward : 1;
+  const eliteMult = (m.elite ? ELITE.reward : 1) * (dungeon?.gold?.mult ?? 1);
   const xp = Math.round(s.xp * (m.isBoss ? BOSS.xp : 1) * eliteMult * (mods.xpMult ?? 1));
   const fx = totalEffects(state);
   const gold = Math.round(
@@ -431,9 +451,10 @@ const onKill = (state: GameState) => {
   }
 
   if (m.isBoss || m.elite || Math.random() < DROP_CHANCE + (fx.dropChance ?? 0) + (mods.dropBonus ?? 0)) {
-    const minRarity = m.isBoss && mods.bossEpicPlus ? 'epic' : 'common';
-    const luck = (fx.luck ?? 0) + (mods.luck ?? 0) + tierDef(state).luck + (m.elite ? ELITE.luck : 0);
-    const item = generateItem(depth(state), m.isBoss, luck, minRarity);
+    const minRarity = m.isBoss && (mods.bossEpicPlus || dungeon) ? 'epic' : 'common';
+    const luck =
+      (fx.luck ?? 0) + (mods.luck ?? 0) + tierDef(state).luck + (m.elite ? ELITE.luck : 0) + (m.isBoss && dungeon ? DUNGEON_BOSS_LUCK : 0);
+    const item = generateItem(d, m.isBoss, luck, minRarity);
     if (run) {
       run.loot[item.rarity] = (run.loot[item.rarity] ?? 0) + 1;
       const score = itemScore(item);
@@ -472,13 +493,26 @@ const onKill = (state: GameState) => {
   }
 
   state.killsOnFloor++;
+  if (dungeon) return dungeonKill(state, m.isBoss);
+  // keys for the dungeons, once they are open
+  if ((m.isBoss || m.elite) && state.highestCleared >= DUNGEON_UNLOCK && state.keys < KEY_MAX) {
+    if (Math.random() < (m.isBoss ? KEY_CHANCE.boss : KEY_CHANCE.elite)) {
+      state.keys++;
+      log(state, 'loot', `${m.name} dropped a dungeon key. Use it from camp.`);
+    }
+  }
   if (m.isBoss) {
     state.killsOnFloor = 0;
     if (run) run.floorsCleared++;
     let gems = Math.round(gemsPerBoss(depth(state)) * (mods.gemMult ?? 1));
     if (depth(state) > state.highestCleared) {
+      const opening = state.highestCleared < DUNGEON_UNLOCK && depth(state) >= DUNGEON_UNLOCK;
       state.highestCleared = depth(state);
       gems += FIRST_CLEAR_GEMS;
+      if (opening) {
+        state.keys = Math.max(state.keys, 1);
+        log(state, 'level', 'Dungeons are open! Here is a key; bosses and elites drop more. Enter from camp.');
+      }
     }
     hero.gems += gems;
     log(state, 'gem', `+${gems} gems.`);
@@ -506,12 +540,52 @@ const onKill = (state: GameState) => {
   state.respawnTimer = RESPAWN_DELAY;
 };
 
+/** Rest and dungeon rewards after a kill inside a dungeon; the boss ends the run. */
+const dungeonKill = (state: GameState, boss: boolean) => {
+  const run = state.run!;
+  const def = DUNGEONS[run.dungeon!];
+  const found = (run.found ??= { iron: 0, dust: 0, eggs: 0 });
+  const hero = state.hero;
+  if (def.iron) {
+    const n = boss ? def.iron.boss + def.iron.kill : def.iron.kill;
+    state.materials.iron += n;
+    found.iron += n;
+  }
+  if (def.dust) {
+    const n = boss ? def.dust.boss + def.dust.kill : def.dust.kill;
+    state.materials.dust += n;
+    found.dust += n;
+  }
+  const eggs = def.eggs ? (boss ? def.eggs.boss : Math.random() < def.eggs.killChance ? 1 : 0) : 0;
+  for (let i = 0; i < eggs; i++) {
+    const r = hatchEgg(state);
+    found.eggs++;
+    log(state, 'pet', `An egg in the den hatched: ${getPet(r.petId)!.name}!`, r.rarity);
+  }
+  if (boss) {
+    if (def.gold) {
+      const hoard = Math.round(monsterScale(run.dungeonLevel ?? 1).gold * def.gold.hoardKills);
+      hero.gold += hoard;
+      run.gold += hoard;
+      log(state, 'loot', `The hoard is yours: +${hoard.toLocaleString()} gold.`);
+    }
+    run.floorsCleared = 1;
+    log(state, 'level', `${def.name} cleared!`);
+    endRun(state, null, true);
+    return;
+  }
+  const stats = heroStats(state);
+  hero.hp = Math.min(stats.maxHp, hero.hp + stats.maxHp * REGEN_BETWEEN_FIGHTS);
+  state.respawnTimer = RESPAWN_DELAY;
+};
+
 /** End the current run: write its summary for the camp screen and stop fighting. */
-const endRun = (state: GameState, killedBy: GameState['monster'] | null) => {
+const endRun = (state: GameState, killedBy: GameState['monster'] | null, cleared = false) => {
   const hero = state.hero;
   if (state.run) {
     state.lastRun = {
       ...state.run,
+      cleared: state.run.dungeon ? cleared : undefined,
       endFloor: state.floor,
       endedAt: Date.now(),
       killedBy: killedBy && {
@@ -559,6 +633,19 @@ export const startRun = (state: GameState, tier: number, floor: number) => {
   state.hero.hp = heroStats(state).maxHp;
   state.respawnTimer = RESPAWN_DELAY;
   log(state, 'info', `You descend into ${TIERS[tier].name}, floor ${floor}.`);
+};
+
+export const dungeonsOpen = (state: GameState) => state.highestCleared >= DUNGEON_UNLOCK;
+
+/** Spend a key to start a dungeon run from camp. */
+export const startDungeon = (state: GameState, id: DungeonId) => {
+  if (state.run || state.keys <= 0 || !dungeonsOpen(state) || !DUNGEONS[id]) return;
+  state.keys--;
+  state.killsOnFloor = 0;
+  state.run = { ...newRun(state.tier, state.floor), dungeon: id, dungeonLevel: dungeonLevel(deepest(state)), found: { iron: 0, dust: 0, eggs: 0 } };
+  state.hero.hp = heroStats(state).maxHp;
+  state.respawnTimer = RESPAWN_DELAY;
+  log(state, 'info', `You unlock the ${DUNGEONS[id].name}.`);
 };
 
 export const tick = (state: GameState, dt: number) => {
@@ -804,7 +891,7 @@ export const toggleSkillSlot = (state: GameState, id: SkillId) => {
 export const floorLimit = (state: GameState) => (state.run ? state.run.deepestFloor : state.maxFloor);
 
 export const setFloor = (state: GameState, floor: number) => {
-  if (!state.run) return;
+  if (!state.run || state.run.dungeon) return;
   const f = Math.max(1, Math.min(floorLimit(state), floor));
   if (f === state.floor) return;
   state.floor = f;
@@ -967,7 +1054,7 @@ const normalizeSave = (s: GameState) => {
   s.tierBest[s.tier] = Math.max(s.tierBest[s.tier] ?? 0, s.maxFloor);
   s.highestCleared = Math.min(s.highestCleared, deepest(s) - 1);
   // floors were once 10 fights: a fight count past the boss would never reach it
-  if (!(s.killsOnFloor >= 0 && s.killsOnFloor < KILLS_PER_FLOOR)) s.killsOnFloor = 0;
+  if (!(s.killsOnFloor >= 0 && s.killsOnFloor < (s.run?.dungeon ? DUNGEON_FIGHTS + 1 : KILLS_PER_FLOOR))) s.killsOnFloor = 0;
   // saves from before runs existed: carry on as a run from where the hero stands
   if (s.run === undefined) s.run = newRun(s.tier, s.floor);
   if (s.run) s.run.deepestFloor = Math.max(s.run.deepestFloor, s.floor);
@@ -987,6 +1074,7 @@ const normalizeSave = (s: GameState) => {
   s.autoSalvage ??= false;
   s.materials ??= { iron: 0, dust: 0 };
   s.shop ??= { offers: [], restockAt: 0 };
+  s.keys = Math.max(0, Math.min(KEY_MAX, Number.isFinite(s.keys) ? s.keys : 0));
   s.torches ??= TORCH_MAX;
   s.torchTime ??= Date.now();
   s.boosts ??= {};

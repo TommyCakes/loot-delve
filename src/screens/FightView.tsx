@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { KILLS_PER_FLOOR, xpToLevel } from '../game/balance';
 import { floorLimit, heroStats, returnToCamp, setAutoAdvance, setFloor } from '../game/engine';
+import { DUNGEONS, DUNGEON_FIGHTS } from '../game/dungeons';
 import { ELITES } from '../game/monsters';
 import { getHero } from '../game/heroes';
 import { PET_ATTACK_INTERVAL, getPet } from '../game/pets';
@@ -114,11 +115,13 @@ const Battle = ({ state, act }: Props) => {
   const lastDrop = drops[drops.length - 1];
 
   const fighting = state.respawnTimer <= 0;
+  const dungeon = state.run?.dungeon ? DUNGEONS[state.run.dungeon] : undefined;
+  const fights = dungeon ? DUNGEON_FIGHTS + 1 : KILLS_PER_FLOOR;
   const status = state.pendingRooms
     ? 'Choosing a room'
     : monster.isBoss
       ? 'Boss fight'
-      : `Fight ${state.killsOnFloor + 1} of ${KILLS_PER_FLOOR}${monster.elite ? ' · Elite' : ''}`;
+      : `Fight ${state.killsOnFloor + 1} of ${fights}${monster.elite ? ' · Elite' : ''}`;
 
   return (
     <div className="view fight">
@@ -126,27 +129,29 @@ const Battle = ({ state, act }: Props) => {
         <div className="floor-head">
           <h1 className="floor-heading">
             <button type="button" className="floor-title" onClick={() => setTierOpen(true)} aria-haspopup="dialog">
-              <span className="floor-tier">{tierDef(state).name}</span>
+              <span className="floor-tier">{dungeon ? dungeon.name : tierDef(state).name}</span>
               <span className="floor-dot" aria-hidden />
-              <span className="floor-num">Floor {state.floor}</span>
+              <span className="floor-num">{dungeon ? `Level ${state.run?.dungeonLevel}` : `Floor ${state.floor}`}</span>
               <Icon name="chevron-down" size={16} />
             </button>
           </h1>
           <p className="floor-sub">
-            {status} · best {state.maxFloor}
+            {status} · {dungeon ? dungeon.reward : `best ${state.maxFloor}`}
           </p>
         </div>
         <div className="floor-ctrls">
-          <button
-            type="button"
-            role="switch"
-            aria-checked={state.autoAdvance}
-            className={`auto-switch ${state.autoAdvance ? 'on' : ''}`}
-            onClick={() => act((s) => setAutoAdvance(s, !s.autoAdvance))}
-          >
-            <span className="auto-knob" aria-hidden />
-            Auto
-          </button>
+          {!dungeon && (
+            <button
+              type="button"
+              role="switch"
+              aria-checked={state.autoAdvance}
+              className={`auto-switch ${state.autoAdvance ? 'on' : ''}`}
+              onClick={() => act((s) => setAutoAdvance(s, !s.autoAdvance))}
+            >
+              <span className="auto-knob" aria-hidden />
+              Auto
+            </button>
+          )}
           <button
             type="button"
             className={`speed-btn ${state.speed > 1 ? 'fast' : ''}`}
@@ -157,32 +162,55 @@ const Battle = ({ state, act }: Props) => {
             {state.speed}×
           </button>
         </div>
-        <div className="floor-track">
-          <button
-            type="button"
-            className="step-btn"
-            aria-label="Previous floor"
-            disabled={state.floor <= 1}
-            onClick={() => act((s) => setFloor(s, s.floor - 1))}
-          >
-            <Icon name="chevron-left" />
-          </button>
-          <button type="button" className="depth-btn" onClick={() => setTierOpen(true)} aria-haspopup="dialog">
-            <DepthTrack floor={state.floor} best={state.maxFloor} />
-          </button>
-          <button
-            type="button"
-            className="step-btn"
-            aria-label="Next floor"
-            disabled={state.floor >= floorLimit(state)}
-            onClick={() => act((s) => setFloor(s, s.floor + 1))}
-          >
-            <Icon name="chevron-right" />
-          </button>
-        </div>
+        {!dungeon && (
+          <div className="floor-track">
+            <button
+              type="button"
+              className="step-btn"
+              aria-label="Previous floor"
+              disabled={state.floor <= 1}
+              onClick={() => act((s) => setFloor(s, s.floor - 1))}
+            >
+              <Icon name="chevron-left" />
+            </button>
+            <button type="button" className="depth-btn" onClick={() => setTierOpen(true)} aria-haspopup="dialog">
+              <DepthTrack floor={state.floor} best={state.maxFloor} />
+            </button>
+            <button
+              type="button"
+              className="step-btn"
+              aria-label="Next floor"
+              disabled={state.floor >= floorLimit(state)}
+              onClick={() => act((s) => setFloor(s, s.floor + 1))}
+            >
+              <Icon name="chevron-right" />
+            </button>
+          </div>
+        )}
       </section>
 
-      {tierOpen && (
+      {tierOpen && dungeon && (
+        <Sheet
+          title={dungeon.name}
+          subtitle={`${dungeon.blurb} ${DUNGEON_FIGHTS} fights, then ${dungeon.boss.name}. ${dungeon.reward}; the boss always drops Epic or better.`}
+          media={<Sprite src={dungeon.boss.sprite} label={dungeon.boss.name} size={48} />}
+          onClose={() => setTierOpen(false)}
+        >
+          <p className="t-caption t-muted">
+            Leaving ends the dungeon. The key is spent, but everything found so far stays yours.
+          </p>
+          <Button
+            onClick={() => {
+              act(returnToCamp);
+              setTierOpen(false);
+            }}
+          >
+            Leave the dungeon
+          </Button>
+        </Sheet>
+      )}
+
+      {tierOpen && !dungeon && (
         <Sheet
           title={`${tierDef(state).name} · Floor ${state.floor}`}
           subtitle={`Each tier is ${FLOORS_PER_TIER} floors. Beat floor ${FLOORS_PER_TIER}'s boss to open the next; deeper tiers drop better loot. This run can step back to any floor it has reached, up to ${floorLimit(state)}.`}
@@ -227,7 +255,9 @@ const Battle = ({ state, act }: Props) => {
               );
             })}
           </ul>
-          <p className="t-caption t-muted">Change tier at camp. Leaving now ends the run, but nothing you carry is lost.</p>
+          <p className="t-caption t-muted">
+            Change tier at camp. Leaving now ends the run, but nothing you carry is lost.
+          </p>
           <Button
             onClick={() => {
               act(returnToCamp);
@@ -257,7 +287,7 @@ const Battle = ({ state, act }: Props) => {
           boss={monster.isBoss}
           resting={!fighting}
           kills={state.killsOnFloor}
-          killsPerFloor={KILLS_PER_FLOOR}
+          killsPerFloor={fights}
           events={state.events}
           drops={drops}
           overlay={<Floaters events={floaters} target="monster" />}
@@ -283,13 +313,22 @@ const Battle = ({ state, act }: Props) => {
             <span className="t-caption t-muted">Lv {hero.level}</span>
             <Stars count={stars} />
           </div>
-          <Bar value={hero.xp} max={xpToLevel(hero.level)} kind="xp" label={`XP ${hero.xp} / ${xpToLevel(hero.level)}`} />
+          <Bar
+            value={hero.xp}
+            max={xpToLevel(hero.level)}
+            kind="xp"
+            label={`XP ${hero.xp} / ${xpToLevel(hero.level)}`}
+          />
         </div>
         {pet && (
           <div className="pet-chip" aria-label={`${pet.name}, level ${state.pets[pet.id]?.level}`}>
             <Sprite src={pet.sprite} label={pet.name} size={32} rarity={pet.rarity} />
             <div className="pet-swing" aria-hidden>
-              <div style={{ width: `${(1 - state.petSwing / PET_ATTACK_INTERVAL) * 100}%` }} />
+              <div
+                style={{
+                  width: `${(1 - state.petSwing / PET_ATTACK_INTERVAL) * 100}%`,
+                }}
+              />
             </div>
           </div>
         )}
@@ -311,7 +350,11 @@ const Battle = ({ state, act }: Props) => {
             <small> / {Math.ceil(stats.maxHp).toLocaleString()}</small>
           </span>
           <span className="readout-bar" aria-hidden>
-            <span style={{ width: `${Math.max(0, Math.min(100, (hero.hp / stats.maxHp) * 100))}%` }} />
+            <span
+              style={{
+                width: `${Math.max(0, Math.min(100, (hero.hp / stats.maxHp) * 100))}%`,
+              }}
+            />
           </span>
           <span className="readout-label">Your HP</span>
         </div>
@@ -330,7 +373,9 @@ const Battle = ({ state, act }: Props) => {
       <section
         className="skill-row"
         aria-label="Equipped skills"
-        style={{ gridTemplateColumns: `repeat(${hero.skillSlots.filter((_, i) => slotOpen(hero.level, i)).length}, 1fr)` }}
+        style={{
+          gridTemplateColumns: `repeat(${hero.skillSlots.filter((_, i) => slotOpen(hero.level, i)).length}, 1fr)`,
+        }}
       >
         {hero.skillSlots.map((id, i) => {
           if (!slotOpen(hero.level, i)) return null;
