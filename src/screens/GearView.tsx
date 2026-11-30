@@ -172,6 +172,7 @@ export const GearView = ({ state, act: rawAct }: Props) => {
         })}
       </div>
 
+      <div className="gear-bag">
       <div className="row-between">
         <h2 className="section-title">
           Bag <span className={state.inventory.length > cap ? 't-warn' : undefined}>{state.inventory.length}/{cap}</span>
@@ -321,6 +322,7 @@ export const GearView = ({ state, act: rawAct }: Props) => {
         </ul>
       )}
 
+      </div>
       {selected && forge && (
         <ForgeSheet mode={forge} item={selected} state={state} act={rawAct} onClose={() => setForge(null)} />
       )}

@@ -196,6 +196,7 @@ export interface GameState {
   autoSalvage: boolean; // the full-bag filter salvages instead of selling
   materials: Materials; // from salvage: iron for the blacksmith, dust for the enchanter
   keys: number; // dungeon keys from bosses and elites
+  tipsSeen: string[]; // guide tips already shown (see tips.ts)
   shop: ShopState;
   fragments: number; // summon fragments from mini-games
   torches: number; // mini-game plays available

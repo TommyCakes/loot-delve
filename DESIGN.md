@@ -228,6 +228,8 @@ A cold, nearly colourless stone world whose few saturated colours each carry one
 
 One column, 16px side gutters, 520px maximum. Views stack with a 10px gap (8px on the Fight screen). The Fight screen fills the first viewport at 375×812: floor bar, the circle (between 272px and 340px, sized by `calc(100dvh − 506px)` so the skills stay above the tab bar), hero strip, three readouts, drop strip, three skill chips. The combat log hides behind a tap.
 
+Desktop (from 1024px, `src/styles/wide.css`, `useWide()` in `src/ui/useWide.ts`): the app grows to 1320px with the top bar over a 104px side rail (the tab bar turned on end) and a wide stage. Plain screens keep an 820px reading column; Fight, camp, Gear and the passive tree get 1120px. Fight puts the circle beside a standing combat log (sticky, always open, the circle sized to the window height); camp puts the last run beside the next descent; Gear puts the equipment ring (sticky) beside the bag. The passive tree fits the window height.
+
 Lists are full-width ledgers: a carved line on top, one under every row, 9–14px vertical padding. Collections are a three-column medallion grid. Mini-games sit straight on the void with no frame. The passive tree sits in a full-bleed band between two hairlines. It opens as the whole wheel fitted to the width, with branch names lettered round the ring like a dial and node labels hidden; a tap anywhere zooms to full size centred on that spot, where it pans and nodes open their sheet. A round zoom button in the corner switches back.
 
 ## Elevation & Depth
@@ -269,6 +271,7 @@ Small diamonds (a 5–6px square rotated 45°) mark a heading, the current theme
 
 ### Navigation
 - Void top bar and tab bar with hairline edges. The active tab is bone with a 2px ring-slate underline; a torch dot marks a tab with something to spend. Inner tabs are carved underline tabs in Marcellus.
+- On desktop the tab bar becomes a side rail and the active tab's underline becomes a 2px bar on its left edge.
 
 ### Floor bar and depth arc (signature)
 - One inscription: tier in rune caps, a diamond, "Floor 12" in display, a chevron to open the floor map. Below it the fight status, the Auto slot (a sliding stone in a carved groove) and the speed stud.
@@ -285,6 +288,10 @@ Small diamonds (a 5–6px square rotated 45°) mark a heading, the current theme
 
 ### Bottom sheets
 - Void stone, ring-slate top edge, 16px top corners, a grab handle in the subject's rarity or class colour, Marcellus title.
+- On desktop sheets open as centred dialogs, up to 560px wide, fully bordered, with no grab handle.
+
+### The guide (Ithra)
+- A slab docked above the tab bar (bottom right of the stage on desktop) that never blocks play: Ithra's medallion, her name in Marcellus in rune slate, one line at a time, small progress dots, a muted "Skip guide" text button and a default (never torch) Next / Got it button. One short intro on first launch, then one tip the first time each system matters (`src/game/tips.ts`, `GuideBubble.tsx`). Replay from Stats.
 
 ### Mini-games
 - **Wheel:** stone and ring-bed slices, a carved rim with rune studs, bone pointer, bone-ringed stake selection.

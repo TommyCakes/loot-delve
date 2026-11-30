@@ -14,6 +14,7 @@ import { Icon } from '../ui/Icon';
 import { Button, Stars } from '../ui/primitives';
 import { Sheet } from '../ui/Sheet';
 import { Sprite } from '../ui/Sprite';
+import { useWide } from '../ui/useWide';
 import { CampView } from './CampView';
 import { RoomChoice } from './RoomChoice';
 import { DepthTrack, THEME_BANDS } from './DepthTrack';
@@ -71,7 +72,9 @@ const Battle = ({ state, act }: Props) => {
   const room = state.currentRoom ? ROOMS[state.currentRoom] : undefined;
   const logRef = useRef<HTMLOListElement>(null);
   const lastId = state.log[state.log.length - 1]?.id;
-  const [logOpen, setLogOpen] = useState(false);
+  const [logToggled, setLogOpen] = useState(false);
+  const wide = useWide();
+  const logOpen = wide || logToggled; // the desktop layout keeps the log open beside the fight
   const [tierOpen, setTierOpen] = useState(false);
 
   useEffect(() => {
@@ -125,6 +128,7 @@ const Battle = ({ state, act }: Props) => {
 
   return (
     <div className="view fight">
+      <div className="fight-stage">
       <section className="floor-bar" aria-label="Floor">
         <div className="floor-head">
           <h1 className="floor-heading">
@@ -412,6 +416,9 @@ const Battle = ({ state, act }: Props) => {
         </p>
       )}
 
+      </div>
+      <aside className="fight-side" aria-label="Combat log">
+      {!wide && (
       <button
         type="button"
         className="log-toggle"
@@ -421,6 +428,8 @@ const Battle = ({ state, act }: Props) => {
       >
         {logOpen ? 'Hide combat log' : 'Show combat log'}
       </button>
+      )}
+      {wide && <h2 className="section-title">Combat log</h2>}
       {logOpen && (
         <ol className="log" id="combat-log" ref={logRef} aria-live="polite" aria-label="Combat log">
           {state.log.map((e) => (
@@ -430,6 +439,7 @@ const Battle = ({ state, act }: Props) => {
           ))}
         </ol>
       )}
+      </aside>
     </div>
   );
 };

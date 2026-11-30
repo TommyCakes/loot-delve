@@ -161,6 +161,7 @@ export const newGame = (): GameState => {
     autoSalvage: false,
     materials: { iron: 0, dust: 0 },
     keys: 0,
+    tipsSeen: [],
     shop: { offers: [], restockAt: 0 },
     fragments: 0,
     torches: TORCH_MAX,
@@ -1074,6 +1075,8 @@ const normalizeSave = (s: GameState) => {
   if (!['common', 'rare', 'epic'].includes(s.autoSell as string)) s.autoSell = null; // never Legendary+
   s.autoSalvage ??= false;
   s.materials ??= { iron: 0, dust: 0 };
+  // saves from before the guide: a seasoned delver skips the intro but still hears the later tips
+  if (!Array.isArray(s.tipsSeen)) s.tipsSeen = s.hero.level > 3 ? ['intro'] : [];
   s.keys = Math.max(0, Math.min(KEY_MAX, Number.isFinite(s.keys) ? s.keys : 0));
   s.shop ??= { offers: [], restockAt: 0 };
   s.torches ??= TORCH_MAX;

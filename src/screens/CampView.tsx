@@ -152,11 +152,15 @@ export const CampView = ({ state, act }: Props) => {
   return (
     <div className="view fight camp">
       <h1 className="camp-title">Camp</h1>
+      <div className="camp-cols">
+      <div className="camp-col">
       {state.lastRun ? (
         <RunReport run={state.lastRun} />
       ) : (
         <p className="empty-note">Rest, then choose where the next descent begins.</p>
       )}
+      </div>
+      <div className="camp-col">
 
       <section className="card card-act camp-next" aria-labelledby="camp-next-title">
         <h2 className="section-title" id="camp-next-title">
@@ -191,6 +195,8 @@ export const CampView = ({ state, act }: Props) => {
       </section>
 
       <Dungeons state={state} act={act} />
+      </div>
+      </div>
     </div>
   );
 };

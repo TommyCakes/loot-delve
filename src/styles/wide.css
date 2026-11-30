@@ -1,0 +1,181 @@
+/* Layout wrappers, and the desktop layout from 1024px (see src/ui/useWide.ts).
+   On a phone every wrapper is just a column with its screen's usual gap. */
+
+.fight-stage,
+.fight-side,
+.gear-bag,
+.camp-col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.gear-bag {
+  gap: 10px;
+}
+.camp-cols,
+.camp-col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-md);
+}
+
+@media (min-width: 1024px) {
+  /* ---------- shell: top bar over a side rail and a wide stage ---------- */
+
+  .app {
+    max-width: 1320px;
+    display: grid;
+    grid-template-columns: 104px minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-areas:
+      'top top'
+      'rail main';
+    border-inline: 1px solid var(--line);
+    background: radial-gradient(ellipse 70% 40% at 50% 0%, var(--void-glow), transparent 70%), var(--dusk);
+  }
+  .topbar {
+    grid-area: top;
+    padding-inline: var(--s-xl);
+  }
+  .content {
+    grid-area: main;
+    padding: var(--s-xl) clamp(var(--s-xl), 3vw, 48px) 48px;
+  }
+  .tabbar {
+    grid-area: rail;
+    height: auto;
+    grid-auto-flow: row;
+    grid-auto-rows: 84px;
+    grid-auto-columns: auto;
+    align-content: start;
+    padding: var(--s-md) 0 0;
+    border-top: 0;
+    border-right: 1px solid var(--line);
+  }
+  .tab {
+    font-size: 13px;
+    gap: 6px;
+  }
+  .tab[aria-current='page']::before {
+    top: 22%;
+    bottom: 22%;
+    left: 0;
+    right: auto;
+    width: 2px;
+    height: auto;
+  }
+  .tab-dot {
+    top: 16px;
+  }
+
+  /* screens without their own wide layout get a comfortable reading column */
+  .content > .view,
+  .content > .segmented {
+    max-width: 820px;
+    margin-inline: auto;
+    width: 100%;
+  }
+  .content > .segmented {
+    margin-bottom: var(--s-md);
+  }
+  .content > .view.fight,
+  .content > .view.camp,
+  .content > .view.gear,
+  .content > .view.tree,
+  .content > .segmented:has(+ .view.gear),
+  .content > .segmented:has(+ .view.tree) {
+    max-width: 1120px;
+  }
+
+  /* ---------- fight: the battle beside a standing combat log ---------- */
+
+  .view.fight:not(.camp) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(300px, 380px);
+    gap: var(--s-xl);
+    align-items: start;
+  }
+  .fight-stage .ring {
+    width: min(100%, 460px, max(300px, calc(100dvh - 470px)));
+  }
+  .fight-side {
+    position: sticky;
+    top: 0;
+    gap: var(--s-sm);
+  }
+  .fight-side .log {
+    height: calc(100dvh - 210px);
+    min-height: 320px;
+  }
+
+  /* ---------- camp: last run beside the next descent ---------- */
+
+  .camp-cols {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--s-xl);
+    align-items: start;
+  }
+
+  /* ---------- gear: the equipment ring beside the bag ---------- */
+
+  .view.gear {
+    display: grid;
+    grid-template-columns: minmax(300px, 380px) minmax(0, 1fr);
+    gap: var(--s-xl);
+    align-items: start;
+  }
+  .view.gear > .gear-ring {
+    position: sticky;
+    top: 0;
+    width: 100%;
+  }
+
+  /* ---------- passive tree: the whole wheel fits the window height ---------- */
+
+  .tree-scroll {
+    height: calc(100dvh - 230px);
+    margin: 0;
+    border: 1px solid var(--line);
+    border-radius: var(--r-carve);
+  }
+  .tree-scroll.fit svg {
+    width: auto;
+    height: calc(100dvh - 232px);
+    max-width: 100%;
+    margin-inline: auto;
+  }
+
+  /* ---------- the guide sits at the bottom right of the stage ---------- */
+
+  .guide {
+    left: auto;
+    right: max(var(--s-xl), calc((100vw - 1320px) / 2 + var(--s-xl)));
+    bottom: var(--s-xl);
+    width: 400px;
+    transform: none;
+  }
+  @keyframes guide-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+
+  /* ---------- sheets open as centred dialogs ---------- */
+
+  .sheet-scrim {
+    align-items: center;
+  }
+  .sheet {
+    max-width: 560px;
+    max-height: min(86dvh, 820px);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-sheet);
+    padding-bottom: var(--s-xl);
+  }
+  .sheet::before {
+    display: none; /* no grab handle on a dialog */
+  }
+}

@@ -790,3 +790,72 @@
 .cloud-status p {
   font-size: 14px;
 }
+
+/* ---------- the guide: Ithra's bubble, docked above the tab bar ---------- */
+
+.guide {
+  position: fixed;
+  z-index: 8; /* under sheets (10) */
+  left: 50%;
+  bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + var(--s-sm));
+  width: min(calc(var(--column) - 2 * var(--s-lg)), calc(100% - 2 * var(--s-lg)));
+  transform: translateX(-50%);
+  align-items: flex-start;
+  border-color: var(--line-strong);
+  box-shadow: 0 10px 28px rgb(0 0 0 / 0.55);
+  animation: guide-in var(--t-sheet) var(--ease-out);
+}
+.guide-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.guide-name {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  color: var(--rune);
+}
+.guide-line {
+  font-size: 14px;
+  line-height: 1.45;
+}
+.guide-foot {
+  display: flex;
+  align-items: center;
+  gap: var(--s-md);
+  margin-top: 2px;
+}
+.guide-dots {
+  display: inline-flex;
+  gap: 5px;
+}
+.guide-dots span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ring-dim);
+}
+.guide-dots span.on {
+  background: var(--text);
+}
+.guide-skip {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 13px;
+  min-height: var(--touch);
+}
+@keyframes guide-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 8px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .guide {
+    animation: none;
+  }
+}

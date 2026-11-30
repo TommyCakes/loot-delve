@@ -21,6 +21,8 @@ import { Segmented } from './ui/Segmented';
 import { useGame } from './useGame';
 import { useCloudSync } from './online/useCloudSync';
 import { CloudChoice } from './screens/CloudChoice';
+import { GuideBubble } from './screens/GuideBubble';
+import { pendingTip, replayGuide } from './game/tips';
 
 type Tab = 'fight' | 'gear' | 'skills' | 'heroes' | 'games' | 'stats';
 type SkillsSub = 'active' | 'tree';
@@ -55,6 +57,7 @@ export default function App() {
   const [devMode, setDevMode] = useState(readDevFlag);
   const [devOpen, setDevOpen] = useState(false);
   const titleTaps = useRef<number[]>([]);
+  const tip = pendingTip(state, tab);
 
   // five quick taps on the title toggle dev mode (works in any build, e.g. TestFlight)
   const tapTitle = () => {
@@ -142,9 +145,10 @@ export default function App() {
             {heroesSub === 'heroes' ? <HeroesView state={state} act={act} /> : <PetsView state={state} act={act} />}
           </>
         )}
-        {tab === 'stats' && <StatsView state={state} onReset={reset} cloud={cloud.status} onSyncNow={cloud.syncNow} />}
+        {tab === 'stats' && <StatsView state={state} onReset={reset} cloud={cloud.status} onSyncNow={cloud.syncNow} onReplayGuide={() => act(replayGuide)} />}
       </main>
       {cloud.choice && <CloudChoice cloud={cloud.choice} local={state} onKeep={cloud.resolve} />}
+      {tip && !devOpen && !cloud.choice && <GuideBubble tip={tip} act={act} />}
       {devOpen && <DevConsole state={state} act={act} onClose={() => setDevOpen(false)} />}
 
       <nav className="tabbar" aria-label="Main">

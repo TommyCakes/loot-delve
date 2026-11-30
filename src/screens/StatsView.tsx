@@ -12,6 +12,7 @@ interface Props {
   onReset: () => void;
   cloud: CloudStatus;
   onSyncNow: () => void;
+  onReplayGuide: () => void;
 }
 
 const ORDER: StatKey[] = ['maxHp', 'attack', 'defense', 'critChance', 'critDamage', 'attackSpeed', 'lifeSteal'];
@@ -31,7 +32,7 @@ const cloudText = (c: CloudStatus) => {
   }
 };
 
-export const StatsView = ({ state, onReset, cloud, onSyncNow }: Props) => {
+export const StatsView = ({ state, onReset, cloud, onSyncNow, onReplayGuide }: Props) => {
   const stats = heroStats(state);
   const def = getHero(state.hero.activeHeroId);
   const sources = [
@@ -102,6 +103,14 @@ export const StatsView = ({ state, onReset, cloud, onSyncNow }: Props) => {
             Sync now
           </Button>
         )}
+      </div>
+
+      <h2 className="section-title">Guide</h2>
+      <div className="card">
+        <p className="grow t-muted">Ithra walks you through the basics again, tip by tip.</p>
+        <Button size="sm" onClick={onReplayGuide}>
+          Replay the guide
+        </Button>
       </div>
 
       <Button
