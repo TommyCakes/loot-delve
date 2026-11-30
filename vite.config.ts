@@ -3,8 +3,7 @@ import react from '@vitejs/plugin-react';
 
 export default defineConfig({
   plugins: [react()],
-  // GitHub Pages serves the site from /loot-delve/; local dev and builds stay at /
-  base: process.env.GITHUB_PAGES ? '/loot-delve/' : '/',
+  // GitHub Pages serves from /loot-delve/: the Pages workflow passes --base, local stays at /
   server: {
     host: true, // reachable from a phone on the same network
     port: 5180,
