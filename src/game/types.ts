@@ -204,6 +204,7 @@ export interface GameState {
   speed: number; // game speed multiplier (1, 2, 4)
   devGod?: boolean; // developer console: hero takes no damage
   events: CombatEvent[]; // transient, stripped from saves
+  savedAt?: number; // ms timestamp of the last local save (cloud sync compares these)
   nextEventId: number;
   hero: Hero;
   floor: number; // 1..30 within the current tier

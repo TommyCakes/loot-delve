@@ -768,3 +768,25 @@
   flex: none;
   border-radius: 50%;
 }
+
+/* ---------- cloud save ---------- */
+
+.cloud-copies {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s-sm);
+}
+.cloud-copy {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-control);
+  background: var(--stone-raised);
+}
+.cloud-copy-title {
+  font-family: var(--font-display);
+  font-size: 17px;
+  margin-bottom: 2px;
+}
+.cloud-status p {
+  font-size: 14px;
+}

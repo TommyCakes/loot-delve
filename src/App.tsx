@@ -19,6 +19,8 @@ import { Icon, type IconName } from './ui/Icon';
 import { Gems, Gold } from './ui/primitives';
 import { Segmented } from './ui/Segmented';
 import { useGame } from './useGame';
+import { useCloudSync } from './online/useCloudSync';
+import { CloudChoice } from './screens/CloudChoice';
 
 type Tab = 'fight' | 'gear' | 'skills' | 'heroes' | 'games' | 'stats';
 type SkillsSub = 'active' | 'tree';
@@ -44,7 +46,8 @@ const readDevFlag = () => {
 };
 
 export default function App() {
-  const { state, act, reset } = useGame();
+  const { state, act, reset, replaceState, getState } = useGame();
+  const cloud = useCloudSync(getState, replaceState);
   const [tab, setTab] = useState<Tab>('fight');
   const [skillsSub, setSkillsSub] = useState<SkillsSub>('active');
   const [heroesSub, setHeroesSub] = useState<HeroesSub>('heroes');
@@ -139,8 +142,9 @@ export default function App() {
             {heroesSub === 'heroes' ? <HeroesView state={state} act={act} /> : <PetsView state={state} act={act} />}
           </>
         )}
-        {tab === 'stats' && <StatsView state={state} onReset={reset} />}
+        {tab === 'stats' && <StatsView state={state} onReset={reset} cloud={cloud.status} onSyncNow={cloud.syncNow} />}
       </main>
+      {cloud.choice && <CloudChoice cloud={cloud.choice} local={state} onKeep={cloud.resolve} />}
       {devOpen && <DevConsole state={state} act={act} onClose={() => setDevOpen(false)} />}
 
       <nav className="tabbar" aria-label="Main">

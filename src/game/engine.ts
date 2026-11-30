@@ -115,7 +115,7 @@ import type {
   Stats,
 } from './types';
 
-const SAVE_KEY = 'loot-delve-save';
+export const SAVE_KEY = 'loot-delve-save';
 const SAVE_VERSION = 6;
 const LOG_LIMIT = 60;
 const EVENT_LIMIT = 40;
@@ -1023,6 +1023,7 @@ export const saveGame = (state: GameState) => {
   if (!saneNumbers(state)) return;
   try {
     // combat events are transient: never persist them
+    state.savedAt = Date.now();
     localStorage.setItem(SAVE_KEY, JSON.stringify({ ...state, events: [] }));
   } catch {
     // storage unavailable (private mode etc.): play on without saving
@@ -1073,8 +1074,8 @@ const normalizeSave = (s: GameState) => {
   if (!['common', 'rare', 'epic'].includes(s.autoSell as string)) s.autoSell = null; // never Legendary+
   s.autoSalvage ??= false;
   s.materials ??= { iron: 0, dust: 0 };
-  s.shop ??= { offers: [], restockAt: 0 };
   s.keys = Math.max(0, Math.min(KEY_MAX, Number.isFinite(s.keys) ? s.keys : 0));
+  s.shop ??= { offers: [], restockAt: 0 };
   s.torches ??= TORCH_MAX;
   s.torchTime ??= Date.now();
   s.boosts ??= {};
@@ -1122,6 +1123,27 @@ export const loadGame = (): GameState => {
 const backupUnreadableSave = (raw: string) => {
   try {
     localStorage.setItem(`${SAVE_KEY}-backup-${Date.now()}`, raw);
+  } catch {
+    // storage full or unavailable
+  }
+};
+
+/** Parse and normalize a save from JSON (e.g. a cloud copy); null if it isn't a save. */
+export const parseSave = (raw: string): GameState | null => {
+  try {
+    const parsed = JSON.parse(raw) as GameState;
+    if (!Array.isArray(parsed?.hero?.skillSlots)) return null;
+    normalizeSave(parsed);
+    return parsed;
+  } catch {
+    return null;
+  }
+};
+
+/** Keep a copy of a save under a backup key, e.g. the side that lost a cloud conflict. */
+export const backupSave = (raw: string, label = 'backup') => {
+  try {
+    localStorage.setItem(`${SAVE_KEY}-${label}-${Date.now()}`, raw);
   } catch {
     // storage full or unavailable
   }

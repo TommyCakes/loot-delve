@@ -59,5 +59,16 @@ export const useGame = () => {
     rerender();
   }, [rerender]);
 
-  return { state: stateRef.current, act, reset };
+  /** Swap in a whole different save (e.g. one chosen from the cloud) and persist it. */
+  const replaceState = useCallback(
+    (next: GameState) => {
+      stateRef.current = next;
+      saveGame(next);
+      rerender();
+    },
+    [rerender],
+  );
+  const getState = useCallback(() => stateRef.current, []);
+
+  return { state: stateRef.current, act, reset, replaceState, getState };
 };

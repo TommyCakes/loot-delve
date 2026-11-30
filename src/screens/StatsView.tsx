@@ -4,16 +4,34 @@ import { STAT_LABEL, formatStat } from '../game/items';
 import { tierDef } from '../game/tiers';
 import { treeEffects } from '../game/tree';
 import type { GameState, StatKey } from '../game/types';
+import { cloudConfigured, type CloudStatus } from '../online/cloudSave';
 import { Button, Gems, Gold } from '../ui/primitives';
 
 interface Props {
   state: GameState;
   onReset: () => void;
+  cloud: CloudStatus;
+  onSyncNow: () => void;
 }
 
 const ORDER: StatKey[] = ['maxHp', 'attack', 'defense', 'critChance', 'critDamage', 'attackSpeed', 'lifeSteal'];
 
-export const StatsView = ({ state, onReset }: Props) => {
+const cloudText = (c: CloudStatus) => {
+  switch (c.kind) {
+    case 'off':
+      return 'Off: this save lives only on this device';
+    case 'connecting':
+      return 'Connecting…';
+    case 'synced':
+      return `Synced at ${new Date(c.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+    case 'choosing':
+      return 'Waiting for you to pick a save';
+    case 'offline':
+      return `Offline, saving on this device (${c.reason})`;
+  }
+};
+
+export const StatsView = ({ state, onReset, cloud, onSyncNow }: Props) => {
   const stats = heroStats(state);
   const def = getHero(state.hero.activeHeroId);
   const sources = [
@@ -75,6 +93,16 @@ export const StatsView = ({ state, onReset }: Props) => {
           );
         })}
       </ul>
+
+      <h2 className="section-title">Cloud save</h2>
+      <div className="card cloud-status">
+        <p className={`grow ${cloud.kind === 'synced' ? '' : 't-muted'}`}>{cloudText(cloud)}</p>
+        {cloudConfigured && (
+          <Button size="sm" disabled={cloud.kind === 'connecting' || cloud.kind === 'choosing'} onClick={onSyncNow}>
+            Sync now
+          </Button>
+        )}
+      </div>
 
       <Button
         variant="danger"
